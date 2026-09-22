@@ -82,6 +82,7 @@ import type {
   aggGranularitySchema,
   aggRevenueSchema,
   aggSlotsSchema,
+  aggShredsSchema,
 } from "./entities";
 
 export type Version = z.infer<typeof versionSchema>;
@@ -225,3 +226,4 @@ export type CompactionState = z.infer<typeof compactionStateSchema>;
 export type AggGranularity = z.infer<typeof aggGranularitySchema>;
 export type AggSlots = z.infer<typeof aggSlotsSchema>;
 export type AggRevenue = z.infer<typeof aggRevenueSchema>;
+export type AggShreds = z.infer<typeof aggShredsSchema>;
