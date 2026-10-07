@@ -84,6 +84,7 @@ import type {
   aggSlotsSchema,
   txnMetaResponseSchema,
   aggShredsSchema,
+  timelineSlotsSchema,
 } from "./entities";
 
 export type Version = z.infer<typeof versionSchema>;
@@ -229,3 +230,4 @@ export type AggSlots = z.infer<typeof aggSlotsSchema>;
 export type AggRevenue = z.infer<typeof aggRevenueSchema>;
 export type TimelineTxnMeta = z.infer<typeof txnMetaResponseSchema>;
 export type AggShreds = z.infer<typeof aggShredsSchema>;
+export type TimelineSlots = z.infer<typeof timelineSlotsSchema>;
