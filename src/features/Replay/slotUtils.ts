@@ -1,19 +1,4 @@
-import {
-  epochSkippedSlotColor,
-  epochSliderProgressColor,
-  epochSliderTrackColor,
-  mySlotsColor,
-  replayMiniMapSkippedColor,
-} from "../../colors";
-import { type RgbColor, convertToWebGlColor } from "../WebGl/webglUtils";
-
-// Bottom-to-top color order
-export enum ColorState {
-  MineSkipped = "MineSkipped",
-  OtherSkipped = "OtherSkipped",
-  MineNotSkipped = "Mine",
-  OtherNotSkipped = "NotSkipped",
-}
+import type { RgbColor } from "../WebGl/webglUtils";
 
 export enum BucketColorState {
   OtherNotSkipped = "OtherNotSkipped",
@@ -22,68 +7,97 @@ export enum BucketColorState {
   MySkipped = "MySkipped",
 }
 
-export const bucketColors: Record<BucketColorState, RgbColor> = {
-  [BucketColorState.OtherNotSkipped]: convertToWebGlColor(
-    epochSliderProgressColor,
-  ),
-  [BucketColorState.MyNotSkipped]: convertToWebGlColor(mySlotsColor),
-  [BucketColorState.OtherSkipped]: convertToWebGlColor(
-    replayMiniMapSkippedColor,
-  ),
-  [BucketColorState.MySkipped]: convertToWebGlColor(epochSkippedSlotColor),
-};
-
-export const emptyBucketColor: RgbColor = convertToWebGlColor(
-  epochSliderTrackColor,
-);
-
-const minSkippedRatio = 0.3;
-
-export function getBucketColor({
-  slotCount,
-  skippedCount,
-  mySlotCount,
-  mySkippedSlotCount,
-}: {
-  slotCount: number;
-  skippedCount: number | null;
-  mySlotCount: number | null;
-  mySkippedSlotCount: number | null;
-}) {
-  if (!slotCount) {
-    return emptyBucketColor;
-  }
-
-  const mine = mySlotCount ?? 0;
-  const skipped = skippedCount ?? 0;
-  const mySkipped = mySkippedSlotCount ?? 0;
-  const myNotSkipped = mine - mySkipped;
-  const otherSkipped = skipped - mySkipped;
-  const otherNotSkipped = slotCount - skipped - myNotSkipped;
-
-  const weights: Record<BucketColorState, number> = {
-    [BucketColorState.MySkipped]: mySkipped
-      ? Math.max(mySkipped, slotCount * minSkippedRatio)
-      : 0,
-    [BucketColorState.MyNotSkipped]: myNotSkipped,
-    [BucketColorState.OtherSkipped]: otherSkipped
-      ? Math.max(otherSkipped, slotCount * minSkippedRatio)
-      : 0,
-    [BucketColorState.OtherNotSkipped]: otherNotSkipped,
-  };
-
-  const total = Object.values(weights).reduce((sum, w) => sum + w, 0);
-  if (total === 0) return emptyBucketColor;
+/**
+ * Weighted average of [color, weight] pairs
+ */
+export function blendColors(
+  weighted: [color: RgbColor, weight: number][],
+): RgbColor | undefined {
+  const total = weighted.reduce((sum, [, weight]) => sum + weight, 0);
+  if (total === 0) return undefined;
 
   const blended: RgbColor = [0, 0, 0];
-  for (const state of Object.keys(weights) as BucketColorState[]) {
-    const ratio = weights[state] / total;
+  for (const [color, weight] of weighted) {
+    const ratio = weight / total;
     if (ratio === 0) continue;
-    const color = bucketColors[state];
     blended[0] += color[0] * ratio;
     blended[1] += color[1] * ratio;
     blended[2] += color[2] * ratio;
   }
-
   return blended;
+}
+
+export interface ColorInfo {
+  color: RgbColor;
+  minWeight?: number;
+}
+
+function getBucketWeight(
+  totalCount: number,
+  count: number,
+  minWeight?: number,
+) {
+  if (!count) return 0;
+  return minWeight != null ? Math.max(count, totalCount * minWeight) : count;
+}
+
+export function getBucketColor({
+  totalCount,
+  skippedCount,
+  mineCount,
+  mySkippedCount,
+  colors,
+  emptyColor,
+}: {
+  totalCount: number;
+  skippedCount: number | null;
+  mineCount: number | null;
+  mySkippedCount: number | null;
+  colors: Record<BucketColorState, ColorInfo>;
+  emptyColor: RgbColor;
+}) {
+  if (!totalCount) {
+    return emptyColor;
+  }
+
+  const skipped = skippedCount ?? 0;
+  const mine = mineCount ?? 0;
+  const mySkipped = mySkippedCount ?? 0;
+  const myNotSkipped = mine - mySkipped;
+  const otherSkipped = skipped - mySkipped;
+  const otherNotSkipped = totalCount - skipped - myNotSkipped;
+
+  // Each sub count contributes its color weighted by its (floored) count.
+  return (
+    blendColors([
+      [
+        colors[BucketColorState.MyNotSkipped].color,
+        getBucketWeight(
+          totalCount,
+          myNotSkipped,
+          colors[BucketColorState.MyNotSkipped].minWeight,
+        ),
+      ],
+      [
+        colors[BucketColorState.MySkipped].color,
+        getBucketWeight(
+          totalCount,
+          mySkipped,
+          colors[BucketColorState.MySkipped].minWeight,
+        ),
+      ],
+      [
+        colors[BucketColorState.OtherSkipped].color,
+        getBucketWeight(
+          totalCount,
+          otherSkipped,
+          colors[BucketColorState.OtherSkipped].minWeight,
+        ),
+      ],
+      [
+        colors[BucketColorState.OtherNotSkipped].color,
+        Math.max(0, otherNotSkipped),
+      ],
+    ]) ?? emptyColor
+  );
 }
