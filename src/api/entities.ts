@@ -1340,9 +1340,14 @@ export const aggGranularitySchema = z.enum([
   "1d",
 ]);
 
-export const aggSlotsSchema = z.object({
+const timelineAggSchema = z.object({
   granularity: aggGranularitySchema,
   reference_ts_ns: z.coerce.bigint(),
+  available_start_ns: z.coerce.bigint().nullable(),
+  available_end_ns: z.coerce.bigint().nullable(),
+});
+
+export const aggSlotsSchema = timelineAggSchema.extend({
   start_slot: z.array(z.number().nullable()),
   end_slot: z.array(z.number().nullable()),
   skipped: z.array(z.number().nullable()),
@@ -1358,9 +1363,7 @@ export enum RevenueType {
 
 export const revenueTypeSchema = z.enum(["txn_fees", "prio_fees", "tips"]);
 
-export const aggRevenueSchema = z.object({
-  granularity: aggGranularitySchema,
-  reference_ts_ns: z.coerce.bigint(),
+export const aggRevenueSchema = timelineAggSchema.extend({
   [RevenueType.TxnFees]: z.array(z.coerce.bigint().nullable()),
   [RevenueType.PrioFees]: z.array(z.coerce.bigint().nullable()),
   [RevenueType.Tips]: z.array(z.coerce.bigint().nullable()),
@@ -1382,6 +1385,14 @@ const nullableFloat64ArraySchema = z
   .transform((a) => Float64Array.from(a, (v) => v ?? NaN));
 // lamport strings, null -> NaN
 const nullableLamportsArraySchema = z
+  .string()
+  .nullable()
+  .array()
+  .transform((a) =>
+    Float64Array.from(a, (v) => (v === null ? NaN : Number(v))),
+  );
+// ns strings, null -> NaN
+const nullableNsFloat64ArraySchema = z
   .string()
   .nullable()
   .array()
@@ -1451,6 +1462,7 @@ export const TileStatesGranularityEnum = tileStatesGranularitySchema.enum;
 
 const tileStatesChunkSchema = z.object({
   start_ts: z.coerce.bigint(),
+  tile_start_ts_delta: nullableNsFloat64ArraySchema,
   reference_slot: z.number().nullable(),
   tile: z.number().nullable().array(),
   state_cnt: int32ArraySchema,
@@ -1464,17 +1476,15 @@ const tileStatesChunkSchema = z.object({
   txn_slot_delta: int32ArraySchema,
   txn_idx: int32ArraySchema,
   txn_error_code: nullableFloat64ArraySchema,
+  lthash_state_lo: int32ArraySchema,
+  lthash_slot_delta: int32ArraySchema,
 });
 
 export const tileStatesResponseSchema = chunkedSchema(
   tileStatesChunkSchema,
 ).extend({ granularity: tileStatesGranularitySchema });
 
-export const aggTileStatesSchema = z.object({
-  granularity: aggGranularitySchema,
-  reference_ts_ns: z.coerce.bigint(),
-  available_start_ns: z.coerce.bigint().nullable(),
-  available_end_ns: z.coerce.bigint().nullable(),
+export const aggTileStatesSchema = timelineAggSchema.extend({
   tiles: z.number().nullable().array(),
   tile_states: z.array(z.array(z.array(z.number().nullable()).nullable())),
 });
@@ -1486,9 +1496,7 @@ export enum AggShredEventType {
   Published = "published",
 }
 
-export const aggShredsSchema = z.object({
-  granularity: aggGranularitySchema,
-  reference_ts_ns: z.coerce.bigint(),
+export const aggShredsSchema = timelineAggSchema.extend({
   [AggShredEventType.Turbine]: z.array(z.number().nullable()),
   [AggShredEventType.Repair]: z.array(z.number().nullable()),
   [AggShredEventType.Reconstructed]: z.array(z.number().nullable()),
@@ -1503,9 +1511,7 @@ export const aggVotesSchema = z.object({
   finalized_slow_latency_ns: z.array(z.number().nullable()),
 });
 
-export const aggCpuSchema = z.object({
-  granularity: aggGranularitySchema,
-  reference_ts_ns: z.coerce.bigint(),
+export const aggCpuSchema = timelineAggSchema.extend({
   utilization: z.array(z.array(z.number().nullable())),
 });
 
