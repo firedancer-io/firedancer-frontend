@@ -784,6 +784,10 @@ function clipData(
     txn_start_ms: [],
     txn_end_ms: [],
     txn_error_code: [],
+    lthash_slot: [],
+    lthash_tile: [],
+    lthash_start_ms: [],
+    lthash_end_ms: [],
   };
   const startMs = calcRelativeMs(referenceNs, startNs);
   const endMs = calcRelativeMs(referenceNs, endNs);
