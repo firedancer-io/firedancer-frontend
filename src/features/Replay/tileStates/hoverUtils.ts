@@ -4,7 +4,7 @@ import { TileState, TileStatesGranularityEnum } from "../../../api/entities.ts";
 import type { TileStatesGranularity } from "../../../api/types.ts";
 import type { TsRange } from "../../WebGl/webglUtils.ts";
 import { referenceNsAtom } from "../atoms.ts";
-import type { HoveredExecrpTxn } from "../atoms.ts";
+import type { HoveredExecrpLthash, HoveredExecrpTxn } from "../atoms.ts";
 import { calcAbsoluteNs, calcRelativeMs } from "../utils.ts";
 import {
   BAR_HEIGHT_RATIO,
@@ -91,7 +91,7 @@ function findTileRowAtCursor(
 function findNearestTxnColumn(
   granularity: TileStatesGranularity,
   { tileIdx, ms, toleranceMs }: TileRowAtCursor,
-): { tile: DataTileInRange; i: number } | undefined {
+): { tile: DataTileInRange; i: number; distMs: number } | undefined {
   let best:
     | {
         tile: DataTileInRange;
@@ -190,36 +190,83 @@ function findHoveredStage(
   return best?.state;
 }
 
-/**
- * Which txn (and execution stage) is under the cursor on the execrp track, with
- * its state durations. txn granularity only.
- */
-export function findTxnAtCursor(
-  rendererObj: RendererObj,
-  visibleRangeMs: TsRange,
-  point: TrackPoint,
-): HoveredExecrpTxn | undefined {
-  if (rendererObj.config.kind !== "execrp") return;
-  const granularity = rendererObj.renderedGranularity;
-  if (granularity !== TileStatesGranularityEnum.txn) return;
-  const row = findTileRowAtCursor(rendererObj, visibleRangeMs, point);
-  if (!row) return;
-
+/** The txn (and execution stage) near the cursor, with its state durations */
+function findTxnNearCursor(
+  granularity: TileStatesGranularity,
+  row: TileRowAtCursor,
+): { txn: HoveredExecrpTxn; distMs: number } | undefined {
   const column = findNearestTxnColumn(granularity, row);
   if (!column) return;
-  const { tile, i } = column;
+  const { tile, i, distMs } = column;
   const { data } = tile;
   const slot = data.txn_slot[i];
   const txnIdx = data.txn_idx[i];
   const states = getTxnStateDurations(slot, txnIdx, row.ms);
   if (!states) return;
   return {
-    slot,
-    txnIdx,
-    ms: row.ms,
-    state: findHoveredStage(tile, i, row.ms),
-    states,
+    txn: {
+      slot,
+      txnIdx,
+      ms: row.ms,
+      state: findHoveredStage(tile, i, row.ms),
+      states,
+    },
+    distMs,
   };
+}
+
+function findLthashNearCursor(
+  granularity: TileStatesGranularity,
+  { tileIdx, ms, toleranceMs }: TileRowAtCursor,
+): { lthash: HoveredExecrpLthash; distMs: number } | undefined {
+  let best: { lthash: HoveredExecrpLthash; distMs: number } | undefined;
+  for (const tile of getDataTilesInRange(
+    granularity,
+    ms - SEARCH_WINDOW_MS,
+    ms + SEARCH_WINDOW_MS,
+  )) {
+    const { data } = tile;
+    for (let i = 0; i < data.lthash_tile.length; i++) {
+      if (data.lthash_tile[i] !== tileIdx) continue;
+      const startMs = data.lthash_start_ms[i];
+      const endMs = data.lthash_end_ms[i];
+      const distMs = ms < startMs ? startMs - ms : ms > endMs ? ms - endMs : 0;
+      if (distMs > toleranceMs || (best && best.distMs <= distMs)) continue;
+      best = {
+        lthash: {
+          slot: data.lthash_slot[i],
+          tileIdx,
+          startMs,
+          endMs,
+        },
+        distMs,
+      };
+    }
+  }
+  return best;
+}
+
+type ExecrpHover =
+  | { txn: HoveredExecrpTxn; lthash?: undefined }
+  | { txn?: undefined; lthash: HoveredExecrpLthash };
+
+export function findExecrpHoverAtCursor(
+  rendererObj: RendererObj,
+  visibleRangeMs: TsRange,
+  point: TrackPoint,
+): ExecrpHover | undefined {
+  if (rendererObj.config.kind !== "execrp") return;
+  const granularity = rendererObj.renderedGranularity;
+  if (granularity !== TileStatesGranularityEnum.txn) return;
+  const row = findTileRowAtCursor(rendererObj, visibleRangeMs, point);
+  if (!row) return;
+
+  const txn = findTxnNearCursor(granularity, row);
+  const lthash = findLthashNearCursor(granularity, row);
+  if (lthash && (!txn || lthash.distMs < txn.distMs)) {
+    return { lthash: lthash.lthash };
+  }
+  if (txn) return { txn: txn.txn };
 }
 
 function getStateIntervals(
