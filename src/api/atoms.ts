@@ -66,6 +66,10 @@ export const startupTimeAtom = atom<
 
 export const tilesAtom = atom<Tile[] | undefined>(undefined);
 
+export const hasSnapsvTileAtom = atom(
+  (get) => !!get(tilesAtom)?.some(({ kind }) => kind === "snapsv"),
+);
+
 export const scheduleStrategyAtom = atom<ScheduleStrategy | undefined>(
   undefined,
 );

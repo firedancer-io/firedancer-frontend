@@ -1,5 +1,6 @@
 import { useAtomValue } from "jotai";
 import {
+  hasSnapsvTileAtom,
   liveNetworkMetricsAtom,
   networkMetricsEmaEgressAtom,
   networkMetricsEmaIngressAtom,
@@ -60,6 +61,8 @@ function NetworkMetricsCard({
   history,
   type,
 }: NetworkMetricsCardProps) {
+  const hasSnapsv = useAtomValue(hasSnapsvTileAtom);
+
   return (
     <Card style={{ flexGrow: 1 }}>
       <Flex direction="column" height="100%" gap={headerGap}>
@@ -111,6 +114,9 @@ function NetworkMetricsCard({
                   protocol === "repair" ||
                   protocol === "rserve")
               ) {
+                return;
+              }
+              if (protocol === "snapsv" && !hasSnapsv) {
                 return;
               }
               return (
