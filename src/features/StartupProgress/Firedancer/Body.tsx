@@ -43,13 +43,14 @@ export default function Body() {
 
   // A fast boot replays while the snapshots are still loading. Once
   // replay has caught up, collapse the startup screen.
+  const isFastBoot = useAtomValue(fastBootStreamTileCountAtom) > 0;
   const isCaughtUp = useAtomValue(slotCaughtUpAtom) != null;
   const setIsStartupProgressExpanded = useSetAtom(
     isStartupProgressExpandedAtom,
   );
   useEffect(() => {
-    setIsStartupProgressExpanded(!isCaughtUp);
-  }, [setIsStartupProgressExpanded, isCaughtUp]);
+    if (isFastBoot) setIsStartupProgressExpanded(!isCaughtUp);
+  }, [setIsStartupProgressExpanded, isFastBoot, isCaughtUp]);
 
   return (
     <>
