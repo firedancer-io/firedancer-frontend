@@ -23,7 +23,6 @@ import { useOverallCompleteFraction } from "../useOverallCompleteFraction";
 import { clamp } from "lodash";
 
 interface CatchingUpProps {
-  /** Set when shown below the snapshot phase, which has its own header */
   hideHeader?: boolean;
 }
 

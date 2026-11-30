@@ -3,6 +3,7 @@ import styles from "./body.module.css";
 import { useEffect } from "react";
 import {
   bootProgressPhaseAtom,
+  fastBootStreamTileCountAtom,
   isStartupProgressExpandedAtom,
   showStartupProgressAtom,
 } from "../atoms";
@@ -73,7 +74,7 @@ function BootProgressContent({ phase }: BootProgressContentProps) {
   const isLoadingSnapshot =
     phase === BootPhaseEnum.loading_full_snapshot ||
     phase === BootPhaseEnum.loading_incremental_snapshot;
-  // A fast boot replays while the snapshots are still loading
+  const isFastBoot = useAtomValue(fastBootStreamTileCountAtom) > 0;
   const replayStarted = useAtomValue(firstProcessedSlotAtom) != null;
 
   return (
@@ -97,8 +98,10 @@ function BootProgressContent({ phase }: BootProgressContentProps) {
         px={isNarrow ? "20px" : "89px"}
       >
         {isLoadingSnapshot && <Snapshot />}
-        {isLoadingSnapshot && replayStarted && <CatchingUp hideHeader />}
-        {phase === BootPhaseEnum.catching_up && <CatchingUp />}
+        {(phase === BootPhaseEnum.catching_up ||
+          (isLoadingSnapshot && isFastBoot && replayStarted)) && (
+          <CatchingUp hideHeader={isLoadingSnapshot} />
+        )}
         {phase === BootPhaseEnum.waiting_for_supermajority && <Supermajority />}
 
         <Box pb="20px" />
