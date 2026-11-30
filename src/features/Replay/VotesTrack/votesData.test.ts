@@ -5,7 +5,7 @@ import { nsPerMs } from "../../../consts";
 import {
   CertKind,
   MIN_STEP_FRAC,
-  OWN_VOTE_EVENT_OFFSET,
+  YOUR_VOTE_EVENT_OFFSET,
   PARENT_READY_EVENT,
   REWARD_ACK_EVENT_OFFSET,
   VOTE_BATCH_EVENT_OFFSET,
@@ -240,7 +240,7 @@ describe("parseVotes parent ready", () => {
 });
 
 describe("parseVotes reward ack", () => {
-  it("keeps the earliest ack of our notar or skip reward vote", () => {
+  it("keeps the earliest ack of your notar or skip reward vote", () => {
     const tileA = parseVotes(
       response([
         { slot: 8, event: REWARD_ACK_EVENT_OFFSET + VoteKind.Notar, ms: 5 },
@@ -269,23 +269,23 @@ describe("parseVotes reward ack", () => {
   });
 });
 
-describe("parseVotes own votes", () => {
+describe("parseVotes your votes", () => {
   it("keeps when this validator cast each vote kind, across tiles", () => {
     const tileA = parseVotes(
       response([
-        { slot: 10, event: OWN_VOTE_EVENT_OFFSET + VoteKind.Notar, ms: 5 },
-        { slot: 10, event: OWN_VOTE_EVENT_OFFSET + VoteKind.Finalize, ms: 9 },
+        { slot: 10, event: YOUR_VOTE_EVENT_OFFSET + VoteKind.Notar, ms: 5 },
+        { slot: 10, event: YOUR_VOTE_EVENT_OFFSET + VoteKind.Finalize, ms: 9 },
       ]),
       referenceNs,
     );
     const tileB = parseVotes(
       response([
-        { slot: 10, event: OWN_VOTE_EVENT_OFFSET + VoteKind.Notar, ms: 4 },
+        { slot: 10, event: YOUR_VOTE_EVENT_OFFSET + VoteKind.Notar, ms: 4 },
       ]),
       referenceNs,
     );
 
-    expect(buildSlotVotes([tileA, tileB]).get(10)?.ownVotes).toEqual(
+    expect(buildSlotVotes([tileA, tileB]).get(10)?.yourVotes).toEqual(
       new Map([
         [VoteKind.Notar, 4],
         [VoteKind.Finalize, 9],

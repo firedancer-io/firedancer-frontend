@@ -39,7 +39,7 @@ function votes(slot: number, overrides: Partial<SlotVotes> = {}): SlotVotes {
     finalize: empty,
     skip: empty,
     certs: new Map(),
-    ownVotes: new Map(),
+    yourVotes: new Map(),
     parentReadyTs: undefined,
     rewardAckTs: undefined,
     ...overrides,
@@ -126,14 +126,14 @@ describe("getDrawnSlotAtPoint on curves", () => {
     expect(curvesSlotAt([slot5], 500, fracY(0.6))).toBeUndefined();
   });
 
-  it("hovers our vote lines and triangles only where they're drawn", () => {
-    const slot6 = votes(6, { ownVotes: new Map([[VoteKind.Notar, 400]]) });
+  it("hovers your vote lines and triangles only where they're drawn", () => {
+    const slot6 = votes(6, { yourVotes: new Map([[VoteKind.Notar, 400]]) });
     expect(curvesSlotAt([slot6], 401, fracY(0.3))).toBe(6);
     expect(curvesSlotAt([slot6], 400, layout.topPx - 3)).toBe(6);
     expect(
       curvesSlotAt([slot6], 400 + HOVER_TOLERANCE_PX + 1, fracY(0.3)),
     ).toBeUndefined();
-    // tick markers don't draw our votes
+    // tick markers don't draw your votes
     expect(curvesSlotAt([slot6], 401, fracY(0.3), "tick")).toBeUndefined();
   });
 
@@ -168,6 +168,7 @@ describe("getDrawnSlotAtPoint ties", () => {
     heightPx: 10,
     alpha: 1,
     color: "#fff",
+    filled: true,
   });
 
   it("goes to the stroke drawn later", () => {

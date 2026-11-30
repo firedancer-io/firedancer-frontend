@@ -66,7 +66,7 @@ function partial(ts: number[]) {
   return {
     curves,
     certs: new Map([[CertKind.Notar, ts[0]]]),
-    ownVotes: new Map(),
+    yourVotes: new Map(),
     parentReadyTs: undefined,
     rewardAckTs: undefined,
   };
@@ -469,7 +469,7 @@ describe("syncVotesTiles", () => {
   it("fully resets reused meshes", () => {
     const denseTs = Array.from({ length: 300 }, (_, i) => 100 + i * 10);
     const dense = tile(0, [[1, denseTs]]);
-    dense.data.get(1)!.ownVotes.set(VoteKind.Notar, 150);
+    dense.data.get(1)!.yourVotes.set(VoteKind.Notar, 150);
     const votesScene = createDrawnScene([dense]);
     draw(votesScene, [dense], { ...curvesLayout, markerStyle: "icon" });
     const meshes = getMeshes(votesScene, 0n)!;
@@ -744,6 +744,7 @@ describe("drawVotesLatency", () => {
           heightPx: 4,
           alpha: 1,
           color: "#FF0000",
+          filled: true,
           slot: undefined,
         },
         {
@@ -756,7 +757,16 @@ describe("drawVotesLatency", () => {
           slot: 1_002,
         },
       ],
-      triangles: [],
+      triangles: [true, false].map((filled) => ({
+        x: 10_270,
+        y: 0,
+        widthPx: 6,
+        heightPx: 6,
+        alpha: 1,
+        color: "#00FF00",
+        filled,
+        slot: 1_003,
+      })),
     },
     latencyLayout,
     series,
@@ -827,6 +837,10 @@ describe("drawVotesLatency", () => {
 
   it("marks icons by index and other markers as plain color", () => {
     expect(getArray(meshes.markers.mesh, "instanceIcon")).toEqual([-1, 1]);
+  });
+
+  it("marks unfilled triangles apart from filled ones", () => {
+    expect(getArray(meshes.triangles.mesh, "instanceIcon")).toEqual([-1, -2]);
   });
 
   it("forgets what was drawn on resize", () => {

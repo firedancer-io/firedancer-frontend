@@ -17,13 +17,14 @@ import {
   LINE_WIDTH_PX,
   NOTAR_THRESHOLD,
   THRESHOLD_FRACS,
-  OWN_VOTE_LINE_ALPHA,
-  OWN_VOTE_TRIANGLE_PX,
+  YOUR_VOTE_LINE_ALPHA,
+  FALLBACK_DASH_PX,
+  YOUR_VOTE_TRIANGLE_PX,
   PLOT_BOTTOM_PAD_PX,
   lineCertKinds,
-  ourVoteMarkers,
+  yourVoteStyles,
   voteLineColors,
-  voteLineDashPx,
+  getVoteLineDashPx,
   voteLineDrawOrder,
   type MarkerStyle,
   type VoteLine,
@@ -79,7 +80,7 @@ export type Marker = {
   heightPx: number;
   alpha: number;
   slot: number | undefined;
-} & ({ color: string } | { icon: CertIcon });
+} & ({ color: string; filled: boolean } | { icon: CertIcon });
 
 export interface VotesGeometry {
   strokes: Stroke[];
@@ -136,7 +137,7 @@ function createLineStrokes(alpha: number): Record<VoteLine, Stroke> {
     color: voteLineColors[line],
     alpha,
     widthPx: LINE_WIDTH_PX,
-    dashPx: voteLineDashPx[line],
+    dashPx: getVoteLineDashPx(line),
     segments: [],
     slots: [],
   });
@@ -200,6 +201,7 @@ export function buildVotes({
                 widthPx: TICK_WIDTH_PX,
                 heightPx: TICK_HALF_HEIGHT_PX * 2,
                 color: certTickColors[icon],
+                filled: true,
               },
         );
       }
@@ -208,50 +210,51 @@ export function buildVotes({
     }
   }
 
-  const ownVotes =
+  const yourVotes =
     markerStyle === "icon"
-      ? getOwnVotes(layout, slotVotes)
+      ? getYourVotes(layout, slotVotes)
       : { strokes: [], triangles: [] };
 
   return {
     strokes: [
-      ...ownVotes.strokes,
+      ...yourVotes.strokes,
       ...voteLineDrawOrder.map((line) => faded[line]),
       ...voteLineDrawOrder.map((line) => solid[line]),
     ],
     markers,
-    triangles: ownVotes.triangles,
+    triangles: yourVotes.triangles,
   };
 }
 
-function getOwnVotes(
+function getYourVotes(
   { topPx, bottomPx }: VotesPlotLayout,
   slotVotes: SlotVotes[],
 ) {
   const strokes: Stroke[] = [];
   const triangles: Marker[] = [];
-  for (const { kind, line } of ourVoteMarkers) {
+  for (const { kind, line, fallback } of yourVoteStyles) {
     const color = voteLineColors[line];
     const stroke: Stroke = {
       color,
-      alpha: OWN_VOTE_LINE_ALPHA,
+      alpha: YOUR_VOTE_LINE_ALPHA,
       widthPx: 1,
-      dashPx: 0,
+      dashPx: fallback ? FALLBACK_DASH_PX : 0,
       segments: [],
       slots: [],
     };
-    for (const { slot, ownVotes } of slotVotes) {
-      const ts = ownVotes.get(kind);
+    for (const { slot, yourVotes } of slotVotes) {
+      const ts = yourVotes.get(kind);
       if (ts === undefined) continue;
       addSegment(stroke, slot, ts, topPx, ts, bottomPx);
       triangles.push({
         slot,
         x: ts,
-        y: topPx - OWN_VOTE_TRIANGLE_PX / 2,
-        widthPx: OWN_VOTE_TRIANGLE_PX,
-        heightPx: OWN_VOTE_TRIANGLE_PX,
+        y: topPx - YOUR_VOTE_TRIANGLE_PX / 2,
+        widthPx: YOUR_VOTE_TRIANGLE_PX,
+        heightPx: YOUR_VOTE_TRIANGLE_PX,
         alpha: 1,
         color,
+        filled: !fallback,
       });
     }
     strokes.push(stroke);

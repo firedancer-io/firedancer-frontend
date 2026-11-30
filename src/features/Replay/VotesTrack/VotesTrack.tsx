@@ -635,7 +635,7 @@ function VotesTrackBody({
         legend={view === "curves" ? undefined : latencyLegend}
       >
         {view === "curves" && (
-          <VoteLineLegend showOwnVotes={markerStyle === "icon"} />
+          <VoteLineLegend showYourVotes={markerStyle === "icon"} />
         )}
       </TrackControls>
     </>
