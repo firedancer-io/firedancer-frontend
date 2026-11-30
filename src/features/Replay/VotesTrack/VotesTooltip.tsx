@@ -14,9 +14,8 @@ import { formatSignedMs } from "../Tooltip/utils";
 import { slotVotesAtom } from "./atoms";
 import {
   CertKind,
-  VoteKind,
   latencyLineLabels,
-  ownVoteLabels,
+  ownVoteStyles,
   type VoteLine,
 } from "./consts";
 import { getSlotStartTs } from "./latency";
@@ -28,15 +27,6 @@ const certRows: { cert: CertKind; label: string; color?: string }[] = [
   { cert: CertKind.FastFinalize, label: latencyLineLabels.fast },
   { cert: CertKind.Finalize, label: latencyLineLabels.slow },
   { cert: CertKind.Skip, label: "Skipped (60%)", color: votesSkippedColor },
-];
-
-// tooltip row order
-const ownVoteKinds = [
-  VoteKind.Notar,
-  VoteKind.NotarFallback,
-  VoteKind.Skip,
-  VoteKind.SkipFallback,
-  VoteKind.Finalize,
 ];
 
 const stakeRows: { line: VoteLine; label: string }[] = [
@@ -77,9 +67,9 @@ function SlotVotesTooltipContent({ slot }: { slot: number }) {
     const ts = votes?.certs.get(cert);
     return ts === undefined ? [] : [{ cert, label, color, ts }];
   });
-  const ownVotes = ownVoteKinds.flatMap((kind) => {
+  const ownVotes = ownVoteStyles.flatMap(({ kind, label }) => {
     const ts = votes?.ownVotes.get(kind);
-    return ts === undefined ? [] : [{ kind, label: ownVoteLabels[kind], ts }];
+    return ts === undefined ? [] : [{ kind, label, ts }];
   });
   // each line's final fraction of stake
   const stakes = stakeRows.flatMap(({ line, label }) => {

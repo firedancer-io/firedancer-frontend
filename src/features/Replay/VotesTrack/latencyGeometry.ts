@@ -129,6 +129,7 @@ export function buildLatency({
           heightPx: LINE_WIDTH_PX,
           alpha: 1,
           color,
+          filled: true,
         });
       }
     }

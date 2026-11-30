@@ -75,6 +75,7 @@ describe("buildLatency", () => {
       heightPx: LINE_WIDTH_PX,
       alpha: 1,
       color: votesNotarColor,
+      filled: true,
     });
     expect(markers).toHaveLength(3);
   });

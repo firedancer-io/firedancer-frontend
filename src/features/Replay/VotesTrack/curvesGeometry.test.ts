@@ -15,18 +15,24 @@ import {
   LINE_WIDTH_PX,
   NOTAR_THRESHOLD,
   OWN_VOTE_LINE_ALPHA,
+  OWN_VOTE_TRIANGLE_PX,
   TICK_HALF_HEIGHT_PX,
   TICK_WIDTH_PX,
   VoteKind,
   voteLineColors,
-  voteLineDashPx,
+  FALLBACK_DASH_PX,
+  getVoteLineDashPx,
   voteLineDrawOrder,
   type MarkerStyle,
   type VoteLine,
 } from "./consts";
 import type { SlotVotes, StepCurve } from "./votesData";
 import { minTrackPx } from "../layout";
-import { votesColor, votesNotarColor } from "../../../colors";
+import {
+  votesColor,
+  votesNotarColor,
+  votesSkippedColor,
+} from "../../../colors";
 
 describe("getVotesPlotLayout", () => {
   it("keeps the 60% and 80% cert icons apart at the votes minimum height", () => {
@@ -89,7 +95,7 @@ function findStroke(strokes: Stroke[], line: VoteLine, alpha: number) {
   const stroke = strokes.find(
     (s) =>
       s.color === voteLineColors[line] &&
-      s.dashPx === voteLineDashPx[line] &&
+      s.dashPx === getVoteLineDashPx(line) &&
       s.alpha === alpha &&
       s.widthPx === LINE_WIDTH_PX,
   );
@@ -198,6 +204,7 @@ describe("buildVotes", () => {
           heightPx: TICK_HALF_HEIGHT_PX * 2,
           alpha: 1,
           color: votesNotarColor,
+          filled: true,
         },
       ]);
     }
@@ -214,13 +221,47 @@ describe("buildVotes", () => {
       expect.objectContaining({ x: 20, color: votesNotarColor }),
       expect.objectContaining({ x: 30, color: votesColor }),
     ]);
-    expect(ownVoteStrokes("icon").map((s) => s.segments)).toEqual([
+    expect(
+      ownVoteStrokes("icon")
+        .map((s) => s.segments)
+        .filter((segments) => segments.length),
+    ).toEqual([
       [20, layout.topPx, 20, layout.bottomPx],
       [30, layout.topPx, 30, layout.bottomPx],
     ]);
 
     expect(build([slot(sparseCurve, [])], "tick").triangles).toEqual([]);
     expect(ownVoteStrokes("tick")).toEqual([]);
+  });
+
+  it("draws our skip and fallback votes, fallbacks hollow and dashed", () => {
+    const votes = slot(sparseCurve, []);
+    votes.ownVotes = new Map([
+      [VoteKind.NotarFallback, 40],
+      [VoteKind.Skip, 50],
+      [VoteKind.SkipFallback, 55],
+    ]);
+    const { strokes, triangles } = build([votes]);
+    const unfilled = { filled: false, widthPx: OWN_VOTE_TRIANGLE_PX };
+    expect(triangles).toEqual([
+      expect.objectContaining({ x: 40, color: votesNotarColor, ...unfilled }),
+      expect.objectContaining({
+        x: 50,
+        color: votesSkippedColor,
+        filled: true,
+        widthPx: OWN_VOTE_TRIANGLE_PX,
+      }),
+      expect.objectContaining({ x: 55, color: votesSkippedColor, ...unfilled }),
+    ]);
+    expect(
+      strokes
+        .filter((s) => s.alpha === OWN_VOTE_LINE_ALPHA && s.segments.length)
+        .map((s) => [s.segments[0], s.color, s.dashPx]),
+    ).toEqual([
+      [40, votesNotarColor, FALLBACK_DASH_PX],
+      [50, votesSkippedColor, 0],
+      [55, votesSkippedColor, FALLBACK_DASH_PX],
+    ]);
   });
 
   it("tags every segment and marker with the slot it belongs to", () => {

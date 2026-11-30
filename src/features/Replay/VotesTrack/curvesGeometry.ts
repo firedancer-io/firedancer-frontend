@@ -18,12 +18,13 @@ import {
   NOTAR_THRESHOLD,
   THRESHOLD_FRACS,
   OWN_VOTE_LINE_ALPHA,
+  FALLBACK_DASH_PX,
   OWN_VOTE_TRIANGLE_PX,
   PLOT_BOTTOM_PAD_PX,
   lineCertKinds,
-  ourVoteMarkers,
+  ownVoteStyles,
   voteLineColors,
-  voteLineDashPx,
+  getVoteLineDashPx,
   voteLineDrawOrder,
   type MarkerStyle,
   type VoteLine,
@@ -79,7 +80,7 @@ export type Marker = {
   heightPx: number;
   alpha: number;
   slot: number | undefined;
-} & ({ color: string } | { icon: CertIcon });
+} & ({ color: string; filled: boolean } | { icon: CertIcon });
 
 export interface VotesGeometry {
   strokes: Stroke[];
@@ -136,7 +137,7 @@ function createLineStrokes(alpha: number): Record<VoteLine, Stroke> {
     color: voteLineColors[line],
     alpha,
     widthPx: LINE_WIDTH_PX,
-    dashPx: voteLineDashPx[line],
+    dashPx: getVoteLineDashPx(line),
     segments: [],
     slots: [],
   });
@@ -200,6 +201,7 @@ export function buildVotes({
                 widthPx: TICK_WIDTH_PX,
                 heightPx: TICK_HALF_HEIGHT_PX * 2,
                 color: certTickColors[icon],
+                filled: true,
               },
         );
       }
@@ -230,13 +232,13 @@ function getOwnVotes(
 ) {
   const strokes: Stroke[] = [];
   const triangles: Marker[] = [];
-  for (const { kind, line } of ourVoteMarkers) {
+  for (const { kind, line, fallback } of ownVoteStyles) {
     const color = voteLineColors[line];
     const stroke: Stroke = {
       color,
       alpha: OWN_VOTE_LINE_ALPHA,
       widthPx: 1,
-      dashPx: 0,
+      dashPx: fallback ? FALLBACK_DASH_PX : 0,
       segments: [],
       slots: [],
     };
@@ -252,6 +254,7 @@ function getOwnVotes(
         heightPx: OWN_VOTE_TRIANGLE_PX,
         alpha: 1,
         color,
+        filled: !fallback,
       });
     }
     strokes.push(stroke);

@@ -168,6 +168,7 @@ describe("getDrawnSlotAtPoint ties", () => {
     heightPx: 10,
     alpha: 1,
     color: "#fff",
+    filled: true,
   });
 
   it("goes to the stroke drawn later", () => {

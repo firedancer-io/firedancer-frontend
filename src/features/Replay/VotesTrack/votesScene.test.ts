@@ -744,6 +744,7 @@ describe("drawVotesLatency", () => {
           heightPx: 4,
           alpha: 1,
           color: "#FF0000",
+          filled: true,
           slot: undefined,
         },
         {
@@ -756,7 +757,16 @@ describe("drawVotesLatency", () => {
           slot: 1_002,
         },
       ],
-      triangles: [],
+      triangles: [true, false].map((filled) => ({
+        x: 10_270,
+        y: 0,
+        widthPx: 6,
+        heightPx: 6,
+        alpha: 1,
+        color: "#00FF00",
+        filled,
+        slot: 1_003,
+      })),
     },
     latencyLayout,
     series,
@@ -827,6 +837,10 @@ describe("drawVotesLatency", () => {
 
   it("marks icons by index and other markers as plain color", () => {
     expect(getArray(meshes.markers.mesh, "instanceIcon")).toEqual([-1, 1]);
+  });
+
+  it("marks unfilled triangles apart from filled ones", () => {
+    expect(getArray(meshes.triangles.mesh, "instanceIcon")).toEqual([-1, -2]);
   });
 
   it("forgets what was drawn on resize", () => {
