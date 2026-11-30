@@ -13,6 +13,7 @@ import {
 import {
   DASH_PERIOD_PX,
   GUIDE_DASH_PX,
+  OWN_VOTE_OUTLINE_PX,
   THRESHOLD_LINE_ALPHA,
   VOTES_TILE_NS,
   type MarkerStyle,
@@ -49,6 +50,9 @@ export interface VotesLayout {
 }
 
 const LAYER_DEPTH_STEP = 1 / 256;
+// instanceIcon for plain color markers; cert icons are >= 0
+const FILLED_ICON = -1;
+const HOLLOW_TRIANGLE_ICON = -2;
 // about the most tiles near the view at once
 const MAX_AVAILABLE_MESHES = 8;
 
@@ -140,6 +144,7 @@ out vec4 vColor;
 out vec2 vUv;
 flat out int vIcon;
 flat out float vSlot;
+flat out vec2 vSizePx;
 
 void main() {
   vec4 clip = projectionMatrix * modelViewMatrix * vec4(instanceMarker.xy, 0.0, 1.0);
@@ -150,6 +155,7 @@ void main() {
   vUv = vec2(position.x + 0.5, 0.5 - position.y);
   vIcon = int(instanceIcon);
   vSlot = instanceSlot;
+  vSizePx = instanceMarker.zw;
 }
 `;
 
@@ -162,12 +168,22 @@ in vec4 vColor;
 in vec2 vUv;
 flat in int vIcon;
 flat in float vSlot;
+flat in vec2 vSizePx;
 
 out vec4 fragColor;
+
+const int HOLLOW_TRIANGLE = ${HOLLOW_TRIANGLE_ICON};
+const float OUTLINE_PX = ${glslFloat(OWN_VOTE_OUTLINE_PX)};
 
 ${slotHighlightGlsl}
 
 void main() {
+  if (vIcon == HOLLOW_TRIANGLE) {
+    vec2 p = vec2((vUv.x - 0.5) * vSizePx.x, vUv.y * vSizePx.y);
+    vec2 side = vec2(0.5 * vSizePx.x, vSizePx.y);
+    float sideDist = (p.y * side.x - abs(p.x) * side.y) / length(side);
+    if (min(vSizePx.y - p.y, sideDist) > OUTLINE_PX) discard;
+  }
   vec4 icon =
     texture(uIcons[0], vUv) * float(vIcon == 0) +
     texture(uIcons[1], vUv) * float(vIcon == 1) +
@@ -373,7 +389,11 @@ function setMarkers(
       "color" in marker ? convertToWebGlColor(marker.color) : [1, 1, 1];
     instanceColor.set([...rgb, marker.alpha], i * 4);
     instanceIcon[i] =
-      "icon" in marker ? certIconOrder.indexOf(marker.icon) : -1;
+      "icon" in marker
+        ? certIconOrder.indexOf(marker.icon)
+        : marker.hollow
+          ? HOLLOW_TRIANGLE_ICON
+          : FILLED_ICON;
   });
   setInstanceCount(instanced, markers.length);
 }

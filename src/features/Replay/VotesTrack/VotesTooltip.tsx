@@ -1,11 +1,7 @@
 import { useAtomValue } from "jotai";
 import RowSeparator from "../../../components/RowSeparator";
 import { targetSlotMsAtom } from "../../../atoms";
-import {
-  votesColor,
-  votesNotarColor,
-  votesSkippedColor,
-} from "../../../colors";
+import { votesNotarColor, votesSkippedColor } from "../../../colors";
 import ReplayCursorTooltip, {
   CursorTimestampRow,
   SlotLeaderRow,
@@ -17,10 +13,9 @@ import { formatSignedMs } from "../Tooltip/utils";
 import { slotVotesAtom } from "./atoms";
 import {
   CertKind,
-  VoteKind,
   latencyLineColors,
   latencyLineLabels,
-  ownVoteLabels,
+  ownVoteStyles,
   voteLineColors,
   type VoteLine,
 } from "./consts";
@@ -52,15 +47,6 @@ const certRows: { cert: CertKind; label: string; color: string }[] = [
     label: "Skipped (60%)",
     color: votesSkippedColor,
   },
-];
-
-// tooltip row order
-const ownVoteRows: { kind: VoteKind; color: string }[] = [
-  { kind: VoteKind.Notar, color: votesNotarColor },
-  { kind: VoteKind.NotarFallback, color: votesNotarColor },
-  { kind: VoteKind.Skip, color: votesSkippedColor },
-  { kind: VoteKind.SkipFallback, color: votesSkippedColor },
-  { kind: VoteKind.Finalize, color: votesColor },
 ];
 
 const stakeRows: { line: VoteLine; label: string }[] = [
@@ -101,11 +87,11 @@ function SlotVotesTooltipContent({ slot }: { slot: number }) {
     const ts = votes && getCertTs(votes.certs, cert);
     return ts === undefined ? [] : [{ cert, label, color, ts }];
   });
-  const ownVotes = ownVoteRows.flatMap(({ kind, color }) => {
+  const ownVotes = ownVoteStyles.flatMap(({ kind, line, label }) => {
     const ts = votes?.ownVotes.get(kind);
     return ts === undefined
       ? []
-      : [{ kind, label: ownVoteLabels[kind], color, ts }];
+      : [{ kind, label, color: voteLineColors[line], ts }];
   });
   // each line's final fraction of stake
   const stakes = stakeRows.flatMap(({ line, label }) => {
