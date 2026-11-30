@@ -15,7 +15,7 @@ import { slotVotesAtom } from "./atoms";
 import {
   CertKind,
   latencyLineLabels,
-  ownVoteStyles,
+  yourVoteStyles,
   type VoteLine,
 } from "./consts";
 import { getSlotStartTs } from "./latency";
@@ -67,8 +67,8 @@ function SlotVotesTooltipContent({ slot }: { slot: number }) {
     const ts = votes?.certs.get(cert);
     return ts === undefined ? [] : [{ cert, label, color, ts }];
   });
-  const ownVotes = ownVoteStyles.flatMap(({ kind, label }) => {
-    const ts = votes?.ownVotes.get(kind);
+  const yourVotes = yourVoteStyles.flatMap(({ kind, label }) => {
+    const ts = votes?.yourVotes.get(kind);
     return ts === undefined ? [] : [{ kind, label, ts }];
   });
   // each line's final fraction of stake
@@ -119,10 +119,10 @@ function SlotVotesTooltipContent({ slot }: { slot: number }) {
         </>
       )}
 
-      {ownVotes.length > 0 && (
+      {yourVotes.length > 0 && (
         <>
           <RowSeparator />
-          {ownVotes.map(({ kind, label, ts }) => (
+          {yourVotes.map(({ kind, label, ts }) => (
             <TooltipRow
               key={kind}
               label={label}
