@@ -54,6 +54,7 @@ export function getMarkerStyle(windowSizeMs: number): MarkerStyle {
 
 export const PLOT_BOTTOM_PAD_PX = 4;
 export const OWN_VOTE_TRIANGLE_PX = 6;
+export const OWN_VOTE_OUTLINE_PX = 1;
 export const LINE_WIDTH_PX = 1.25;
 export const ICON_SIZE_PX = 11;
 export const FADED_ALPHA = 0.35;
@@ -63,16 +64,14 @@ export const TICK_WIDTH_PX = 2;
 export const THRESHOLD_LINE_ALPHA = 0.22;
 export const DASH_PERIOD_PX = 8;
 export const GUIDE_DASH_PX = 4;
+export const FALLBACK_DASH_PX = 5;
 
 export type VoteLine = "notar" | "notarFallback" | "skip" | "finalize";
 
-// dash length in each DASH_PERIOD_PX, 0 for solid
-export const voteLineDashPx: Record<VoteLine, number> = {
-  notar: 0,
-  notarFallback: 5,
-  skip: 0,
-  finalize: 0,
-};
+// 0 for solid
+export function getVoteLineDashPx(line: VoteLine) {
+  return line === "notarFallback" ? FALLBACK_DASH_PX : 0;
+}
 
 export const voteLineColors: Record<VoteLine, string> = {
   notar: votesNotarColor,
@@ -81,24 +80,41 @@ export const voteLineColors: Record<VoteLine, string> = {
   finalize: votesColor,
 };
 
-export const ownVoteLabels: Record<VoteKind, string> = {
-  [VoteKind.Notar]: "Our notar vote",
-  [VoteKind.NotarFallback]: "Our notar fallback vote",
-  [VoteKind.Skip]: "Our skip vote",
-  [VoteKind.SkipFallback]: "Our skip fallback vote",
-  [VoteKind.Finalize]: "Our finalize vote",
-};
-
-export const ourVoteMarkers: {
+export const ownVoteStyles: {
   kind: VoteKind;
   line: VoteLine;
+  fallback: boolean;
   label: string;
 }[] = [
-  { kind: VoteKind.Notar, line: "notar", label: ownVoteLabels[VoteKind.Notar] },
+  {
+    kind: VoteKind.Notar,
+    line: "notar",
+    fallback: false,
+    label: "Our notar vote",
+  },
+  {
+    kind: VoteKind.NotarFallback,
+    line: "notar",
+    fallback: true,
+    label: "Our notar fallback vote",
+  },
+  {
+    kind: VoteKind.Skip,
+    line: "skip",
+    fallback: false,
+    label: "Our skip vote",
+  },
+  {
+    kind: VoteKind.SkipFallback,
+    line: "skip",
+    fallback: true,
+    label: "Our skip fallback vote",
+  },
   {
     kind: VoteKind.Finalize,
     line: "finalize",
-    label: ownVoteLabels[VoteKind.Finalize],
+    fallback: false,
+    label: "Our finalize vote",
   },
 ];
 

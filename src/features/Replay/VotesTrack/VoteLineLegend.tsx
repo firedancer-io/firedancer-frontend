@@ -1,14 +1,16 @@
 import clsx from "clsx";
+import type { PropsWithChildren } from "react";
 import { Flex, Text } from "@radix-ui/themes";
 import styles from "../trackControls.module.css";
 import {
   LINE_WIDTH_PX,
   OWN_VOTE_LINE_ALPHA,
+  OWN_VOTE_OUTLINE_PX,
   OWN_VOTE_TRIANGLE_PX,
   DASH_PERIOD_PX,
   voteLineColors,
-  ourVoteMarkers,
-  voteLineDashPx,
+  ownVoteStyles,
+  getVoteLineDashPx,
   type VoteLine,
 } from "./consts";
 
@@ -20,7 +22,15 @@ const items: { line: VoteLine; label: string }[] = [
 ];
 
 const SAMPLE_WIDTH_PX = 22;
-const MARKER_SAMPLE_HEIGHT_PX = 14;
+const LINE_SAMPLE_HEIGHT_PX = 6;
+const LINE_SAMPLE_Y_PX = LINE_SAMPLE_HEIGHT_PX / 2;
+const OWN_VOTE_SAMPLE_HEIGHT_PX = 14;
+// the sample line is too short to show a full dash period, so use dots
+const FALLBACK_SAMPLE_DASH_ARRAY = "1 2";
+
+function getDashArray(dashPx: number) {
+  return dashPx ? `${dashPx} ${DASH_PERIOD_PX - dashPx}` : undefined;
+}
 
 interface VoteLineLegendProps {
   showOwnVotes: boolean;
@@ -32,64 +42,75 @@ export default function VoteLineLegend({ showOwnVotes }: VoteLineLegendProps) {
       <Text className={styles.sectionHeader}>Lines</Text>
       <Flex direction="column" className={styles.legendItems}>
         {items.map(({ line, label }) => (
-          <div
-            key={line}
-            className={clsx(styles.option, styles.legendItem, styles.static)}
-          >
-            <svg width={SAMPLE_WIDTH_PX} height={6} aria-hidden>
-              <line
-                x1={0}
-                x2={SAMPLE_WIDTH_PX}
-                y1={3}
-                y2={3}
-                stroke={voteLineColors[line]}
-                strokeWidth={LINE_WIDTH_PX}
-                strokeDasharray={
-                  voteLineDashPx[line]
-                    ? `${voteLineDashPx[line]} ${DASH_PERIOD_PX - voteLineDashPx[line]}`
-                    : undefined
-                }
-              />
-            </svg>
-            {label}
-          </div>
+          <LegendItem key={line} label={label}>
+            <LineSample line={line} />
+          </LegendItem>
         ))}
         {showOwnVotes &&
-          ourVoteMarkers.map(({ line, label }) => {
-            const centerPx = SAMPLE_WIDTH_PX / 2;
-            const halfPx = OWN_VOTE_TRIANGLE_PX / 2;
-            return (
-              <div
-                key={label}
-                className={clsx(
-                  styles.option,
-                  styles.legendItem,
-                  styles.static,
-                )}
-              >
-                <svg
-                  width={SAMPLE_WIDTH_PX}
-                  height={MARKER_SAMPLE_HEIGHT_PX}
-                  aria-hidden
-                >
-                  <polygon
-                    points={`${centerPx - halfPx},0 ${centerPx + halfPx},0 ${centerPx},${OWN_VOTE_TRIANGLE_PX}`}
-                    fill={voteLineColors[line]}
-                  />
-                  <line
-                    x1={centerPx}
-                    x2={centerPx}
-                    y1={OWN_VOTE_TRIANGLE_PX}
-                    y2={MARKER_SAMPLE_HEIGHT_PX}
-                    stroke={voteLineColors[line]}
-                    strokeOpacity={OWN_VOTE_LINE_ALPHA}
-                  />
-                </svg>
-                {label}
-              </div>
-            );
-          })}
+          ownVoteStyles.map(({ line, fallback, label }) => (
+            <LegendItem key={label} label={label}>
+              <OwnVoteSample color={voteLineColors[line]} fallback={fallback} />
+            </LegendItem>
+          ))}
       </Flex>
     </Flex>
+  );
+}
+
+function LegendItem({ label, children }: PropsWithChildren<{ label: string }>) {
+  return (
+    <div className={clsx(styles.option, styles.legendItem, styles.static)}>
+      {children}
+      {label}
+    </div>
+  );
+}
+
+function LineSample({ line }: { line: VoteLine }) {
+  return (
+    <svg width={SAMPLE_WIDTH_PX} height={LINE_SAMPLE_HEIGHT_PX} aria-hidden>
+      <line
+        x1={0}
+        x2={SAMPLE_WIDTH_PX}
+        y1={LINE_SAMPLE_Y_PX}
+        y2={LINE_SAMPLE_Y_PX}
+        stroke={voteLineColors[line]}
+        strokeWidth={LINE_WIDTH_PX}
+        strokeDasharray={getDashArray(getVoteLineDashPx(line))}
+      />
+    </svg>
+  );
+}
+
+function OwnVoteSample({
+  color,
+  fallback,
+}: {
+  color: string;
+  fallback: boolean;
+}) {
+  const insetPx = fallback ? OWN_VOTE_OUTLINE_PX / 2 : 0;
+  const leftPx = (SAMPLE_WIDTH_PX - OWN_VOTE_TRIANGLE_PX) / 2 + insetPx;
+  const rightPx = (SAMPLE_WIDTH_PX + OWN_VOTE_TRIANGLE_PX) / 2 - insetPx;
+  const centerPx = SAMPLE_WIDTH_PX / 2;
+  const tipPx = OWN_VOTE_TRIANGLE_PX - insetPx * 2;
+  return (
+    <svg width={SAMPLE_WIDTH_PX} height={OWN_VOTE_SAMPLE_HEIGHT_PX} aria-hidden>
+      <polygon
+        points={`${leftPx},${insetPx} ${rightPx},${insetPx} ${centerPx},${tipPx}`}
+        fill={fallback ? "none" : color}
+        stroke={fallback ? color : undefined}
+        strokeWidth={fallback ? OWN_VOTE_OUTLINE_PX : undefined}
+      />
+      <line
+        x1={centerPx}
+        x2={centerPx}
+        y1={OWN_VOTE_TRIANGLE_PX}
+        y2={OWN_VOTE_SAMPLE_HEIGHT_PX}
+        stroke={color}
+        strokeOpacity={OWN_VOTE_LINE_ALPHA}
+        strokeDasharray={fallback ? FALLBACK_SAMPLE_DASH_ARRAY : undefined}
+      />
+    </svg>
   );
 }
