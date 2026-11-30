@@ -213,7 +213,11 @@ export default function Snapshot() {
             decompressedCompleted={insertDecompressedBytes}
             decompressedTotal={totalDecompressedBytes}
             cumulativeAccounts={insertAccounts}
-            emaWrittenThroughput={writtenThroughput}
+            emaWrittenThroughput={
+              snapshotValues?.insertBytesWritten == null
+                ? null
+                : writtenThroughput
+            }
             path={accountsDatabasePath}
           />
           <SnapshotSparklineCard

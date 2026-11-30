@@ -16,10 +16,11 @@ export interface CatchingUpData {
 
 export const catchingUpStartSlotAtom = atom<number | null | undefined>(
   (get) => {
-    /* The first replayed slot, once known.  A fast boot replays from a
-       stream slot far past the snapshots it is still loading. */
-    const firstReplaySlot = get(firstProcessedSlotAtom);
-    if (firstReplaySlot != null) return firstReplaySlot;
+    /* The slot replay booted from, once known; the first slot it replays
+       is the next one.  A fast boot boots from a stream slot far past
+       the snapshots it is still loading. */
+    const bootSlot = get(firstProcessedSlotAtom);
+    if (bootSlot != null) return bootSlot + 1;
 
     /* Snapshots represent end-of-slot state; the first slot we replay 
        from live shreds is (incr or full)+1 */

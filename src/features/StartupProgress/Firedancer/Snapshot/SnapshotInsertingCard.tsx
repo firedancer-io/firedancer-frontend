@@ -1,4 +1,3 @@
-import { Flex } from "@radix-ui/themes";
 import {
   AccountsRate,
   SnapshotBarsCard,
@@ -11,7 +10,8 @@ interface SnapshotInsertingCardProps {
   decompressedCompleted?: number | null;
   decompressedTotal?: number | null;
   cumulativeAccounts?: number | null;
-  emaWrittenThroughput?: number;
+  /** null when the validator does not report bytes written */
+  emaWrittenThroughput?: number | null;
   path?: string | null;
 }
 export function SnapshotInsertingCard({
@@ -44,13 +44,20 @@ export function SnapshotInsertingCard({
       barsThroughput={throughput}
       maxThroughput={3_500_000_000}
       headerRightContent={
-        <Flex direction="column">
+        <>
           <AccountsRate
             isComplete={isComplete}
             cumulativeAccounts={cumulativeAccounts}
           />
-          <SnapshotThroughput prefix="Writing" throughput={writtenThroughput} />
-        </Flex>
+          {emaWrittenThroughput === null ? (
+            <SnapshotThroughput throughput={throughput} />
+          ) : (
+            <SnapshotThroughput
+              prefix="Writing"
+              throughput={writtenThroughput}
+            />
+          )}
+        </>
       }
       footerText={path}
     />
