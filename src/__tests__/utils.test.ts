@@ -2,7 +2,6 @@ import { expect, describe, it } from "vitest";
 import {
   formatSIBytes,
   formatTimeNanos,
-  getDiscountedVoteLatency,
   getDurationText,
   hasLateVote,
 } from "../utils";
@@ -341,192 +340,7 @@ describe("formatTimeNanos", () => {
   });
 });
 
-describe("hasLateVote and getDiscountedVoteLatency", () => {
-  it("slot is not rooted", () => {
-    const skippedClusterSlots = new Set<number>();
-    const publish: SlotPublish = {
-      slot: 1,
-      mine: false,
-      skipped: false,
-      level: "optimistically_confirmed",
-      success_transaction_cnt: null,
-      failed_transaction_cnt: null,
-      success_vote_transaction_cnt: null,
-      failed_vote_transaction_cnt: null,
-      priority_fee: null,
-      transaction_fee: null,
-      tips: null,
-      max_compute_units: null,
-      compute_units: null,
-      duration_nanos: null,
-      completed_time_nanos: null,
-      vote_latency: 2,
-      vote_rewarded: null,
-      vote_count: null,
-    };
-    expect(hasLateVote(publish)).toBeFalsy();
-    expect(
-      getDiscountedVoteLatency(
-        publish.slot,
-        publish.vote_latency!,
-        skippedClusterSlots,
-      ),
-    ).toBe(2);
-  });
-
-  it("slot has null vote latency", () => {
-    const publish: SlotPublish = {
-      slot: 1,
-      mine: false,
-      skipped: false,
-      level: "rooted",
-      success_transaction_cnt: null,
-      failed_transaction_cnt: null,
-      success_vote_transaction_cnt: null,
-      failed_vote_transaction_cnt: null,
-      priority_fee: null,
-      transaction_fee: null,
-      tips: null,
-      max_compute_units: null,
-      compute_units: null,
-      duration_nanos: null,
-      completed_time_nanos: null,
-      vote_latency: null,
-      vote_rewarded: null,
-      vote_count: null,
-    };
-    expect(hasLateVote(publish)).toBeTruthy();
-    expect(hasLateVote({ ...publish, skipped: true })).toBeFalsy();
-  });
-
-  it("slot has > 1 vote latency", () => {
-    const skippedClusterSlots = new Set<number>();
-    const publish: SlotPublish = {
-      slot: 1,
-      mine: false,
-      skipped: false,
-      level: "rooted",
-      success_transaction_cnt: null,
-      failed_transaction_cnt: null,
-      success_vote_transaction_cnt: null,
-      failed_vote_transaction_cnt: null,
-      priority_fee: null,
-      transaction_fee: null,
-      tips: null,
-      max_compute_units: null,
-      compute_units: null,
-      duration_nanos: null,
-      completed_time_nanos: null,
-      vote_latency: 2,
-      vote_rewarded: null,
-      vote_count: null,
-    };
-    expect(hasLateVote(publish)).toBeTruthy();
-    expect(
-      getDiscountedVoteLatency(
-        publish.slot,
-        publish.vote_latency!,
-        skippedClusterSlots,
-      ),
-    ).toBe(2);
-  });
-
-  it("no skipped slots within latency range", () => {
-    const skippedClusterSlots = new Set<number>([6, 7]);
-    const publish: SlotPublish = {
-      slot: 1,
-      mine: false,
-      skipped: false,
-      level: "rooted",
-      success_transaction_cnt: null,
-      failed_transaction_cnt: null,
-      success_vote_transaction_cnt: null,
-      failed_vote_transaction_cnt: null,
-      priority_fee: null,
-      transaction_fee: null,
-      tips: null,
-      max_compute_units: null,
-      compute_units: null,
-      duration_nanos: null,
-      completed_time_nanos: null,
-      vote_latency: 5,
-      vote_rewarded: null,
-      vote_count: null,
-    };
-    expect(hasLateVote(publish)).toBeTruthy();
-    expect(
-      getDiscountedVoteLatency(
-        publish.slot,
-        publish.vote_latency!,
-        skippedClusterSlots,
-      ),
-    ).toBe(5);
-  });
-
-  it("has some skipped slots within latency range", () => {
-    const skippedClusterSlots = new Set<number>([3, 5]);
-    const publish: SlotPublish = {
-      slot: 1,
-      mine: false,
-      skipped: false,
-      level: "rooted",
-      success_transaction_cnt: null,
-      failed_transaction_cnt: null,
-      success_vote_transaction_cnt: null,
-      failed_vote_transaction_cnt: null,
-      priority_fee: null,
-      transaction_fee: null,
-      tips: null,
-      max_compute_units: null,
-      compute_units: null,
-      duration_nanos: null,
-      completed_time_nanos: null,
-      vote_latency: 5,
-      vote_rewarded: null,
-      vote_count: null,
-    };
-    expect(hasLateVote(publish)).toBeTruthy();
-    expect(
-      getDiscountedVoteLatency(
-        publish.slot,
-        publish.vote_latency!,
-        skippedClusterSlots,
-      ),
-    ).toBe(3);
-  });
-
-  it("all slots within latency range are skipped", () => {
-    const skippedClusterSlots = new Set<number>([2, 3, 4, 5]);
-    const publish: SlotPublish = {
-      slot: 1,
-      mine: false,
-      skipped: false,
-      level: "rooted",
-      success_transaction_cnt: null,
-      failed_transaction_cnt: null,
-      success_vote_transaction_cnt: null,
-      failed_vote_transaction_cnt: null,
-      priority_fee: null,
-      transaction_fee: null,
-      tips: null,
-      max_compute_units: null,
-      compute_units: null,
-      duration_nanos: null,
-      completed_time_nanos: null,
-      vote_latency: 5,
-      vote_rewarded: null,
-      vote_count: null,
-    };
-    expect(hasLateVote(publish)).toBeTruthy();
-    expect(
-      getDiscountedVoteLatency(
-        publish.slot,
-        publish.vote_latency!,
-        skippedClusterSlots,
-      ),
-    ).toBe(1);
-  });
-
+describe("hasLateVote", () => {
   const exactPublish = (overrides: Partial<SlotPublish>): SlotPublish => ({
     slot: 1,
     mine: false,
@@ -543,7 +357,6 @@ describe("hasLateVote and getDiscountedVoteLatency", () => {
     compute_units: null,
     duration_nanos: null,
     completed_time_nanos: null,
-    vote_latency: null,
     vote_latency_exact: null,
     is_voter: true,
     vote_rewarded: null,
@@ -552,22 +365,16 @@ describe("hasLateVote and getDiscountedVoteLatency", () => {
   });
 
   it("exact: voter with discounted latency > 1 is late", () => {
-    expect(
-      hasLateVote(exactPublish({ vote_latency: 5, vote_latency_exact: 2 })),
-    ).toBeTruthy();
+    expect(hasLateVote(exactPublish({ vote_latency_exact: 2 }))).toBeTruthy();
   });
 
   it("exact: voter with discounted latency 1 is not late", () => {
-    expect(
-      hasLateVote(exactPublish({ vote_latency: 5, vote_latency_exact: 1 })),
-    ).toBeFalsy();
+    expect(hasLateVote(exactPublish({ vote_latency_exact: 1 }))).toBeFalsy();
   });
 
   it("exact: voter that never voted is late", () => {
     expect(
-      hasLateVote(
-        exactPublish({ vote_latency: null, vote_latency_exact: null }),
-      ),
+      hasLateVote(exactPublish({ vote_latency_exact: null })),
     ).toBeTruthy();
   });
 
@@ -579,7 +386,6 @@ describe("hasLateVote and getDiscountedVoteLatency", () => {
       hasLateVote(
         exactPublish({
           is_voter: false,
-          vote_latency: 5,
           vote_latency_exact: 3,
         }),
       ),

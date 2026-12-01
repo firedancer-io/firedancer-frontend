@@ -908,13 +908,19 @@ export const smoothedNowMsAtom = atom((get) => {
   return Number(nowNs / BigInt(nsPerMs));
 });
 
-function getLateVoteSlotsAtom() {
+export const [
+  discountedLateVoteSlotsAtom,
+  addLateVoteSlotAtom,
+  deleteLateVoteSlotAtom,
+  clearLateVoteSlotsAtom,
+  setLateVoteHistoryAtom,
+] = (function getLateVoteSlotsAtom() {
   const _lateVoteSlotsAtom = atomWithImmer(new Set<number>());
 
   return [
     atom((get) => get(_lateVoteSlotsAtom)),
 
-    atom(null, (_get, set, slot: number, _latency: number | null) => {
+    atom(null, (_get, set, slot: number) => {
       set(_lateVoteSlotsAtom, (draft) => {
         draft.add(slot);
       });
@@ -963,15 +969,7 @@ function getLateVoteSlotsAtom() {
       },
     ),
   ] as const;
-}
-
-export const [
-  discountedLateVoteSlotsAtom,
-  addLateVoteSlotAtom,
-  deleteLateVoteSlotAtom,
-  clearLateVoteSlotsAtom,
-  setLateVoteHistoryAtom,
-] = getLateVoteSlotsAtom();
+})();
 
 export const [
   missedVoteSlotsAtom,

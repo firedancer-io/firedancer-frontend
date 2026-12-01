@@ -419,16 +419,12 @@ export const slotTransactionsSchema = z.preprocess(
     const d = data as Record<string, unknown>;
     return {
       ...d,
-      // Forwards/Backwards compatibility for upcoming name change
-      txn_preload_end_timestamps_nanos:
-        d.txn_preload_end_timestamps_nanos ??
-        d.txn_check_start_timestamps_nanos,
-      txn_start_timestamps_nanos:
-        d.txn_start_timestamps_nanos ?? d.txn_load_start_timestamps_nanos,
-      txn_load_end_timestamps_nanos:
-        d.txn_load_end_timestamps_nanos ?? d.txn_execute_start_timestamps_nanos,
-      txn_end_timestamps_nanos:
-        d.txn_end_timestamps_nanos ?? d.txn_commit_start_timestamps_nanos,
+      // Map backend field names to the names used internally
+      // TODO: rename the internal fields to the backend names and remove this preprocess
+      txn_preload_end_timestamps_nanos: d.txn_check_start_timestamps_nanos,
+      txn_start_timestamps_nanos: d.txn_load_start_timestamps_nanos,
+      txn_load_end_timestamps_nanos: d.txn_execute_start_timestamps_nanos,
+      txn_end_timestamps_nanos: d.txn_commit_start_timestamps_nanos,
     };
   },
   z.object({
@@ -502,7 +498,6 @@ export const towerSlotPublishSchema = slotPublishBaseSchema
     failed_nonvote_transaction_cnt: z.number().nullable(),
     success_vote_transaction_cnt: z.number().nullable(),
     failed_vote_transaction_cnt: z.number().nullable(),
-    vote_latency: z.number().nullable().optional(),
     vote_latency_exact: z.number().nullable().optional(),
   })
   .transform(
@@ -537,7 +532,6 @@ export const alpenglowSlotPublishSchema = slotPublishBaseSchema
     skipped: p.level === "skipped" || p.level === "skip_notarized",
     success_vote_transaction_cnt: null,
     failed_vote_transaction_cnt: null,
-    vote_latency: null,
     vote_latency_exact: null,
   }));
 

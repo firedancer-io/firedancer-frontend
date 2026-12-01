@@ -7,7 +7,6 @@ import type {
   PeerUpdateInfo,
   SlotPublish,
   SlotTransactions,
-  TileType,
 } from "./api/types";
 import { lamportsPerSol, slotsPerLeader } from "./consts";
 import {
@@ -540,41 +539,14 @@ export function formatTimeNanos(
 export function hasLateVote(publish: SlotPublish) {
   if (publish.level !== "rooted") return false;
   if (publish.is_voter === false) return false;
-  if (publish.vote_latency_exact !== undefined) {
-    if (publish.skipped) return false;
-    return (
-      publish.vote_latency_exact === null || publish.vote_latency_exact > 1
-    );
-  }
-  return (
-    (publish.vote_latency != null && publish.vote_latency > 1) ||
-    (publish.vote_latency === null && !publish.skipped)
-  );
+  if (publish.vote_latency_exact === undefined) return false;
+  if (publish.skipped) return false;
+  return publish.vote_latency_exact === null || publish.vote_latency_exact > 1;
 }
 
 export function hasMissedVote(publish: SlotPublish) {
   return publish.is_voter && publish.vote_rewarded === false;
 }
-
-export function getDiscountedVoteLatency(
-  slot: number,
-  latency: number,
-  skippedClusterSlots: Set<number>,
-) {
-  let discount = 0;
-  for (let i = slot; i < slot + latency; i++) {
-    if (skippedClusterSlots.has(i)) {
-      discount++;
-    }
-  }
-  return latency - discount;
-}
-
-export const tileNames = {
-  resolv: "resolv",
-  bank: "execle",
-  poh: "poh",
-} satisfies Record<string, TileType>;
 
 export function getPeerIconUrl(peerInfo: PeerUpdateInfo | null | undefined) {
   return (

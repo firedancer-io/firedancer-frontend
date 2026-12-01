@@ -4,7 +4,6 @@ import TileCard from "../../../Overview/SlotPerformance/TileCard";
 import { SlotDetailsSubSection } from "../SlotDetailsSubSection";
 import { useTilesPerformance } from "../../../Overview/SlotPerformance/useTilesPerformance";
 import { Flex } from "@radix-ui/themes";
-import { tileNames } from "../../../../utils";
 
 export default function CpuSparklines() {
   const tileCounts = useAtomValue(tileCountAtom);
@@ -23,9 +22,9 @@ export default function CpuSparklines() {
           isNarrow
         />
         <TileCard
-          header={tileNames.bank}
-          tileCount={tileCounts[tileNames.bank]}
-          queryIdlePerTile={queryIdleData?.[tileNames.bank]}
+          header="execle"
+          tileCount={tileCounts["execle"]}
+          queryIdlePerTile={queryIdleData?.["execle"]}
           statLabel="TPS"
           metricType="bank"
           isDark
