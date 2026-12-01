@@ -95,7 +95,7 @@ export function CardValidatorSummaryMobile({
 
 function useValidatorInfoData(peer?: Peer) {
   const peerStats = useAtomValue(peerStatsAtom);
-  const { client, version, countryCode, countryFlag, cityName } =
+  const { client, clientId, version, countryCode, countryFlag, cityName } =
     usePeerInfo(peer);
 
   const stake = peer ? getStake(peer) : undefined;
@@ -121,6 +121,7 @@ function useValidatorInfoData(peer?: Peer) {
 
   return {
     client,
+    clientId,
     version,
     countryCode,
     countryFlag,
@@ -152,6 +153,7 @@ function ValidatorInfoHorizontal({
 
   const {
     client,
+    clientId,
     version,
     countryCode,
     countryFlag,
@@ -159,6 +161,9 @@ function ValidatorInfoHorizontal({
     stakeText,
     ipText,
   } = data;
+
+  const clientText =
+    client ?? (clientId != null ? `Unknown (${clientId})` : "Unknown");
 
   return (
     <Flex
@@ -169,13 +174,17 @@ function ValidatorInfoHorizontal({
     >
       <Flex direction="column" minWidth="0">
         <Tooltip
-          content={`${client ?? "Unknown"}${version != null ? ` v${version}` : ""}`}
+          content={`${clientText}${version != null ? ` v${version}` : ""}`}
         >
           <Flex gap="1">
             <Flex width="26px" align="center" flexShrink="0">
               <SlotClient slot={slot} size="medium" />
             </Flex>
-            <ValidatorText client={client} version={version} />
+            <ValidatorText
+              client={client}
+              clientId={clientId}
+              version={version}
+            />
           </Flex>
         </Tooltip>
 
@@ -213,6 +222,7 @@ function ValidatorInfoMobile({ slot, peer, showTime }: ValidatorInfoProps) {
 
   const {
     client,
+    clientId,
     version,
     countryCode,
     countryFlag,
@@ -225,7 +235,7 @@ function ValidatorInfoMobile({ slot, peer, showTime }: ValidatorInfoProps) {
     <Flex gap="2" minWidth="0" justify="between" direction="column">
       <Flex gap="1">
         <SlotClient slot={slot} size="small" />
-        <ValidatorText client={client} version={version} />
+        <ValidatorText client={client} clientId={clientId} version={version} />
       </Flex>
 
       {cityName && countryCode && (
@@ -263,10 +273,11 @@ function LocationText({ cityName, countryCode }: LocationTextProps) {
 
 interface ValidatorTextProps {
   client?: ClientName;
+  clientId?: number | null;
   version?: string | null;
 }
 
-function ValidatorText({ client, version }: ValidatorTextProps) {
+function ValidatorText({ client, clientId, version }: ValidatorTextProps) {
   const splitClient = (client ?? "Unknown").split(" ");
   const primaryClient = splitClient[0];
   const secondaryClient = splitClient[1];
@@ -285,6 +296,7 @@ function ValidatorText({ client, version }: ValidatorTextProps) {
             &nbsp;{secondaryClient}
           </Text>
         )}
+        {!client && clientId != null && <Text>&nbsp;({clientId})</Text>}
         {version && <Text>&nbsp;</Text>}
       </Text>
 

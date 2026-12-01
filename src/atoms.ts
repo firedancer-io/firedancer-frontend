@@ -1,5 +1,5 @@
 import { atom, getDefaultStore } from "jotai";
-import { resolveClientId, nsPerMs, slotsPerLeader } from "./consts";
+import { nsPerMs, slotsPerLeader } from "./consts";
 import { atomWithImmer } from "jotai-immer";
 import {
   bootProgressAtom,
@@ -586,7 +586,7 @@ export const allLeaderNamesClientIdsAtom = atom((get) => {
     return {
       pubkey: pubkey,
       name: peers[pubkey]?.info?.name?.toLowerCase(),
-      clientId: resolveClientId(gossip?.client_id, gossip?.version),
+      clientId: gossip?.client_id,
       version: gossip?.version,
     };
   });
