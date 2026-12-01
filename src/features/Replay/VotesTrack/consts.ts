@@ -2,6 +2,7 @@ import type { VotesGranularity } from "../../../api/types";
 import { VotesGranularityEnum } from "../../../api/entities";
 import {
   votesColor,
+  votesFastFinalizeColor,
   votesNotarColor,
   votesSkippedColor,
 } from "../../../colors";
@@ -15,7 +16,6 @@ export enum VoteKind {
 }
 export const VOTE_KIND_COUNT = 5;
 export const OWN_VOTE_EVENT_OFFSET = 10;
-export const REWARD_ACK_EVENT_OFFSET = 15;
 export const VOTE_BATCH_EVENT_OFFSET = 21;
 export const PARENT_READY_EVENT = 20;
 
@@ -108,6 +108,11 @@ export const latencyLineLabels: Record<LatencyLine, string> = {
   notarized: "Notarized (60%)",
   fast: "Fast finalized (80%)",
   slow: "Finalized (60% of finalize votes)",
+};
+export const latencyLineColors: Record<LatencyLine, string> = {
+  notarized: votesNotarColor,
+  fast: votesFastFinalizeColor,
+  slow: votesColor,
 };
 
 export const lineCertKinds: Record<VoteLine, CertKind[]> = {

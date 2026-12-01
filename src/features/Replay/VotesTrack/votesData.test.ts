@@ -7,7 +7,6 @@ import {
   MIN_STEP_FRAC,
   OWN_VOTE_EVENT_OFFSET,
   PARENT_READY_EVENT,
-  REWARD_ACK_EVENT_OFFSET,
   VOTE_BATCH_EVENT_OFFSET,
   VoteKind,
 } from "./consts";
@@ -236,36 +235,6 @@ describe("parseVotes parent ready", () => {
       referenceNs,
     );
     expect(buildSlotVotes([tileA, tileB]).get(8)?.parentReadyTs).toBe(3);
-  });
-});
-
-describe("parseVotes reward ack", () => {
-  it("keeps the earliest ack of our notar or skip reward vote", () => {
-    const tileA = parseVotes(
-      response([
-        { slot: 8, event: REWARD_ACK_EVENT_OFFSET + VoteKind.Notar, ms: 5 },
-      ]),
-      referenceNs,
-    );
-    const tileB = parseVotes(
-      response([
-        { slot: 8, event: REWARD_ACK_EVENT_OFFSET + VoteKind.Skip, ms: 3 },
-      ]),
-      referenceNs,
-    );
-    expect(buildSlotVotes([tileA]).get(8)?.rewardAckTs).toBe(5);
-    expect(buildSlotVotes([tileA, tileB]).get(8)?.rewardAckTs).toBe(3);
-  });
-
-  it("keeps the ack when clipping to its range", () => {
-    const data = parseVotes(
-      response([
-        { slot: 8, event: REWARD_ACK_EVENT_OFFSET + VoteKind.Notar, ms: 5 },
-      ]),
-      referenceNs,
-    );
-    expect(clipVotesData(data, 0, 10).get(8)?.rewardAckTs).toBe(5);
-    expect(clipVotesData(data, 6, 10).has(8)).toBe(false);
   });
 });
 

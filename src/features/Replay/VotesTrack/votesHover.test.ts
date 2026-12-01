@@ -41,7 +41,6 @@ function votes(slot: number, overrides: Partial<SlotVotes> = {}): SlotVotes {
     certs: new Map(),
     ownVotes: new Map(),
     parentReadyTs: undefined,
-    rewardAckTs: undefined,
     ...overrides,
   };
 }

@@ -17,7 +17,6 @@ function slot(
     certs: new Map(certs),
     ownVotes: new Map(),
     parentReadyTs,
-    rewardAckTs: undefined,
   };
 }
 

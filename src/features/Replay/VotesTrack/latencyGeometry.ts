@@ -1,10 +1,5 @@
-import {
-  votesColor,
-  votesFastFinalizeColor,
-  votesNotarColor,
-} from "../../../colors";
 import type { TsRange } from "../../WebGl/webglUtils";
-import { LINE_WIDTH_PX } from "./consts";
+import { LINE_WIDTH_PX, latencyLineColors } from "./consts";
 import {
   addSegment,
   getVotesPlotLayout,
@@ -138,9 +133,9 @@ export function buildLatency({
   return {
     guideYs: ticks.map(toY),
     strokes: [
-      traceSeries(series.slow, votesColor),
-      traceSeries(series.fast, votesFastFinalizeColor),
-      traceSeries(series.notarized, votesNotarColor),
+      traceSeries(series.slow, latencyLineColors.slow),
+      traceSeries(series.fast, latencyLineColors.fast),
+      traceSeries(series.notarized, latencyLineColors.notarized),
     ],
     markers,
     triangles: [],

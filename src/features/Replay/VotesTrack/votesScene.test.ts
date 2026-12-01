@@ -68,7 +68,6 @@ function partial(ts: number[]) {
     certs: new Map([[CertKind.Notar, ts[0]]]),
     ownVotes: new Map(),
     parentReadyTs: undefined,
-    rewardAckTs: undefined,
   };
 }
 

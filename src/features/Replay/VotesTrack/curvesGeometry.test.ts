@@ -68,7 +68,6 @@ function slot(
       [VoteKind.Finalize, 30],
     ]),
     parentReadyTs: 0,
-    rewardAckTs: undefined,
   };
 }
 

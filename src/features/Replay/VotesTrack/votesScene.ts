@@ -709,6 +709,7 @@ function releaseMeshes(votesScene: VotesScene, tile: VotesTile) {
   const { meshes } = tile;
   if (!meshes) return;
   tile.meshes = undefined;
+  meshes.geometry = undefined;
   curves.group.remove(meshes.group);
   if (curves.availableMeshes.length < MAX_AVAILABLE_MESHES) {
     curves.availableMeshes.push(meshes);

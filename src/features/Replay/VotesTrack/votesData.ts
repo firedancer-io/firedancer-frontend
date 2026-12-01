@@ -6,7 +6,6 @@ import {
   MIN_STEP_FRAC,
   OWN_VOTE_EVENT_OFFSET,
   PARENT_READY_EVENT,
-  REWARD_ACK_EVENT_OFFSET,
   VOTE_BATCH_EVENT_OFFSET,
   VOTE_KIND_COUNT,
   VoteKind,
@@ -23,7 +22,6 @@ interface SlotPartial {
   ownVotes: Map<VoteKind, number>;
   // set on a leader window's first slot
   parentReadyTs: number | undefined;
-  rewardAckTs: number | undefined;
 }
 
 export type VotesData = Map<number, SlotPartial>;
@@ -44,7 +42,6 @@ export interface SlotVotes {
   certs: Map<CertKind, number>;
   ownVotes: Map<VoteKind, number>;
   parentReadyTs: number | undefined;
-  rewardAckTs: number | undefined;
 }
 
 function emptyCurve(): StepCurve {
@@ -57,7 +54,6 @@ function emptyPartial(): SlotPartial {
     certs: new Map(),
     ownVotes: new Map(),
     parentReadyTs: undefined,
-    rewardAckTs: undefined,
   };
 }
 
@@ -104,13 +100,9 @@ export function parseVotes(res: TimelineVotes, referenceNs: bigint): VotesData {
     const isVote = event < VOTE_KIND_COUNT;
     const isParentReady = event === PARENT_READY_EVENT;
     const ownVoteKind = getOwnVoteKind(event);
-    const isRewardAck =
-      event >= REWARD_ACK_EVENT_OFFSET &&
-      event < REWARD_ACK_EVENT_OFFSET + VOTE_KIND_COUNT;
     if (
       !isVote &&
       !isParentReady &&
-      !isRewardAck &&
       ownVoteKind === undefined &&
       !isCertKind(event)
     ) {
@@ -138,10 +130,6 @@ export function parseVotes(res: TimelineVotes, referenceNs: bigint): VotesData {
 
     if (isParentReady) {
       acc.partial.parentReadyTs = minTs(acc.partial.parentReadyTs, ts);
-      continue;
-    }
-    if (isRewardAck) {
-      acc.partial.rewardAckTs = minTs(acc.partial.rewardAckTs, ts);
       continue;
     }
     if (ownVoteKind !== undefined) {
@@ -217,7 +205,6 @@ function mergePartial(existing: SlotPartial, partial: SlotPartial) {
     );
   }
   existing.parentReadyTs = minTs(existing.parentReadyTs, partial.parentReadyTs);
-  existing.rewardAckTs = minTs(existing.rewardAckTs, partial.rewardAckTs);
   for (const [cert, ts] of partial.certs) {
     setEarliest(existing.certs, cert, ts);
   }
@@ -250,16 +237,12 @@ export function clipVotesData(
     if (partial.parentReadyTs !== undefined && inRange(partial.parentReadyTs)) {
       out.parentReadyTs = partial.parentReadyTs;
     }
-    if (partial.rewardAckTs !== undefined && inRange(partial.rewardAckTs)) {
-      out.rewardAckTs = partial.rewardAckTs;
-    }
 
     if (
       out.curves.some(({ ts }) => ts.length) ||
       out.certs.size ||
       out.ownVotes.size ||
-      out.parentReadyTs !== undefined ||
-      out.rewardAckTs !== undefined
+      out.parentReadyTs !== undefined
     ) {
       clipped.set(slot, out);
     }
@@ -299,10 +282,7 @@ export function buildSlotVotes(tiles: VotesData[]): Map<number, SlotVotes> {
   }
 
   const slotVotes = new Map<number, SlotVotes>();
-  for (const [
-    slot,
-    { curves, certs, ownVotes, parentReadyTs, rewardAckTs },
-  ] of merged) {
+  for (const [slot, { curves, certs, ownVotes, parentReadyTs }] of merged) {
     slotVotes.set(slot, {
       slot,
       notar: curves[VoteKind.Notar],
@@ -314,7 +294,6 @@ export function buildSlotVotes(tiles: VotesData[]): Map<number, SlotVotes> {
       certs,
       ownVotes,
       parentReadyTs,
-      rewardAckTs,
     });
   }
   return slotVotes;
@@ -325,14 +304,12 @@ function copyPartial({
   certs,
   ownVotes,
   parentReadyTs,
-  rewardAckTs,
 }: SlotPartial): SlotPartial {
   return {
     curves: [...curves],
     certs: new Map(certs),
     ownVotes: new Map(ownVotes),
     parentReadyTs,
-    rewardAckTs,
   };
 }
 

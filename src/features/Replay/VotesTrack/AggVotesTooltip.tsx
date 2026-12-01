@@ -10,11 +10,18 @@ import { formatSignedMs } from "../Tooltip/utils";
 import { nsBucketSizes } from "../const";
 import { useAggBucket } from "../useAggBucket";
 import {
+  aggHeaderEmitterAtom,
+  aggSlotsAtom,
+  aggSlotsDrawTilesAtom,
+  getSlotCount,
+} from "../HeaderTrack/aggAtoms";
+import { resampleSlotCounts } from "../HeaderTrack/utils";
+import {
   aggVotesAtom,
   aggVotesDrawTilesAtom,
   aggVotesEmitterAtom,
 } from "./aggAtoms";
-import { latencyLineLabels, latencyLines } from "./consts";
+import { latencyLineColors, latencyLineLabels, latencyLines } from "./consts";
 import { resampleAggVotes } from "./series";
 
 export default function AggVotesTooltip() {
@@ -42,6 +49,15 @@ function AggVotesTooltipContent({ hovered }: AggVotesTooltipContentProps) {
     granularity,
     bucketIdx,
   );
+  const slotCounts = useAggBucket(
+    aggSlotsAtom,
+    aggHeaderEmitterAtom,
+    aggSlotsDrawTilesAtom,
+    resampleSlotCounts,
+    granularity,
+    bucketIdx,
+  );
+  const slots = getSlotCount(slotCounts);
 
   const bucketSizeNs = nsBucketSizes[granularity];
   const startNs = BigInt(bucketIdx) * bucketSizeNs;
@@ -63,9 +79,13 @@ function AggVotesTooltipContent({ hovered }: AggVotesTooltipContentProps) {
             label={latencyLineLabels[line]}
             value={latencyMs == null ? undefined : formatSignedMs(latencyMs)}
             unit="ms"
+            valueColor={latencyLineColors[line]}
           />
         );
       })}
+
+      <RowSeparator />
+      <TooltipRow label="Slots" value={slots} />
 
       <RowSeparator />
       <CursorTimestampRow />

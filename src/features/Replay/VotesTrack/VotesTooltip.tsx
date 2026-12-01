@@ -1,8 +1,11 @@
 import { useAtomValue } from "jotai";
 import RowSeparator from "../../../components/RowSeparator";
 import { targetSlotMsAtom } from "../../../atoms";
-import { CheckIcon, Cross2Icon } from "@radix-ui/react-icons";
-import { failureColor, successColor, votesSkippedColor } from "../../../colors";
+import {
+  votesColor,
+  votesNotarColor,
+  votesSkippedColor,
+} from "../../../colors";
 import ReplayCursorTooltip, {
   CursorTimestampRow,
   SlotLeaderRow,
@@ -15,28 +18,49 @@ import { slotVotesAtom } from "./atoms";
 import {
   CertKind,
   VoteKind,
+  latencyLineColors,
   latencyLineLabels,
   ownVoteLabels,
+  voteLineColors,
   type VoteLine,
 } from "./consts";
 import { getSlotStartTs } from "./latency";
-import styles from "./votesTooltip.module.css";
 
-const certRows: { cert: CertKind; label: string; color?: string }[] = [
-  { cert: CertKind.Notar, label: latencyLineLabels.notarized },
-  { cert: CertKind.NotarFallback, label: "Notarized + fallback (60%)" },
-  { cert: CertKind.FastFinalize, label: latencyLineLabels.fast },
-  { cert: CertKind.Finalize, label: latencyLineLabels.slow },
-  { cert: CertKind.Skip, label: "Skipped (60%)", color: votesSkippedColor },
+const certRows: { cert: CertKind; label: string; color: string }[] = [
+  {
+    cert: CertKind.Notar,
+    label: latencyLineLabels.notarized,
+    color: latencyLineColors.notarized,
+  },
+  {
+    cert: CertKind.NotarFallback,
+    label: "Notarized + fallback (60%)",
+    color: votesNotarColor,
+  },
+  {
+    cert: CertKind.FastFinalize,
+    label: latencyLineLabels.fast,
+    color: latencyLineColors.fast,
+  },
+  {
+    cert: CertKind.Finalize,
+    label: latencyLineLabels.slow,
+    color: latencyLineColors.slow,
+  },
+  {
+    cert: CertKind.Skip,
+    label: "Skipped (60%)",
+    color: votesSkippedColor,
+  },
 ];
 
 // tooltip row order
-const ownVoteKinds = [
-  VoteKind.Notar,
-  VoteKind.NotarFallback,
-  VoteKind.Skip,
-  VoteKind.SkipFallback,
-  VoteKind.Finalize,
+const ownVoteRows: { kind: VoteKind; color: string }[] = [
+  { kind: VoteKind.Notar, color: votesNotarColor },
+  { kind: VoteKind.NotarFallback, color: votesNotarColor },
+  { kind: VoteKind.Skip, color: votesSkippedColor },
+  { kind: VoteKind.SkipFallback, color: votesSkippedColor },
+  { kind: VoteKind.Finalize, color: votesColor },
 ];
 
 const stakeRows: { line: VoteLine; label: string }[] = [
@@ -77,9 +101,11 @@ function SlotVotesTooltipContent({ slot }: { slot: number }) {
     const ts = votes?.certs.get(cert);
     return ts === undefined ? [] : [{ cert, label, color, ts }];
   });
-  const ownVotes = ownVoteKinds.flatMap((kind) => {
+  const ownVotes = ownVoteRows.flatMap(({ kind, color }) => {
     const ts = votes?.ownVotes.get(kind);
-    return ts === undefined ? [] : [{ kind, label: ownVoteLabels[kind], ts }];
+    return ts === undefined
+      ? []
+      : [{ kind, label: ownVoteLabels[kind], color, ts }];
   });
   // each line's final fraction of stake
   const stakes = stakeRows.flatMap(({ line, label }) => {
@@ -93,26 +119,6 @@ function SlotVotesTooltipContent({ slot }: { slot: number }) {
 
       <RowSeparator />
       <SlotLeaderRow slot={slot} />
-      <TooltipRow
-        label="Rewarded"
-        value={
-          votes === undefined ? undefined : votes.rewardAckTs !== undefined ? (
-            <CheckIcon
-              color={successColor}
-              className={styles.rewardedIcon}
-              role="img"
-              aria-label="Rewarded"
-            />
-          ) : (
-            <Cross2Icon
-              color={failureColor}
-              className={styles.rewardedIcon}
-              role="img"
-              aria-label="Not rewarded"
-            />
-          )
-        }
-      />
 
       {certTimes.length > 0 && (
         <>
@@ -132,12 +138,13 @@ function SlotVotesTooltipContent({ slot }: { slot: number }) {
       {ownVotes.length > 0 && (
         <>
           <RowSeparator />
-          {ownVotes.map(({ kind, label, ts }) => (
+          {ownVotes.map(({ kind, label, color, ts }) => (
             <TooltipRow
               key={kind}
               label={label}
               value={formatOffsetMs(ts, startTs)}
               unit="ms"
+              valueColor={color}
             />
           ))}
         </>
@@ -152,6 +159,7 @@ function SlotVotesTooltipContent({ slot }: { slot: number }) {
               label={label}
               value={formatStakePct(frac)}
               unit="%"
+              valueColor={voteLineColors[line]}
             />
           ))}
         </>

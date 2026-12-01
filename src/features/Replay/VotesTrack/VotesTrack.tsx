@@ -5,11 +5,6 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useThrottledCallback } from "use-debounce";
 import { useThrottledCallbackIfVisible } from "../../../api/useDebounceIfVisible.ts";
 import { targetSlotMsAtom } from "../../../atoms.ts";
-import {
-  votesColor,
-  votesFastFinalizeColor,
-  votesNotarColor,
-} from "../../../colors.ts";
 import type { NsTsRange, TsRange } from "../../WebGl/webglUtils.ts";
 import type { WebGlRemountProps } from "../../WebGl/withWebGlRemount.tsx";
 import withWebGlRemount from "../../WebGl/withWebGlRemount.tsx";
@@ -59,6 +54,7 @@ import {
   getMarkerStyle,
   getVotesGranularity,
   getVotesView,
+  latencyLineColors,
   type MarkerStyle,
   type VotesView,
 } from "./consts.ts";
@@ -116,9 +112,9 @@ function clearVotesHover() {
 
 const AGG_VOTES_CHART_ID = "votes-agg";
 const latencyLegend: LegendItem[] = [
-  { label: "Notarized", color: votesNotarColor },
-  { label: "Fast finalized", color: votesFastFinalizeColor },
-  { label: "Finalized", color: votesColor },
+  { label: "Notarized", color: latencyLineColors.notarized },
+  { label: "Fast finalized", color: latencyLineColors.fast },
+  { label: "Finalized", color: latencyLineColors.slow },
 ];
 
 const emptySeries: LatencyChartSeries = {
