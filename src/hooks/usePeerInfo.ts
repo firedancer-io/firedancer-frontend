@@ -1,20 +1,12 @@
 import { useMemo } from "react";
 import type { Peer } from "../api/types";
-import { ClientName, clientIdToClientName, resolveClientId } from "../consts";
+import { clientIdToClientName } from "../consts";
 import { getCountryFlagEmoji } from "../utils";
 
 export function usePeerInfo(peer?: Peer) {
   const version = peer?.gossip?.version;
-  const client_id = resolveClientId(peer?.gossip?.client_id, version);
-  const client_name =
-    client_id != null ? clientIdToClientName[client_id] : undefined;
-  const client =
-    client_name ??
-    (version
-      ? version[0] === "0"
-        ? ClientName.Frankendancer
-        : ClientName.Agave
-      : undefined);
+  const clientId = peer?.gossip?.client_id;
+  const client = clientId != null ? clientIdToClientName[clientId] : undefined;
   const countryCode = peer?.gossip?.country_code;
   const countryFlag = getCountryFlagEmoji(countryCode);
   const cityName = peer?.gossip?.city_name;
@@ -22,12 +14,13 @@ export function usePeerInfo(peer?: Peer) {
   const info = useMemo(
     () => ({
       client,
+      clientId,
       version,
       countryCode,
       countryFlag,
       cityName,
     }),
-    [cityName, client, countryCode, countryFlag, version],
+    [cityName, client, clientId, countryCode, countryFlag, version],
   );
 
   return info;
