@@ -4,7 +4,6 @@ import { useTilesPerformance } from "./useTilesPerformance";
 import { useState } from "react";
 import { useAtomValue } from "jotai";
 import { isStartupProgressVisibleAtom } from "../../StartupProgress/atoms";
-import { tileNames } from "../../../utils";
 
 export default function TilesPerformance() {
   const [_isExpanded, setIsExpanded] = useState(false);
@@ -81,12 +80,10 @@ export default function TilesPerformance() {
         setIsExpanded={setIsExpanded}
       />
       <TileCard
-        header={tileNames.resolv}
-        tileCount={tileCounts[tileNames.resolv]}
-        tileType={tileNames.resolv}
-        queryIdlePerTile={
-          showLive ? undefined : queryIdleData?.[tileNames.resolv]
-        }
+        header="resolv"
+        tileCount={tileCounts["resolv"]}
+        tileType="resolv"
+        queryIdlePerTile={showLive ? undefined : queryIdleData?.["resolv"]}
         statLabel="Resolv"
         isExpanded={isExpanded}
         setIsExpanded={setIsExpanded}
@@ -102,22 +99,20 @@ export default function TilesPerformance() {
         setIsExpanded={setIsExpanded}
       />
       <TileCard
-        header={tileNames.bank}
-        tileCount={tileCounts[tileNames.bank]}
-        tileType={tileNames.bank}
-        queryIdlePerTile={
-          showLive ? undefined : queryIdleData?.[tileNames.bank]
-        }
+        header="execle"
+        tileCount={tileCounts["execle"]}
+        tileType="execle"
+        queryIdlePerTile={showLive ? undefined : queryIdleData?.["execle"]}
         statLabel="TPS"
         metricType="bank"
         isExpanded={isExpanded}
         setIsExpanded={setIsExpanded}
       />
       <TileCard
-        header={tileNames.poh}
-        tileCount={tileCounts[tileNames.poh]}
-        tileType={tileNames.poh}
-        queryIdlePerTile={showLive ? undefined : queryIdleData?.[tileNames.poh]}
+        header="poh"
+        tileCount={tileCounts["poh"]}
+        tileType="poh"
+        queryIdlePerTile={showLive ? undefined : queryIdleData?.["poh"]}
         statLabel="Hash"
         // metricType="poh"
         isExpanded={isExpanded}

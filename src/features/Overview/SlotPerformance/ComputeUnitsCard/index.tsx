@@ -12,7 +12,6 @@ import type uPlot from "uplot";
 import { useCallback, useRef } from "react";
 import { defaultMaxComputeUnits } from "../../../../consts";
 import CuChartProjectionsToggle from "./CuChartRefAreaToggle";
-import { tileNames } from "../../../../utils";
 
 const height = "500px";
 
@@ -22,7 +21,7 @@ export default function ComputeUnitsCard() {
   const uplotRef = useRef<uPlot>();
 
   const tileCount = useAtomValue(tileCountAtom);
-  const bankTileCount = tileCount[tileNames.bank];
+  const bankTileCount = tileCount["execle"];
 
   const handleCreate = useCallback((u: uPlot) => {
     uplotRef.current = u;

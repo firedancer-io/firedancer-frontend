@@ -27,7 +27,6 @@ import {
 import useChartControl from "./ChartControls/useChartControl";
 import { FOCUS_BANK_KEY } from "../../../SlotDetails/ChartControlsContext";
 import { useSlotTransactionsContext } from "../../../SlotDetails/SlotTransactionsContext";
-import { tileNames } from "../../../../utils";
 
 const navigationTop = clusterIndicatorHeight + headerHeight;
 export const txnBarsControlsStickyTop = navigationTop + slotNavHeight;
@@ -44,7 +43,7 @@ export default function BarsChartContainer() {
     useSlotTransactionsContext() ?? {};
 
   const tileCount = useAtomValue(tileCountAtom);
-  const bankTileCount = tileCount[tileNames.bank];
+  const bankTileCount = tileCount["execle"];
 
   const setBaseChartDataAtom = useSetAtom(baseChartDataAtom);
 

@@ -1,16 +1,12 @@
 import { Flex, Grid, Text, Tooltip } from "@radix-ui/themes";
 import styles from "./slotCardGrid.module.css";
 import { useAtomValue, useSetAtom } from "jotai";
-import {
-  currentSlotAtom,
-  firstProcessedSlotAtom,
-  skippedClusterSlotsAtom,
-} from "../../../atoms";
+import { currentSlotAtom, firstProcessedSlotAtom } from "../../../atoms";
 import { useEffect, useRef, useState } from "react";
 import "react-circular-progressbar/dist/styles.css";
 import { useSlotQueryPublish } from "../../../hooks/useSlotQuery";
 import type { SlotPublish } from "../../../api/types";
-import { fixValue, getDiscountedVoteLatency } from "../../../utils";
+import { fixValue } from "../../../utils";
 import { usePrevious, useUnmount } from "react-use";
 import {
   defaultMaxComputeUnits,
@@ -200,11 +196,7 @@ interface SlotCardRowProps {
   active?: boolean;
 }
 
-function getRowValues(
-  publish: SlotPublish,
-  skippedClusterSlots: Set<number>,
-  isAlpenglow: boolean,
-): RowValues {
+function getRowValues(publish: SlotPublish, isAlpenglow: boolean): RowValues {
   const voteTxnsSuccess = fixValue(publish.success_vote_transaction_cnt ?? 0);
   const voteTxnsFailure = fixValue(publish.failed_vote_transaction_cnt ?? 0);
   const txnsSuccess = fixValue(publish.success_transaction_cnt ?? 0);
@@ -250,16 +242,7 @@ function getRowValues(
         100
       : 0;
 
-  const discountedLatency =
-    publish.vote_latency_exact != null
-      ? publish.vote_latency_exact
-      : publish.vote_latency != null
-        ? getDiscountedVoteLatency(
-            publish.slot,
-            publish.vote_latency,
-            skippedClusterSlots,
-          )
-        : null;
+  const discountedLatency = publish.vote_latency_exact ?? null;
 
   const voteRewarded = publish.vote_rewarded;
   const voteLatency = isAlpenglow
@@ -300,23 +283,20 @@ function getRowValues(
 function SlotCardRow({ slot, active }: SlotCardRowProps) {
   const firstProcessedSlot = useAtomValue(firstProcessedSlotAtom);
   const currentSlot = useAtomValue(currentSlotAtom);
-  const skippedClusterSlots = useAtomValue(skippedClusterSlotsAtom);
   const isAlpenglow = !!useAtomValue(isAlpenglowAtom);
 
   const queryPublish = useSlotQueryPublish(slot);
 
   const [values, setValues] = useState<RowValues | undefined>(() => {
     if (!queryPublish.publish) return;
-    return getRowValues(queryPublish.publish, skippedClusterSlots, isAlpenglow);
+    return getRowValues(queryPublish.publish, isAlpenglow);
   });
 
   useEffect(() => {
     if (queryPublish.publish) {
-      setValues(
-        getRowValues(queryPublish.publish, skippedClusterSlots, isAlpenglow),
-      );
+      setValues(getRowValues(queryPublish.publish, isAlpenglow));
     }
-  }, [queryPublish.publish, skippedClusterSlots, slot, isAlpenglow]);
+  }, [queryPublish.publish, slot, isAlpenglow]);
 
   const isFuture = slot > (currentSlot ?? Infinity);
   const isCurrent = slot === currentSlot;

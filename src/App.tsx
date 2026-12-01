@@ -9,7 +9,6 @@ import { containerElAtom, isDocumentVisibleAtom } from "./atoms";
 import { useCallback, useLayoutEffect } from "react";
 import * as colors from "./colors";
 import { kebabCase } from "lodash";
-import FiredancerLogo from "./assets/firedancer_logo.svg";
 import { enableMapSet } from "immer";
 import { useMount } from "react-use";
 
@@ -23,9 +22,6 @@ declare module "@tanstack/react-router" {
     router: typeof router;
   }
 }
-
-// set up favicon
-document.getElementById("favicon")?.setAttribute("href", FiredancerLogo);
 
 const store = getDefaultStore();
 

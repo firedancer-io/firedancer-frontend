@@ -199,14 +199,6 @@ function StakeValue({ showTooltip }: TooltipProps) {
 }
 
 function Commission() {
-  return (
-    <Label label="Commission">
-      <FiredancerCommissionValue />
-    </Label>
-  );
-}
-
-function FiredancerCommissionValue() {
   const voteCommissionBps = useAtomValue(voteCommissionAtom);
 
   const value =
@@ -217,7 +209,11 @@ function FiredancerCommissionValue() {
           trailingZeroes: false,
         });
 
-  return <ValueWithSuffix value={value} suffix="%" />;
+  return (
+    <Label label="Commission">
+      <ValueWithSuffix value={value} suffix="%" />
+    </Label>
+  );
 }
 
 function StartupTime() {

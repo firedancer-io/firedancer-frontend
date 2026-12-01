@@ -1,7 +1,7 @@
 import { createRootRoute, Outlet } from "@tanstack/react-router";
 import { lazy, useEffect } from "react";
 import { Box, Flex } from "@radix-ui/themes";
-import StartupProgress from "../features/StartupProgress";
+import StartupProgress from "../features/StartupProgress/Firedancer/Body";
 import Toast from "../features/Toast";
 import Navigation from "../features/Navigation";
 import Header from "../features/Header";
@@ -40,29 +40,28 @@ function Root() {
   return (
     <>
       <Toast />
-      <StartupProgress>
-        <div
-          id="scroll-container"
-          style={{
-            position: "relative",
-            height: "100dvh",
-            // remove scrollbar for startup screen
-            maxHeight: isStartupProgressVisible ? "100vh" : "unset",
-            overflowY: isStartupProgressVisible ? "hidden" : "auto",
-            willChange: "scroll-position",
-            contain: "paint",
-            // create new stacking context so whatever portals to containerEl will be above content
-            isolation: "isolate",
-          }}
-        >
-          <Header />
+      <StartupProgress />
+      <div
+        id="scroll-container"
+        style={{
+          position: "relative",
+          height: "100dvh",
+          // remove scrollbar for startup screen
+          maxHeight: isStartupProgressVisible ? "100vh" : "unset",
+          overflowY: isStartupProgressVisible ? "hidden" : "auto",
+          willChange: "scroll-position",
+          contain: "paint",
+          // create new stacking context so whatever portals to containerEl will be above content
+          isolation: "isolate",
+        }}
+      >
+        <Header />
 
-          <Flex className="app-width-container" px="2" position="relative">
-            <Navigation />
-            <OutletContainer />
-          </Flex>
-        </div>
-      </StartupProgress>
+        <Flex className="app-width-container" px="2" position="relative">
+          <Navigation />
+          <OutletContainer />
+        </Flex>
+      </div>
     </>
   );
 }

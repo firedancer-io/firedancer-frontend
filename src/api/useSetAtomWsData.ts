@@ -399,10 +399,7 @@ function useUpdateAtoms() {
 
       if (value.publish.level === "rooted") {
         if (hasLateVote(value.publish)) {
-          addLateVoteSlots(
-            value.publish.slot,
-            value.publish.vote_latency ?? null,
-          );
+          addLateVoteSlots(value.publish.slot);
         } else {
           deleteLateVoteSlot(value.publish.slot);
         }
