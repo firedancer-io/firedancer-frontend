@@ -464,10 +464,10 @@ function VotesTrackBody({
 
   const description =
     view === "curves"
-      ? "stake per slot"
+      ? "stake slot"
       : view === "slotLatency"
-        ? "time to certificate per slot"
-        : `time to certificate per ${aggGranularity}`;
+        ? "time to certificate slot"
+        : `time to certificate ${aggGranularity}`;
 
   return (
     <>
