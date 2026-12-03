@@ -3,6 +3,7 @@ import styles from "./body.module.css";
 import { useEffect } from "react";
 import {
   bootProgressPhaseAtom,
+  fastBootStreamTileCountAtom,
   isStartupProgressExpandedAtom,
   showStartupProgressAtom,
 } from "../atoms";
@@ -10,7 +11,11 @@ import { Box, Flex } from "@radix-ui/themes";
 import clsx from "clsx";
 import Header from "../../Header/index";
 import { BootPhaseEnum } from "../../../api/entities";
-import { bootProgressContainerElAtom } from "../../../atoms";
+import {
+  bootProgressContainerElAtom,
+  firstProcessedSlotAtom,
+} from "../../../atoms";
+import { slotCaughtUpAtom } from "../../../api/atoms";
 import type { BootPhase } from "../../../api/types";
 import { MLogo } from "./Logo";
 import { appMaxWidth } from "../../../consts";
@@ -36,6 +41,17 @@ export default function Body() {
     setShowStartupProgress(phase !== "running");
   }, [setShowStartupProgress, phase]);
 
+  // A fast boot replays while the snapshots are still loading. Once
+  // replay has caught up, collapse the startup screen.
+  const isFastBoot = useAtomValue(fastBootStreamTileCountAtom) > 0;
+  const isCaughtUp = useAtomValue(slotCaughtUpAtom) != null;
+  const setIsStartupProgressExpanded = useSetAtom(
+    isStartupProgressExpandedAtom,
+  );
+  useEffect(() => {
+    if (isFastBoot) setIsStartupProgressExpanded(!isCaughtUp);
+  }, [setIsStartupProgressExpanded, isFastBoot, isCaughtUp]);
+
   return (
     <>
       {phase && <BootProgressContent phase={phase} />}
@@ -55,6 +71,12 @@ function BootProgressContent({ phase }: BootProgressContentProps) {
   const phaseClass = phase ? classNames[phase] : "";
 
   const isNarrow = useMedia("(max-width: 750px)");
+
+  const isLoadingSnapshot =
+    phase === BootPhaseEnum.loading_full_snapshot ||
+    phase === BootPhaseEnum.loading_incremental_snapshot;
+  const isFastBoot = useAtomValue(fastBootStreamTileCountAtom) > 0;
+  const replayStarted = useAtomValue(firstProcessedSlotAtom) != null;
 
   return (
     <Flex
@@ -76,9 +98,11 @@ function BootProgressContent({ phase }: BootProgressContentProps) {
         mx="auto"
         px={isNarrow ? "20px" : "89px"}
       >
-        {(phase === BootPhaseEnum.loading_full_snapshot ||
-          phase === BootPhaseEnum.loading_incremental_snapshot) && <Snapshot />}
-        {phase === BootPhaseEnum.catching_up && <CatchingUp />}
+        {isLoadingSnapshot && <Snapshot />}
+        {(phase === BootPhaseEnum.catching_up ||
+          (isLoadingSnapshot && isFastBoot && replayStarted)) && (
+          <CatchingUp hideHeader={isLoadingSnapshot} />
+        )}
         {phase === BootPhaseEnum.waiting_for_supermajority && <Supermajority />}
 
         <Box pb="20px" />

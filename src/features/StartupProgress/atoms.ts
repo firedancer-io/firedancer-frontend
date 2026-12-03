@@ -4,6 +4,7 @@ import { BootPhaseEnum } from "../../api/entities";
 import type { BootPhase } from "../../api/types";
 import { isFrankendancer } from "../../client";
 import { peersCountAtom } from "../../atoms";
+import { getProgress } from "./Firedancer/Snapshot/utils";
 
 export const bootProgressPhaseAtom = atom(
   (get) => get(bootProgressAtom)?.phase,
@@ -105,6 +106,38 @@ export const isStartupProgressVisibleAtom = atom((get) => {
   } else {
     return showStartupProgress && get(isStartupProgressExpandedAtom);
   }
+});
+
+/** Above 0 in a fast boot, which replays while its snapshots still load */
+export const fastBootStreamTileCountAtom = atom(
+  (get) => get(bootProgressAtom)?.fast_boot_stream_tile_count ?? 0,
+);
+
+/** A fast boot shows the live slot and shreds views once its startup
+ *  screen is collapsed; any other boot hides them until it is running */
+export const isStartupHidingLiveViewsAtom = atom((get) =>
+  get(fastBootStreamTileCountAtom)
+    ? get(isStartupProgressVisibleAtom)
+    : get(showStartupProgressAtom),
+);
+
+/** Percent of the full snapshot loaded behind a fast boot, once the
+ *  startup screen is collapsed */
+export const fastBootSnapshotPctAtom = atom((get) => {
+  const bootProgress = get(bootProgressAtom);
+  if (
+    !get(fastBootStreamTileCountAtom) ||
+    get(isStartupProgressVisibleAtom) ||
+    bootProgress?.phase !== BootPhaseEnum.loading_full_snapshot
+  ) {
+    return;
+  }
+  return (
+    getProgress(
+      bootProgress.loading_full_snapshot_read_bytes_compressed,
+      bootProgress.loading_full_snapshot_total_bytes_compressed,
+    ).progressPct ?? 0
+  );
 });
 
 export const snapshotSlotAtom = atom<number | null | undefined>((get) => {

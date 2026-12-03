@@ -11,6 +11,7 @@ import { ScheduleStrategyEnum } from "../../api/entities";
 import { ScheduleStrategyIcon } from "../../components/ScheduleStrategyIcon";
 import { clusterIndicatorHeight, slotsListWidth } from "../../consts";
 import { getClusterColor } from "../../utils";
+import { fastBootSnapshotPctAtom } from "../StartupProgress/atoms";
 import { useMemo } from "react";
 
 const offset = 2;
@@ -61,11 +62,16 @@ export function Cluster() {
 export function CluserIndicator() {
   const cluster = useAtomValue(clusterAtom);
   const color = getClusterColor(cluster);
+  const percent = useAtomValue(fastBootSnapshotPctAtom);
+  const background =
+    percent == null
+      ? color
+      : `linear-gradient(to right, ${color} ${percent}%, var(--gray-5) ${percent}%)`;
 
   return (
     <div
       style={{
-        background: color,
+        background,
         height: clusterIndicatorHeight,
         width: "100%",
       }}

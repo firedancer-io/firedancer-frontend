@@ -10,6 +10,8 @@ interface SnapshotInsertingCardProps {
   decompressedCompleted?: number | null;
   decompressedTotal?: number | null;
   cumulativeAccounts?: number | null;
+  /** null when the validator does not report bytes written */
+  emaWrittenThroughput?: number | null;
   path?: string | null;
 }
 export function SnapshotInsertingCard({
@@ -17,6 +19,7 @@ export function SnapshotInsertingCard({
   decompressedCompleted,
   decompressedTotal,
   cumulativeAccounts,
+  emaWrittenThroughput,
   path,
 }: SnapshotInsertingCardProps) {
   const { isComplete, progressPct } = getProgress(
@@ -26,6 +29,10 @@ export function SnapshotInsertingCard({
   const throughput = getThroughputCompleteCorrected(
     isComplete,
     emaDecompressedThroughput,
+  );
+  const writtenThroughput = getThroughputCompleteCorrected(
+    isComplete,
+    emaWrittenThroughput,
   );
 
   return (
@@ -42,7 +49,14 @@ export function SnapshotInsertingCard({
             isComplete={isComplete}
             cumulativeAccounts={cumulativeAccounts}
           />
-          <SnapshotThroughput throughput={throughput} />
+          {emaWrittenThroughput === null ? (
+            <SnapshotThroughput throughput={throughput} />
+          ) : (
+            <SnapshotThroughput
+              prefix="Writing"
+              throughput={writtenThroughput}
+            />
+          )}
         </>
       }
       footerText={path}
