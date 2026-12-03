@@ -55,7 +55,7 @@ export default function TrackControls<T extends string>({
       {description ? (
         <Text>{description}</Text>
       ) : (
-        bucketSize && <Text>per {bucketSize}</Text>
+        bucketSize && <Text>{bucketSize}</Text>
       )}
     </>
   );
