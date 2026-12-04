@@ -368,7 +368,7 @@ describe("clipVotesData", () => {
     ]);
 
     expectCurve(merged.get(10)?.notar, { ts: [1, 4], frac: [0.1, 0.4] });
-    expectCurve(merged.get(11)?.skipAll, { ts: [2], frac: [0.05] });
+    expectCurve(merged.get(11)?.skip, { ts: [2], frac: [0.05] });
     expect(merged.get(10)?.certs.get(CertKind.Notar)).toBe(5);
   });
 });
@@ -449,7 +449,7 @@ describe("buildSlotVotes merging windows", () => {
       for (const [slot, votes] of slotVotes) {
         for (const [kind, curve] of [
           [VoteKind.Notar, votes.notar],
-          [VoteKind.Skip, votes.skipAll],
+          [VoteKind.Skip, votes.skip],
         ] as const) {
           for (const { ms } of rows.filter(
             (r) => r.slot === slot && r.event % 21 === kind,
@@ -482,7 +482,7 @@ describe("buildSlotVotes", () => {
     const slot = buildSlotVotes([tileA, tileB]).get(10);
     expectCurve(slot?.notar, { ts: [1, 2], frac: [0.1, 0.4] });
     expectCurve(slot?.finalize, { ts: [3], frac: [0.6] });
-    expectCurve(slot?.skipAll, { ts: [1, 3], frac: [0.1, 0.3] });
+    expectCurve(slot?.skip, { ts: [1, 3], frac: [0.1, 0.3] });
     expect(slot?.certs.get(CertKind.Finalize)).toBe(3);
   });
 });

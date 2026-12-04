@@ -37,7 +37,8 @@ export interface SlotVotes {
   // null without notar fallback votes
   notarFallback: StepCurve | null;
   finalize: StepCurve;
-  skipAll: StepCurve;
+  // skip + skip fallback
+  skip: StepCurve;
   certs: Map<CertKind, number>;
   ownVotes: Map<VoteKind, number>;
   parentReadyTs: number | undefined;
@@ -289,7 +290,7 @@ export function buildSlotVotes(tiles: VotesData[]): Map<number, SlotVotes> {
         ? sumCurves(curves[VoteKind.Notar], curves[VoteKind.NotarFallback])
         : null,
       finalize: curves[VoteKind.Finalize],
-      skipAll: sumCurves(curves[VoteKind.Skip], curves[VoteKind.SkipFallback]),
+      skip: sumCurves(curves[VoteKind.Skip], curves[VoteKind.SkipFallback]),
       certs,
       ownVotes,
       parentReadyTs,
