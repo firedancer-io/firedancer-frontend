@@ -117,6 +117,8 @@ export function useHoveredPosition({
       el.addEventListener("pointerup", onTouchUp);
       el.addEventListener("pointercancel", onTouchCancel);
       window.addEventListener("pointerdown", onWindowTouchDown);
+      // tracks move without resizing when another track is hidden or shown
+      el.addEventListener("pointerenter", refreshContainerAndNotify);
 
       // replay the hover if the visible range shifts, even if the cursor doesn't move
       const unsubscribeRange = followsVisibleRange
@@ -132,6 +134,7 @@ export function useHoveredPosition({
       refreshContainerAndNotify();
 
       cleanUpRef.current = () => {
+        el.removeEventListener("pointerenter", refreshContainerAndNotify);
         el.removeEventListener("pointermove", onMove);
         el.removeEventListener("pointerleave", onMouseLeave);
         el.removeEventListener("pointerup", onTouchUp);
