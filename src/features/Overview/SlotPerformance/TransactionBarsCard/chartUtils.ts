@@ -16,23 +16,30 @@ export function getSlotStateTs(transactions: SlotTransactions, txnIdx: number) {
   const mbStartTs = Number(
     transactions.txn_mb_start_timestamps_nanos[txnIdx] - startTs,
   );
-  const preloadTs = Number(
-    transactions.txn_preload_end_timestamps_nanos[txnIdx] - startTs,
+  const loadStartTs = Number(
+    transactions.txn_load_start_timestamps_nanos[txnIdx] - startTs,
   );
-  const txnStartTs = Number(
-    transactions.txn_start_timestamps_nanos[txnIdx] - startTs,
+  const checkStartTs = Number(
+    transactions.txn_check_start_timestamps_nanos[txnIdx] - startTs,
   );
-  const loadEndTs = Number(
-    transactions.txn_load_end_timestamps_nanos[txnIdx] - startTs,
+  const executeStartTs = Number(
+    transactions.txn_execute_start_timestamps_nanos[txnIdx] - startTs,
   );
-  const txnEndTs = Number(
-    transactions.txn_end_timestamps_nanos[txnIdx] - startTs,
+  const commitStartTs = Number(
+    transactions.txn_commit_start_timestamps_nanos[txnIdx] - startTs,
   );
   const mbEndTs = Number(
     transactions.txn_mb_end_timestamps_nanos[txnIdx] - startTs,
   );
 
-  return { mbStartTs, preloadTs, txnStartTs, loadEndTs, txnEndTs, mbEndTs };
+  return {
+    mbStartTs,
+    loadStartTs,
+    checkStartTs,
+    executeStartTs,
+    commitStartTs,
+    mbEndTs,
+  };
 }
 
 export function getChartData(
@@ -51,22 +58,29 @@ export function getChartData(
     const stateTs = getSlotStateTs(transactions, txnIdx);
     if (!stateTs) continue;
 
-    const { mbStartTs, preloadTs, txnStartTs, loadEndTs, txnEndTs, mbEndTs } =
-      stateTs;
+    const {
+      mbStartTs,
+      loadStartTs,
+      checkStartTs,
+      executeStartTs,
+      commitStartTs,
+      mbEndTs,
+    } = stateTs;
     if (tsToTxnIdx[mbStartTs] != null) {
+      // load_start is the first phase boundary after mb_start
       if (
-        transactions.txn_preload_end_timestamps_nanos[txnIdx] <
-        transactions.txn_preload_end_timestamps_nanos[tsToTxnIdx[mbStartTs]]
+        transactions.txn_load_start_timestamps_nanos[txnIdx] <
+        transactions.txn_load_start_timestamps_nanos[tsToTxnIdx[mbStartTs]]
       ) {
         tsToTxnIdx[mbStartTs] = txnIdx;
       }
     } else {
       tsToTxnIdx[mbStartTs] = txnIdx;
     }
-    tsToTxnIdx[preloadTs] = txnIdx;
-    tsToTxnIdx[txnStartTs] = txnIdx;
-    tsToTxnIdx[loadEndTs] = txnIdx;
-    tsToTxnIdx[txnEndTs] = txnIdx;
+    tsToTxnIdx[loadStartTs] = txnIdx;
+    tsToTxnIdx[checkStartTs] = txnIdx;
+    tsToTxnIdx[executeStartTs] = txnIdx;
+    tsToTxnIdx[commitStartTs] = txnIdx;
     tsToTxnIdx[mbEndTs] = null;
   }
 
