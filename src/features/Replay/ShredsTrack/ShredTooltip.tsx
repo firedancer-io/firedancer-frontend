@@ -18,7 +18,7 @@ import ReplayCursorTooltip, {
 } from "../Tooltip";
 import styles from "./shredTooltip.module.css";
 import { hoveredShredAtom, hoveredSlotInfoAtom } from "../atoms";
-import type { HoveredShred } from "../../Shreds/WebGl/shredHover";
+import type { HoveredShred } from "../../Shreds/hoveredShred";
 
 export default function ShredTooltip() {
   const hovered = useAtomValue(hoveredShredAtom);

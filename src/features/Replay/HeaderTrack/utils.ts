@@ -1,8 +1,4 @@
-import {
-  msBucketSizes,
-  nsBucketSizes,
-  AGG_SLOT_SHRED_THRESHOLD_MS,
-} from "../const";
+import { msBucketSizes, nsBucketSizes } from "../const";
 import * as THREE from "three";
 import type { ContextHelpers } from "../../WebGl/useWebGlEventHandlers";
 import {
@@ -13,9 +9,9 @@ import {
   ensureRectCapacity,
   addRectangleToMesh,
   updateRectMeshCounts,
-  convertToWebGlColor,
   type TsRange,
 } from "../../WebGl/webglUtils";
+import { convertToWebGlColor } from "../../WebGl/color";
 import { type AggRendererResources, type RendererObj } from "./const";
 import { omit } from "lodash";
 import {
@@ -274,10 +270,6 @@ export function moveAggCamera(
   if (mesh.referenceX != null) {
     mesh.mesh.position.x = mesh.referenceX - cameraReferenceMs;
   }
-}
-
-export function isAggregate(rangeMs: TsRange) {
-  return rangeMs[1] - rangeMs[0] > AGG_SLOT_SHRED_THRESHOLD_MS;
 }
 
 /**

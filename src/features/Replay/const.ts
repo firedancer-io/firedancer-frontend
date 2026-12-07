@@ -1,6 +1,7 @@
 import type TypedEmitter from "typed-emitter";
 import type { AggGranularity } from "../../api/types";
 import type { TimelineAggQueryKey } from "./atoms";
+import type { TsRange } from "../WebGl/webglUtils";
 import { nsPerMs } from "../../consts";
 
 export const drawEventType = "draw";
@@ -16,6 +17,10 @@ export const MIN_VISIBLE_MS = 0.001;
 export const CHART_NOW_DELAY_MS = 500;
 
 export const AGG_SLOT_SHRED_THRESHOLD_MS = 360_000;
+
+export function isSlotShredAggregate(rangeMs: TsRange) {
+  return rangeMs[1] - rangeMs[0] > AGG_SLOT_SHRED_THRESHOLD_MS;
+}
 
 export const playbackRates = [0.25, 0.5, 1, 2, 4, 8, 16, 32] as const;
 export type PlaybackRate = (typeof playbackRates)[number];

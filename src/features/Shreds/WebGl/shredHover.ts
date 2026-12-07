@@ -1,8 +1,6 @@
 import type { RectMesh, TsRange } from "../../WebGl/webglUtils";
-import {
-  convertToWebGlColor,
-  updateRectMeshCounts,
-} from "../../WebGl/webglUtils";
+import { updateRectMeshCounts } from "../../WebGl/webglUtils";
+import { convertToWebGlColor } from "../../WebGl/color";
 import { shredHoverHighlightColor } from "../../../colors";
 import {
   SHREDS_PER_FEC_SET,
@@ -12,35 +10,13 @@ import {
 import type { ShredEventTsDeltas } from "../types";
 import type { DrawableSlot } from "../chartUtils";
 import { addEventsForRow, tempEventPositions } from "./drawUtils";
+import type { HoveredShred } from "../hoveredShred";
 
 const HIGHLIGHT_COLOR = convertToWebGlColor(shredHoverHighlightColor);
-
-export interface HoveredShred {
-  slot: number;
-  isFec: boolean;
-  idx: number;
-  maxIdx: number;
-  shred: ShredEventTsDeltas;
-  completeTs: number | undefined;
-  skipped: boolean;
-}
 
 export interface DrawInfo {
   slots: DrawableSlot[];
   incompleteRightEdges: ReadonlyMap<string, number>;
-}
-
-export function isSameHoveredShred(a: HoveredShred, b: HoveredShred): boolean {
-  return (
-    a.slot === b.slot &&
-    a.isFec === b.isFec &&
-    a.idx === b.idx &&
-    a.maxIdx === b.maxIdx &&
-    a.completeTs === b.completeTs &&
-    a.skipped === b.skipped &&
-    a.shred.length === b.shred.length &&
-    a.shred.every((d, i) => d === b.shred[i])
-  );
 }
 
 /**

@@ -13,12 +13,7 @@ import {
   type BucketOverlap,
   type GetDrawTiles,
 } from "../aggDraw.ts";
-import {
-  calcAbsoluteNs,
-  calcRelativeMs,
-  getBucketIdx,
-  getTileKey,
-} from "../utils.ts";
+import { calcAbsoluteNs, calcRelativeMs, getBucketIdx } from "../utils.ts";
 import type { CpuUtilizationByGranularity, TilesUtilization } from "./atoms.ts";
 import { rowGapPx, rowPaddingPx, strokeWidthPx, type CpuRow } from "./const.ts";
 import { getRowsLayout, trackInsetPx } from "../layout.ts";
@@ -250,38 +245,4 @@ export function resampleTilesUtilization(
 
 export function getTileKinds(tiles: Tile[]) {
   return uniq(tiles.map(({ kind }) => kind)).sort((a, b) => a.localeCompare(b));
-}
-
-/**
- * One row per selected tile kind, or per tile if split
- */
-export function getCpuRows(
-  tiles: Tile[],
-  selectedKinds: string[],
-  splitByTile: boolean,
-): CpuRow[] {
-  const rows: CpuRow[] = [];
-  const rowByKind = new Map<string, CpuRow>();
-
-  tiles.forEach((tile, i) => {
-    const { kind } = tile;
-    if (!selectedKinds.includes(kind)) return;
-
-    if (splitByTile) {
-      const key = getTileKey(tile);
-      rows.push({ key, label: key, tileIdxs: [i] });
-      return;
-    }
-
-    const row = rowByKind.get(kind);
-    if (row) {
-      row.tileIdxs.push(i);
-    } else {
-      const newRow = { key: kind, label: kind, tileIdxs: [i] };
-      rowByKind.set(kind, newRow);
-      rows.push(newRow);
-    }
-  });
-
-  return rows;
 }

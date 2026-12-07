@@ -1,13 +1,12 @@
 import { atom } from "jotai";
 import EventEmitter from "events";
 import type { GetDrawTiles } from "../aggDraw";
-import type { AggCpu, AggGranularity } from "../../../api/types";
+import type { AggCpu, AggGranularity, Tile } from "../../../api/types";
 import { getBucketIdx } from "../utils";
 import { createClearAggAtom } from "../clearAggAtom";
 import { tilesAtom } from "../../../api/atoms";
-import { DEFAULT_SELECTED_KINDS, MAX_QUERY_TILES } from "./const";
+import { DEFAULT_SELECTED_KINDS, MAX_QUERY_TILES, type CpuRow } from "./const";
 import { getTileKey } from "../utils";
-import { getCpuRows } from "./utils";
 import { drawEventType, type DrawEmitter } from "../const";
 
 export type TilesUtilization = (number | null)[];
@@ -24,6 +23,37 @@ export const queryTilesAtom = atom((get) =>
 
 export const cpuSelectedKindsAtom = atom(DEFAULT_SELECTED_KINDS);
 export const cpuSplitByTileAtom = atom(false);
+
+function getCpuRows(
+  tiles: Tile[],
+  selectedKinds: string[],
+  splitByTile: boolean,
+): CpuRow[] {
+  const rows: CpuRow[] = [];
+  const rowByKind = new Map<string, CpuRow>();
+
+  tiles.forEach((tile, i) => {
+    const { kind } = tile;
+    if (!selectedKinds.includes(kind)) return;
+
+    if (splitByTile) {
+      const key = getTileKey(tile);
+      rows.push({ key, label: key, tileIdxs: [i] });
+      return;
+    }
+
+    const row = rowByKind.get(kind);
+    if (row) {
+      row.tileIdxs.push(i);
+    } else {
+      const newRow = { key: kind, label: kind, tileIdxs: [i] };
+      rowByKind.set(kind, newRow);
+      rows.push(newRow);
+    }
+  });
+
+  return rows;
+}
 
 export const cpuRowsAtom = atom((get) =>
   getCpuRows(

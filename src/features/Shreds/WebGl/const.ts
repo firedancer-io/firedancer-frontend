@@ -9,7 +9,7 @@ import {
   shredReplayedTurbineColor,
   shredSkippedColor,
 } from "../../../colors";
-import { convertToWebGlColor } from "../../WebGl/webglUtils";
+import { convertToWebGlColor } from "../../WebGl/color";
 import { SHREDS_PER_FEC_SET } from "../const";
 
 export const SHREDS_OPACITY = 0.8;
