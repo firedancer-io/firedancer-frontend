@@ -2,7 +2,7 @@ import { Box, Flex, Text } from "@radix-ui/themes";
 import { useAtomValue } from "jotai";
 import styles from "./catchingUp.module.css";
 import { catchingUpStartSlotAtom, latestTurbineSlotAtom } from "./atoms";
-import { completedSlotAtom } from "../../../../api/atoms";
+import { completedSlotAtom } from "../../../api/atoms";
 import type { CatchingUpRates } from "./useCatchingUpRates";
 
 interface CatchingUpBarsProps {

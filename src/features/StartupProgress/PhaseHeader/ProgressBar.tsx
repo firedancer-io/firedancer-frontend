@@ -1,15 +1,15 @@
 import { Flex } from "@radix-ui/themes";
 import styles from "./progressBar.module.css";
-import { BootPhaseEnum } from "../../../../api/entities";
+import { BootPhaseEnum } from "../../../api/entities";
 import { useAtomValue } from "jotai";
 import {
   bootProgressCompletedPhasesAtom,
   bootProgressPhaseAtom,
   bootProgressPhasesAtom,
-} from "../../atoms";
+} from "../atoms";
 import { clamp } from "lodash";
 import clsx from "clsx";
-import type { BootPhase } from "../../../../api/types";
+import type { BootPhase } from "../../../api/types";
 import { useEffect, useState } from "react";
 
 const classNames: { [phase in BootPhase]: string } = {

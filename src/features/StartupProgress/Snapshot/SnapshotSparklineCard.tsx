@@ -2,19 +2,19 @@ import { Card, Flex, Text } from "@radix-ui/themes";
 import clsx from "clsx";
 import { useAtomValue } from "jotai";
 import { useState, type CSSProperties } from "react";
-import type { TileType } from "../../../../api/types";
+import type { TileType } from "../../../api/types";
 import {
   tileCountAtom,
   liveSnapshotTimersAtom,
-} from "../../../Overview/SlotPerformance/atoms";
-import TileBusy from "../../../Overview/SlotPerformance/TileBusy";
-import { Sparkline } from "../../../Overview/SlotPerformance/TileSparkLine";
-import TileSparkLineExpandedContainer from "../../../Overview/SlotPerformance/TileSparkLineExpandedContainer";
+} from "../../Overview/SlotPerformance/atoms";
+import TileBusy from "../../Overview/SlotPerformance/TileBusy";
+import { Sparkline } from "../../Overview/SlotPerformance/TileSparkLine";
+import TileSparkLineExpandedContainer from "../../Overview/SlotPerformance/TileSparkLineExpandedContainer";
 import {
   useTileSparkline,
   useScaledDataPoints,
   useLastDefinedValue,
-} from "../../../Overview/SlotPerformance/useTileSparkline";
+} from "../../Overview/SlotPerformance/useTileSparkline";
 import styles from "./snapshot.module.css";
 
 const gridSize = 15;

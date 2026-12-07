@@ -1,8 +1,8 @@
-import { bootProgressPhaseAtom } from "../../atoms";
+import { bootProgressPhaseAtom } from "../atoms";
 import { useAtomValue } from "jotai";
 import { useEffect } from "react";
 import { SnapshotBarsCard, SnapshotThroughput } from "./SnapshotBarsCard";
-import { useEma } from "../../../../hooks/useEma";
+import { useEma } from "../../../hooks/useEma";
 import { getProgress, getThroughputCompleteCorrected } from "./utils";
 
 interface SnapshotReadingCardProps {

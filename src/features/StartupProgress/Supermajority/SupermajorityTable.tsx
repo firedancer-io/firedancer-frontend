@@ -12,25 +12,25 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import Card from "../../../../components/Card";
+import Card from "../../../components/Card";
 import { useAtomValue } from "jotai";
 import {
   supermajorityEpochAtom,
   supermajorityOfflinePeersAtom,
   supermajorityOnlinePeersAtom,
-} from "../../../../atoms";
-import PeerIcon from "../../../../components/PeerIcon";
-import { getPeerIconUrl } from "../../../../utils";
-import CopyButton from "../../../../components/CopyButton";
-import { bootProgressAtom } from "../../../../api/atoms";
-import type { PeerUpdateInfo } from "../../../../api/types";
-import { usePeer } from "../../../../hooks/usePeer";
-import { usePeerInfo } from "../../../../hooks/usePeerInfo";
-import ClientIcons from "../../../../components/ClientIcons";
+} from "../../../atoms";
+import PeerIcon from "../../../components/PeerIcon";
+import { getPeerIconUrl } from "../../../utils";
+import CopyButton from "../../../components/CopyButton";
+import { bootProgressAtom } from "../../../api/atoms";
+import type { PeerUpdateInfo } from "../../../api/types";
+import { usePeer } from "../../../hooks/usePeer";
+import { usePeerInfo } from "../../../hooks/usePeerInfo";
+import ClientIcons from "../../../components/ClientIcons";
 import { useMeasure } from "react-use";
 import { formatStake, getStakePct } from "./utils";
 import { Virtuoso } from "react-virtuoso";
-import AnimatedInteger from "../../../../components/AnimatedInteger";
+import AnimatedInteger from "../../../components/AnimatedInteger";
 import { SupermajorityCounts } from "./SupermajorityCounts";
 
 const iconSize = "16px";

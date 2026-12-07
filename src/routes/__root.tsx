@@ -1,7 +1,7 @@
 import { createRootRoute, Outlet } from "@tanstack/react-router";
 import { lazy, useEffect } from "react";
 import { Box, Flex } from "@radix-ui/themes";
-import StartupProgress from "../features/StartupProgress/Firedancer/Body";
+import StartupProgress from "../features/StartupProgress/Body";
 import Toast from "../features/Toast";
 import Navigation from "../features/Navigation";
 import Header from "../features/Header";

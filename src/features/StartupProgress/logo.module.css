@@ -10,7 +10,7 @@
   align-items: center;
   background-color: var(--startup-background-color);
   background-image:
-    url("../../../assets/boot_progress_background.svg"),
+    url("../../assets/boot_progress_background.svg"),
     radial-gradient(
       160.38% 98.82% at 50% 50%,
       rgba(28, 231, 194, 0.16) 0%,

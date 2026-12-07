@@ -1,10 +1,10 @@
 import { Flex, Text } from "@radix-ui/themes";
 import styles from "./supermajority.module.css";
 import { useAtomValue } from "jotai";
-import { bootProgressAtom } from "../../../../api/atoms";
-import { formatFrequency } from "../../../../numUtils";
-import CopyButton from "../../../../components/CopyButton";
-import { snapshotSlotAtom } from "../../atoms";
+import { bootProgressAtom } from "../../../api/atoms";
+import { formatFrequency } from "../../../numUtils";
+import CopyButton from "../../../components/CopyButton";
+import { snapshotSlotAtom } from "../atoms";
 
 export default function SupermajorityDetailsBox() {
   const bootProgress = useAtomValue(bootProgressAtom);

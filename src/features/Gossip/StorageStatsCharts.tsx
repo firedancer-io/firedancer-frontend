@@ -10,7 +10,7 @@ import {
 } from "./consts";
 import type { GossipStorageStats } from "../../api/types";
 import { Box, Flex, Grid, Text } from "@radix-ui/themes";
-import { useValuePerSecond } from "../StartupProgress/Firedancer/useValuePerSecond";
+import { useValuePerSecond } from "../StartupProgress/useValuePerSecond";
 import type { ComputedDatum } from "@nivo/pie";
 import { sum } from "lodash";
 import { StatCard } from "./StatCard";

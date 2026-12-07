@@ -10,7 +10,7 @@ import { Flex, Table, Text } from "@radix-ui/themes";
 import tableStyles from "../../../components/dataTable.module.css";
 import { networkProtocols, type NetworkMetricsCardType } from "./consts";
 import { formatBytesAsBits } from "../../../utils";
-import { Bars } from "../../StartupProgress/Firedancer/Bars";
+import { Bars } from "../../StartupProgress/Bars";
 import TileSparkLine from "../SlotPerformance/TileSparkLine";
 import { headerGap } from "../../Gossip/consts";
 import { useMemo, useRef, type CSSProperties } from "react";

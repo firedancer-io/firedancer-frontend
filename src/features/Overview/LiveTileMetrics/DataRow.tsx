@@ -9,7 +9,7 @@ import { type WriteEl, timerToPct, useRowState, writeRow } from "./utils";
 import { Flex, Table, Text } from "@radix-ui/themes";
 import tableStyles from "../../../components/dataTable.module.css";
 import tileBusyStyles from "../../../components/tileBusy.module.css";
-import { Bars } from "../../StartupProgress/Firedancer/Bars";
+import { Bars } from "../../StartupProgress/Bars";
 import TileSparkLine from "../SlotPerformance/TileSparkLine";
 import type { Priority } from "../../../api/types";
 import clsx from "clsx";

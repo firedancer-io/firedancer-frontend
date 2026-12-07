@@ -5,9 +5,9 @@ import SupermajorityTable from "./SupermajorityTable";
 import SupermajorityPieChart from "./SupermajorityPieChart";
 import SupermajorityDetailsBox from "./SupermajorityDetailsBox";
 import { useAtomValue } from "jotai";
-import { bootProgressAtom } from "../../../../api/atoms";
+import { bootProgressAtom } from "../../../api/atoms";
 import { useMedia } from "react-use";
-import { bootProgressPhaseDetailsAtom } from "../../atoms";
+import { bootProgressPhaseDetailsAtom } from "../atoms";
 
 const pieChartMaxHeight = "400px";
 const smallGap = "24px";

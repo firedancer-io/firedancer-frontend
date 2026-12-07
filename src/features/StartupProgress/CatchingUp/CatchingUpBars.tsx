@@ -1,5 +1,5 @@
 import { useRef, useMemo, useCallback, useEffect } from "react";
-import UplotReact from "../../../../uplotReact/UplotReact";
+import UplotReact from "../../../uplotReact/UplotReact";
 import type { CatchingUpData } from "./atoms";
 import {
   catchingUpStartSlotAtom,
@@ -12,7 +12,7 @@ import { useAtomValue } from "jotai";
 import { catchingUpBarsPlugin } from "./catchingUpBarsPlugin";
 import { Box } from "@radix-ui/themes";
 import { useThrottledCallback } from "use-debounce";
-import { completedSlotAtom } from "../../../../api/atoms";
+import { completedSlotAtom } from "../../../api/atoms";
 import { useMeasure } from "react-use";
 import type { CatchingUpRates } from "./useCatchingUpRates";
 
