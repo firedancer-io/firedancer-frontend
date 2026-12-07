@@ -517,7 +517,7 @@ export const alpenglowSlotPublishSchema = slotPublishBaseSchema
     skipped: p.level === "skipped" || p.level === "skip_notarized",
     success_vote_transaction_cnt: null,
     failed_vote_transaction_cnt: null,
-    vote_latency_exact: null,
+    vote_latency_exact: undefined,
   }));
 
 export const slotPublishSchema = z.union([
