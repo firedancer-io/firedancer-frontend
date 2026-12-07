@@ -48,13 +48,22 @@ export function SlotTooltipContent({
   slotInfo,
   referenceNs,
 }: SlotTooltipContentProps) {
-  const { slot, startMs, endMs, isSkipped, shredCnt, txnFees, prioFees, tips } =
-    slotInfo;
+  const {
+    slot,
+    startMs,
+    endMs,
+    isSkipped,
+    isMine,
+    shredCnt,
+    txnFees,
+    prioFees,
+    tips,
+  } = slotInfo;
 
   const slotStartNs = calcAbsoluteNs(referenceNs, startMs);
   const slotEndNs = calcAbsoluteNs(referenceNs, endMs);
 
-  const { name, isLeader } = useSlotInfo(slot);
+  const { name } = useSlotInfo(slot);
   const level = useSlotLevel(slot, isSkipped);
   const transactions = useSlotTransactions(slot, slotStartNs, slotEndNs, 200);
 
@@ -94,7 +103,7 @@ export function SlotTooltipContent({
       </TooltipHeader>
 
       <RowSeparator />
-      <TooltipRow label="Leader" value={isLeader ? `You · ${name}` : name} />
+      <TooltipRow label="Leader" value={isMine ? `You · ${name}` : name} />
       <TooltipRow
         label="Status"
         value={startCase(level)}

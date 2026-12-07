@@ -70,6 +70,17 @@ describe("useHoveredPosition", () => {
     expect(onHoverLeave).toHaveBeenCalled();
   });
 
+  it("re-measures a container that moved without resizing", () => {
+    container.getBoundingClientRect = () => new DOMRect(0, 200, 1000, 100);
+    pointer(container, "pointerenter", "mouse", 300);
+    pointer(container, "pointermove", "mouse", 300);
+    expect(onHoverChange).toHaveBeenLastCalledWith(
+      300,
+      50,
+      expect.objectContaining({ top: 200 }),
+    );
+  });
+
   it("ignores the mouse events a browser emulates after a tap", () => {
     container.dispatchEvent(
       new MouseEvent("mousemove", { bubbles: true, clientX: 300 }),

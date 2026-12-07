@@ -1,6 +1,5 @@
 import { useAtomValue } from "jotai";
 import { ShredEvent } from "../../../api/entities";
-import { useSlotInfo } from "../../../hooks/useSlotInfo";
 import type { ShredEventTsDeltas } from "../../Shreds/types";
 import { SHREDS_PER_FEC_SET } from "../../Shreds/const";
 import RowSeparator from "../../../components/RowSeparator";
@@ -15,6 +14,7 @@ import ReplayCursorTooltip, {
   TooltipHeader,
   TooltipRow,
   CursorTimestampRow,
+  SlotLeaderRow,
 } from "../Tooltip";
 import styles from "./shredTooltip.module.css";
 import { hoveredShredAtom, hoveredSlotInfoAtom } from "../atoms";
@@ -126,7 +126,6 @@ function ShredTooltipContent({ hovered }: ShredTooltipContentProps) {
   const { slot, isFec, idx, maxIdx, shred, completeTs, skipped } = hovered;
 
   const slotInfo = useAtomValue(hoveredSlotInfoAtom);
-  const { name, isLeader } = useSlotInfo(slot);
 
   if (slotInfo == null) return null;
   const slotStart = slotInfo.startMs;
@@ -170,7 +169,7 @@ function ShredTooltipContent({ hovered }: ShredTooltipContentProps) {
 
       <RowSeparator />
       <TooltipRow label="Slot" value={slot} />
-      <TooltipRow label="Leader" value={isLeader ? `You · ${name}` : name} />
+      <SlotLeaderRow slot={slot} />
       {isFec ? (
         <TooltipRow label="Shreds" value={fecShredRange} />
       ) : (

@@ -16,10 +16,12 @@ import {
   delayHoveredSlotClear,
   hoveredShredAtom,
   hoveredSlotAtom,
+  isPlayingAtom,
   returnToLiveAtom,
   selectedSlotAtom,
   selectSlotAtMsAtom,
   setHoverInfoAtom,
+  togglePlaybackAtom,
   visibleRangeAtom,
 } from "./atoms";
 import { addTimelineSlotsAtom } from "./HeaderTrack/nonAggAtoms";
@@ -448,6 +450,31 @@ describe("click to select", () => {
     expect(store.get(selectedSlotAtom)).toBe(1003);
 
     unmount();
+    tearDown();
+  });
+
+  it("selects the slot under the press point at release when the view moved", () => {
+    const { trackEl, tearDown } = setUpTrack();
+
+    let perfNow = 0;
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(performance, "now").mockImplementation(() => perfNow);
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      frames.push(cb);
+      return frames.length;
+    });
+    store.set(togglePlaybackAtom);
+
+    trackEl.dispatchEvent(mouse("mousedown", 1));
+    perfNow += 1_500;
+    frames.splice(0).forEach((cb) => cb(perfNow));
+    expect(store.get(visibleRangeAtom)).toEqual([101_500, 111_500]);
+    window.dispatchEvent(mouse("mouseup", 1));
+    expect(store.get(isPlayingAtom)).toBe(false);
+    expect(store.get(selectedSlotAtom)).toBe(1005);
+
+    vi.restoreAllMocks();
+
     tearDown();
   });
 

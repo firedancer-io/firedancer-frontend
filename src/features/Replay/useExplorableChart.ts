@@ -116,14 +116,18 @@ type GestureOwner = "explore" | "miniMap";
 
 const store = getDefaultStore();
 
-function selectSlotAtPress(press: {
+function pauseAndSelectSlotAt(press: {
   clientX: number;
   clientY: number;
-  ts: number;
+  trackRect: DOMRect;
 }) {
+  store.set(pauseAtom);
+  const visibleRange = store.get(visibleRangeAtom);
+  if (!visibleRange) return;
+  // playback may have moved the content since the press
   store.set(
     selectSlotAtMsAtom,
-    press.ts,
+    clientXToMs(press.clientX, press.trackRect, visibleRange),
     getDrawnSlotAt(press.clientX, press.clientY),
   );
 }
@@ -207,25 +211,30 @@ export function useExplorableChart() {
         }
       };
 
-      const startDrag = (clientX: number, clientY: number) => {
-        // one gesture at a time: ignore a new start if another gesture is in progress
-        if (gestureOwnerRef.current) return;
-        store.set(pauseAtom);
+      const getDragWindows = () => {
         const worldRange = store.get(worldRangeAtom);
         const visibleRange = store.get(visibleRangeAtom);
         if (!worldRange || !visibleRange) return;
-
         const window = isWorldTrack ? worldRange : visibleRange;
-        const trackRect = trackEl.getBoundingClientRect();
-        const ts = clientXToMs(clientX, trackRect, window);
+        return {
+          draggableWindow: [...window] satisfies TsRange,
+          startVisibleRange: [...visibleRange] satisfies TsRange,
+        };
+      };
 
+      const startDrag = (clientX: number, clientY: number) => {
+        // one gesture at a time: ignore a new start if another gesture is in progress
+        if (gestureOwnerRef.current) return;
+        const windows = getDragWindows();
+        if (!windows) return;
+
+        const trackRect = trackEl.getBoundingClientRect();
         dragStartRef.current = {
           clientX,
           clientY,
-          ts,
-          draggableWindow: [...window],
-          startVisibleRange: [...visibleRange],
+          ts: clientXToMs(clientX, trackRect, windows.draggableWindow),
           trackRect,
+          ...windows,
         };
 
         gestureOwnerRef.current = owner;
@@ -254,24 +263,30 @@ export function useExplorableChart() {
       ]);
 
       const moveDrag = (clientX: number) => {
-        if (
-          !dragStartRef.current ||
-          Math.abs(clientX - dragStartRef.current.clientX) < PAN_THRESHOLD_PX
-        ) {
+        let drag = dragStartRef.current;
+        if (!drag || Math.abs(clientX - drag.clientX) < PAN_THRESHOLD_PX) {
           return;
+        }
+        // pause only once a pan starts, so a finger that becomes a pinch doesn't
+        if (!isPanningRef.current) {
+          store.set(pauseAtom);
+          const windows = getDragWindows();
+          if (!windows) return;
+          const ts = clientXToMs(
+            drag.clientX,
+            drag.trackRect,
+            windows.draggableWindow,
+          );
+          drag = dragStartRef.current = { ...drag, ...windows, ts };
         }
         isPanningRef.current = true;
         refreshCursor();
-        const xTs = clientXToMs(
-          clientX,
-          dragStartRef.current.trackRect,
-          dragStartRef.current.draggableWindow,
-        );
-        const diff = (isWorldTrack ? -1 : 1) * (xTs - dragStartRef.current.ts);
+        const xTs = clientXToMs(clientX, drag.trackRect, drag.draggableWindow);
+        const diff = (isWorldTrack ? -1 : 1) * (xTs - drag.ts);
 
         setClampedVisibleRange([
-          dragStartRef.current.startVisibleRange[0] - diff,
-          dragStartRef.current.startVisibleRange[1] - diff,
+          drag.startVisibleRange[0] - diff,
+          drag.startVisibleRange[1] - diff,
         ]);
       };
 
@@ -384,8 +399,8 @@ export function useExplorableChart() {
         onWheel: (e: WheelEvent) => {
           e.preventDefault();
 
-          // shift + wheel => pan
-          if (e.shiftKey) {
+          // shift + wheel or a horizontal swipe => pan
+          if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
             wheelPan(normalizeWheelPanDelta(e));
             return;
           }
@@ -433,7 +448,7 @@ export function useExplorableChart() {
         if (activeTouchIdRef.current != null) return;
         const press = dragStartRef.current;
         if (!isPanningRef.current && press && isTap(press, e)) {
-          selectSlotAtPress(press);
+          pauseAndSelectSlotAt(press);
         }
         endMouseGesture();
       };
@@ -665,7 +680,7 @@ export function useExplorableChart() {
         }
 
         lastTapRef.current = { time: now, x: touch.clientX, y: touch.clientY };
-        selectSlotAtPress(press);
+        pauseAndSelectSlotAt(press);
       };
 
       /**
