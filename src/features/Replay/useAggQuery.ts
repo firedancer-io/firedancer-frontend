@@ -139,13 +139,7 @@ export function useAggQuery<TValue, TParams extends object = object>({
     getLevel,
   } = cache;
 
-  useLayoutEffect(() => {
-    const unsub = cache.init();
-    return () => {
-      unsub();
-      cache.clearPending();
-    };
-  }, [cache]);
+  useLayoutEffect(() => cache.subscribe(), [cache]);
 
   // so zooming all the way out doesn't wait on the network
   const prefetch = useCallback(() => {

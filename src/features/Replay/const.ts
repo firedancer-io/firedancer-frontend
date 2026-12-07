@@ -12,6 +12,14 @@ export type DrawEmitter = TypedEmitter<{
   [dataChangeEventType]: () => void;
 }>;
 
+export const skippedChangeEventType = "skippedChange";
+
+export type SlotsEmitter = TypedEmitter<{
+  [drawEventType]: () => void;
+  /** slots whose skipped state changed */
+  [skippedChangeEventType]: (slotNumbers: number[]) => void;
+}>;
+
 export const DEFAULT_WINDOW_MS = 12_000;
 export const MIN_VISIBLE_MS = 0.001;
 export const CHART_NOW_DELAY_MS = 500;

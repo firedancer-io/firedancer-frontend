@@ -110,8 +110,8 @@ export function createParallelCache<
     }
   >();
   const loadingOwner = {};
-  // only prefetch between init and its cleanup
-  let isActive = false;
+  // only prefetch while subscribed
+  let subscriberCount = 0;
 
   let latestRequest:
     | {
@@ -396,7 +396,7 @@ export function createParallelCache<
     params: Params,
   ): boolean => {
     if (
-      !isActive ||
+      !subscriberCount ||
       worldEndNs <= worldStartNs ||
       !store.get(isConnectedAtom)
     ) {
@@ -583,26 +583,6 @@ export function createParallelCache<
     queryRange(visibleRangeNs, worldRangeNs, granularity, params);
   };
 
-  const init = () => {
-    isActive = true;
-    if (store.get(isConnectedAtom)) requeryLatestRange();
-
-    const unsubWorldRange = store.sub(
-      worldRangeAtom,
-      scheduleRefreshStaleTiles,
-    );
-    const unsubConnected = store.sub(isConnectedAtom, () => {
-      // isConnectedAtom only notifies when the value actually changes
-      if (store.get(isConnectedAtom)) requeryLatestRange();
-      else clearPending();
-    });
-    return () => {
-      isActive = false;
-      unsubWorldRange();
-      unsubConnected();
-    };
-  };
-
   /**
    * Abandon in-flight queries
    */
@@ -613,6 +593,38 @@ export function createParallelCache<
       prefetchBucketForTile.clear();
     }
     dropQueries(() => true);
+  };
+
+  let unsubListeners: (() => void) | undefined;
+
+  const subscribe = () => {
+    if (subscriberCount++ === 0) {
+      const unsubWorldRange = store.sub(
+        worldRangeAtom,
+        scheduleRefreshStaleTiles,
+      );
+      const unsubConnected = store.sub(isConnectedAtom, () => {
+        // isConnectedAtom only notifies when the value actually changes
+        if (store.get(isConnectedAtom)) requeryLatestRange();
+        else clearPending();
+      });
+      unsubListeners = () => {
+        unsubWorldRange();
+        unsubConnected();
+      };
+    }
+
+    let isSubscribed = true;
+    return () => {
+      if (!isSubscribed) return;
+      isSubscribed = false;
+      if (--subscriberCount) return;
+
+      unsubListeners?.();
+      unsubListeners = undefined;
+      clearPending();
+      pauseStaleRefreshes();
+    };
   };
 
   /**
@@ -643,8 +655,7 @@ export function createParallelCache<
     markQueryComplete,
     pauseStaleRefreshes,
     clearCache,
-    init,
-    clearPending,
+    subscribe,
     getLevel,
   };
 }

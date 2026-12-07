@@ -9,7 +9,6 @@ import {
 } from "../utils";
 import { createParallelCache } from "../parallelQueriesCache";
 import { SLOTS_QUERY_KEY, useSlotsQuery } from "../useSlotsQuery";
-import { nsPerMs } from "../../../consts";
 import { bigIntMax } from "../../../mathUtils";
 import {
   addTimelineSlotsAtom,
@@ -17,64 +16,47 @@ import {
   timelineSlotsEmitterAtom,
 } from "./nonAggAtoms";
 import { drawEventType } from "../const";
+import {
+  NON_AGG_SLOTS_OVERSCAN_TILES_COUNT,
+  NON_AGG_SLOTS_TILE_SIZE_NS,
+} from "./const";
 const granularity = "";
 
-export const OVERSCAN_TILES_COUNT = 2;
-export const OVERSCAN_DRAW_TILES_COUNT = 1;
 const TILE_EVICTION_HIGH_WATERMARK = 48;
 const TILE_EVICTION_LOW_WATERMARK = 40;
 const getTileEvictionHighWatermark = () => TILE_EVICTION_HIGH_WATERMARK;
 const getTileEvictionLowWatermark = () => TILE_EVICTION_LOW_WATERMARK;
 
-export const tileSizeNs = BigInt(10_000 * nsPerMs);
-
 function getTileSizeNs() {
-  return tileSizeNs;
+  return NON_AGG_SLOTS_TILE_SIZE_NS;
 }
 
-export function useNonAggHeaderQuery(chartId: string) {
+// TODO: temp change until we make the caches singletons
+let sharedCache:
+  | ReturnType<typeof createParallelCache<typeof granularity>>
+  | undefined;
+
+export function useNonAggSlotsQuery() {
   const addTimelineSlots = useSetAtom(addTimelineSlotsAtom);
   const deleteTimelineSlotTiles = useSetAtom(deleteTimelineSlotTilesAtom);
   const emitter = useAtomValue(timelineSlotsEmitterAtom);
   const slotsQuery = useSlotsQuery();
 
-  const sendQuery = useCallback(
-    (queryId: number, startNs: bigint, endNs: bigint) => {
-      slotsQuery(queryId, [startNs, endNs]);
-    },
-    [slotsQuery],
-  );
-
-  const onEvictTiles = useCallback(
-    (_granularity: string, tileIdxs: number[]) => {
-      deleteTimelineSlotTiles(tileIdxs);
-    },
-    [deleteTimelineSlotTiles],
-  );
-
-  const cache = useMemo(
-    () =>
-      createParallelCache<typeof granularity>({
-        chartId,
-        getTileSizeNs,
-        overscanTilesCount: OVERSCAN_TILES_COUNT,
-        queryKey: SLOTS_QUERY_KEY,
-        sendQuery,
-        getTileEvictionHighWatermark,
-        getTileEvictionLowWatermark,
-        onEvictTiles,
-      }),
-    [chartId, sendQuery, onEvictTiles],
-  );
+  // only the first call creates the cache. Its send and setter are stable
+  const cache = (sharedCache ??= createParallelCache<typeof granularity>({
+    chartId: "non-agg-slots",
+    getTileSizeNs,
+    overscanTilesCount: NON_AGG_SLOTS_OVERSCAN_TILES_COUNT,
+    queryKey: SLOTS_QUERY_KEY,
+    sendQuery: (queryId, startNs, endNs) =>
+      slotsQuery(queryId, [startNs, endNs]),
+    getTileEvictionHighWatermark,
+    getTileEvictionLowWatermark,
+    onEvictTiles: (_granularity, tileIdxs) => deleteTimelineSlotTiles(tileIdxs),
+  }));
   const { queryRange, markQueryComplete, getLevel } = cache;
 
-  useLayoutEffect(() => {
-    const unsub = cache.init();
-    return () => {
-      unsub();
-      cache.clearPending();
-    };
-  }, [cache]);
+  useLayoutEffect(() => cache.subscribe(), [cache]);
 
   useTimelineServerMessage(
     SLOTS_QUERY_KEY,
@@ -95,14 +77,23 @@ export function useNonAggHeaderQuery(chartId: string) {
     emitter.emit(drawEventType);
   }, [emitter]);
 
+  /**
+   * Skip the redraw when only sending the query early, e.g. before another
+   * track's own query (replies follow request order)
+   */
   const query = useCallback(
-    (referenceNs: bigint, visibleRange: TsRange, worldRange: TsRange) => {
+    (
+      referenceNs: bigint,
+      visibleRange: TsRange,
+      worldRange: TsRange,
+      redraw = true,
+    ) => {
       queryRange(
         calcAbsoluteNsRange(referenceNs, visibleRange),
         calcAbsoluteNsRange(referenceNs, worldRange),
         granularity,
         undefined,
-        onNothingToFetch,
+        redraw ? onNothingToFetch : undefined,
       );
     },
     [onNothingToFetch, queryRange],

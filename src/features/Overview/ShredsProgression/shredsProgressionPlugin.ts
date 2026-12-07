@@ -141,7 +141,7 @@ export function shredsProgressionPlugin(
             tsRange,
             // no draw overscan
             tsRange,
-            (_slot, slotNumber) => skippedSlotsCluster.has(slotNumber),
+            (slotNumber) => skippedSlotsCluster.has(slotNumber),
             skippedDotMaxDuration,
           );
           const orderedSlotNumbers = drawSlots.map((d) => d.slotNumber);
