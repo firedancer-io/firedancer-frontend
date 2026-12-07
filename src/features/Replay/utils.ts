@@ -19,9 +19,9 @@ import type { TimelineAggQueryKey } from "./atoms.ts";
 import { rootSlotAtom } from "../../api/atoms.ts";
 import { slotPublishAtomFamily } from "../../atoms.ts";
 import {
-  OVERSCAN_DRAW_TILES_COUNT,
-  tileSizeNs,
-} from "./HeaderTrack/useNonAggHeaderQuery.ts";
+  NON_AGG_OVERSCAN_DRAW_TILES_COUNT,
+  NON_AGG_SLOTS_TILE_SIZE_NS,
+} from "./HeaderTrack/const.ts";
 
 export function getTileKey({ kind, kind_id }: Tile) {
   return `${kind}:${kind_id}`;
@@ -244,12 +244,15 @@ export function getSlotDrawTileIdxs(
   const startIdx =
     getTileIdx(
       calcAbsoluteNs(referenceNs, visibleRange[0]),
-      tileSizeNs,
+      NON_AGG_SLOTS_TILE_SIZE_NS,
       false,
-    ) - OVERSCAN_DRAW_TILES_COUNT;
+    ) - NON_AGG_OVERSCAN_DRAW_TILES_COUNT;
   const endIdx =
-    getTileIdx(calcAbsoluteNs(referenceNs, visibleRange[1]), tileSizeNs, true) +
-    OVERSCAN_DRAW_TILES_COUNT;
+    getTileIdx(
+      calcAbsoluteNs(referenceNs, visibleRange[1]),
+      NON_AGG_SLOTS_TILE_SIZE_NS,
+      true,
+    ) + NON_AGG_OVERSCAN_DRAW_TILES_COUNT;
   return { startIdx, endIdx };
 }
 

@@ -36,10 +36,6 @@ export type Slot = {
   /**
    * Replay only
    */
-  skipped?: boolean;
-  /**
-   * Replay only
-   */
   tiles?: Set<number>;
 };
 

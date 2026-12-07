@@ -1626,7 +1626,6 @@ const timelineShredsChunkSchema = z.object({
   idx: nullableFloat64ArraySchema,
   event: int32ArraySchema,
   event_ts_delta: bigInt64ArraySchema,
-  skipped: int32ArraySchema,
 });
 
 export const timelineShredsSchema = chunkedSchema(

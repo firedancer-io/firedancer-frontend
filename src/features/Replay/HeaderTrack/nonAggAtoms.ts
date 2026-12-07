@@ -4,7 +4,11 @@ import type { TimelineSlots } from "../../../api/types";
 import { referenceNsAtom } from "../atoms";
 import { calcRelativeMs } from "../utils";
 import { getSlotGroupLeader } from "../../../utils";
-import { drawEventType, type DrawEmitter } from "../const";
+import {
+  drawEventType,
+  skippedChangeEventType,
+  type SlotsEmitter,
+} from "../const";
 
 /**
  * ts relative to replay referenceNs
@@ -27,6 +31,13 @@ export interface SlotGroup {
   tileIdxs: Set<number>;
 }
 
+export function getSlotInfo(
+  slotGroups: Map<number, SlotGroup>,
+  slot: number,
+): SlotInfo | undefined {
+  return slotGroups.get(getSlotGroupLeader(slot))?.slots.get(slot);
+}
+
 export const [
   timelineSlotsEmitterAtom,
   timelineSlotsAtom,
@@ -41,7 +52,7 @@ export const [
   });
 
   return [
-    atom(new EventEmitter() as DrawEmitter),
+    atom(new EventEmitter() as SlotsEmitter),
     atom((get) => get(_timelineSlotGroupsAtom)),
     atom(
       null,
@@ -75,6 +86,11 @@ export const [
         const referenceNs = get(referenceNsAtom);
         if (referenceNs == null) return;
 
+        const skippedSlots = new Set(
+          skipped.map((slotDelta) => slotDelta + reference_slot),
+        );
+        const skippedChangedSlots: number[] = [];
+
         set(_timelineSlotGroupsAtom, (prev) => {
           const { slotGroups, tileSlotGroups } = prev;
 
@@ -101,11 +117,17 @@ export const [
               slotGroups.set(leaderSlot, group);
             }
 
+            // unknown slots draw as unskipped
+            const isSkipped = skippedSlots.has(slot);
+            if ((group.slots.get(slot)?.isSkipped ?? false) !== isSkipped) {
+              skippedChangedSlots.push(slot);
+            }
+
             const slotInfo: SlotInfo = {
               slot,
               startMs,
               endMs,
-              isSkipped: false,
+              isSkipped,
               isMine: false,
               shredCnt: shred_cnt[i] ?? null,
               txnFees: txn_fees[i] ?? null,
@@ -124,24 +146,22 @@ export const [
             tileSlotGroups.set(tileIdx, tileGroups);
           }
 
-          for (const slotDelta of skipped) {
-            const slot = slotDelta + reference_slot;
-            const leaderSlot = getSlotGroupLeader(slot);
-            const slotInfo = slotGroups.get(leaderSlot)?.slots.get(slot);
-            if (slotInfo) slotInfo.isSkipped = true;
-          }
-
           for (const slotDelta of mine) {
-            const slot = slotDelta + reference_slot;
-            const leaderSlot = getSlotGroupLeader(slot);
-            const slotInfo = slotGroups.get(leaderSlot)?.slots.get(slot);
+            const slotInfo = getSlotInfo(
+              slotGroups,
+              slotDelta + reference_slot,
+            );
             if (slotInfo) slotInfo.isMine = true;
           }
 
           return { slotGroups, tileSlotGroups };
         });
 
-        get(timelineSlotsEmitterAtom).emit(drawEventType);
+        const emitter = get(timelineSlotsEmitterAtom);
+        emitter.emit(drawEventType);
+        if (skippedChangedSlots.length) {
+          emitter.emit(skippedChangeEventType, skippedChangedSlots);
+        }
       },
     ),
     atom(null, (_get, set, tileIdxs: number[]) => {

@@ -21,7 +21,7 @@ import {
   clientXToMs,
   getSlotDrawTileIdxs,
 } from "../utils";
-import { tileSizeNs, type useNonAggHeaderQuery } from "./useNonAggHeaderQuery";
+import type { useNonAggSlotsQuery } from "./useNonAggSlotsQuery";
 import { useHoveredPosition, type HoveredRect } from "../useHoveredPosition";
 import { useThrottledCallbackIfVisible } from "../../../api/useDebounceIfVisible";
 import type { TsRange } from "../../WebGl/webglUtils";
@@ -45,11 +45,11 @@ import {
 import { isAggHeaderVisibleAtom } from "./aggAtoms";
 import { drawEventType, isSlotShredAggregate } from "../const";
 import MonoText from "../../../components/MonoText";
-import { trackHeight } from "./const";
+import { NON_AGG_SLOTS_TILE_SIZE_NS, trackHeight } from "./const";
 
 const store = getDefaultStore();
 const logoSize = 8;
-const containerWindowMs = Number(tileSizeNs) / nsPerMs;
+const containerWindowMs = Number(NON_AGG_SLOTS_TILE_SIZE_NS) / nsPerMs;
 
 /**
  * Shared range math: resolve the absolute visible window, the overscanned tile
@@ -146,7 +146,7 @@ function applyTierClasses(
 export interface NonAggHeaderTrackProps {
   className: string;
   width: number;
-  nonAggQuery: ReturnType<typeof useNonAggHeaderQuery>;
+  nonAggQuery: ReturnType<typeof useNonAggSlotsQuery>;
 }
 
 export function NonAggHeaderTrack({
@@ -204,7 +204,7 @@ export function NonAggHeaderTrack({
 
       const containerStartMs = calcRelativeMs(
         referenceNs,
-        BigInt(startIdx) * tileSizeNs,
+        BigInt(startIdx) * NON_AGG_SLOTS_TILE_SIZE_NS,
       );
 
       setRenderState({

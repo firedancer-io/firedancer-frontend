@@ -12,7 +12,7 @@ import { resolveHeldDraw } from "./utils.ts";
 import { referenceNsAtom, visibleRangeAtom, worldRangeAtom } from "../atoms.ts";
 import { drawEventType, isSlotShredAggregate } from "../const.ts";
 import { useAggHeaderQuery } from "./useAggHeaderQuery.ts";
-import { useNonAggHeaderQuery } from "./useNonAggHeaderQuery.ts";
+import { useNonAggSlotsQuery } from "./useNonAggSlotsQuery.ts";
 
 const store = getDefaultStore();
 
@@ -23,7 +23,7 @@ interface HeaderTrackProps {
 export default function HeaderTrack({ width }: HeaderTrackProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const aggQuery = useAggHeaderQuery("agg-header-track");
-  const nonAggQuery = useNonAggHeaderQuery("non-agg-header-track");
+  const nonAggQuery = useNonAggSlotsQuery();
   const { isVisibleDrawable } = aggQuery;
   const { isVisibleFetched } = nonAggQuery;
 

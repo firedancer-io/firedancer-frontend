@@ -12,7 +12,7 @@ import type { Interval } from "../tiles/splitFetch";
 import { referenceNsAtom, visibleRangeAtom } from "../atoms";
 import { calcAbsoluteNs, calcRelativeMs } from "../utils";
 import { bigIntMax, bigIntMin } from "../../../mathUtils";
-import { OVERSCAN_DRAW_TILES_COUNT } from "../HeaderTrack/useNonAggHeaderQuery";
+import { NON_AGG_OVERSCAN_DRAW_TILES_COUNT } from "../HeaderTrack/const";
 import type { DataLevel } from "../coverage";
 import type { NsTsRange } from "../../WebGl/webglUtils";
 import { VOTES_TILE_NS } from "./consts";
@@ -143,7 +143,7 @@ export function getFallbackRangeNs(
   if (referenceNs == null || !visibleRange) return;
 
   const tileNs = VOTES_TILE_NS[granularity];
-  const overscan = BigInt(OVERSCAN_DRAW_TILES_COUNT);
+  const overscan = BigInt(NON_AGG_OVERSCAN_DRAW_TILES_COUNT);
   return [
     (calcAbsoluteNs(referenceNs, visibleRange[0]) / tileNs - overscan) * tileNs,
     (calcAbsoluteNs(referenceNs, visibleRange[1]) / tileNs + overscan + 1n) *
