@@ -1,8 +1,8 @@
 import type { PropsWithChildren, ReactNode } from "react";
-import { memo, useCallback, useRef } from "react";
+import { memo, useCallback, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
-import { getDefaultStore, useAtomValue } from "jotai";
+import { atom, getDefaultStore, useAtomValue } from "jotai";
 import MonoText from "../../../components/MonoText";
 import { useSlotInfo } from "../../../hooks/useSlotInfo";
 import { containerElAtom } from "../../../atoms";
@@ -13,6 +13,7 @@ import {
   hoveredSlotInfoAtom,
   referenceNsAtom,
 } from "../atoms";
+import { getSlotInfo, timelineSlotsAtom } from "../HeaderTrack/nonAggAtoms";
 import { calcAbsoluteNs } from "../utils";
 import { positionBelowPoint } from "../floatingPosition";
 import { formatTooltipTime } from "./utils";
@@ -182,10 +183,19 @@ export function IntoSlotRow({ startMs }: { startMs: number | undefined }) {
 }
 
 export function SlotLeaderRow({ slot }: { slot: number }) {
-  const { name, isLeader } = useSlotInfo(slot);
-  return (
-    <TooltipRow label="Leader" value={isLeader ? `You · ${name}` : name} />
+  const { name } = useSlotInfo(slot);
+  const isMine = useAtomValue(
+    useMemo(
+      () =>
+        atom(
+          (get) =>
+            getSlotInfo(get(timelineSlotsAtom).slotGroups, slot)?.isMine ??
+            false,
+        ),
+      [slot],
+    ),
   );
+  return <TooltipRow label="Leader" value={isMine ? `You · ${name}` : name} />;
 }
 
 export function TimeRow({ startMs }: { startMs: number | undefined }) {

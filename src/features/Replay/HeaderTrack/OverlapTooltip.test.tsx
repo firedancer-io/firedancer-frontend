@@ -92,7 +92,7 @@ beforeEach(() => {
   store.set(visibleRangeAtom, [0, 10_000]);
   const slots = new Map([
     [100, slot(100)],
-    [101, slot(101)],
+    [101, { ...slot(101), isMine: true }],
   ]);
   store.set(timelineSlotsAtom as PrimitiveAtom<unknown>, {
     slotGroups: new Map([
@@ -153,5 +153,20 @@ describe("OverlapTooltip", () => {
     tapOutside();
 
     expect(store.get(pinnedTooltipAtom)).toBeUndefined();
+  });
+
+  it("labels the slots that were yours when they were produced", () => {
+    act(() => {
+      store.set(openOrUpdateOverlapAtom, { ts: TS_OVERLAP, clientPos });
+    });
+    const names = [...portalEl.querySelectorAll("span")]
+      .map((el) => el.textContent ?? "")
+      .filter((text) => text.endsWith("Private"));
+    expect(names).toEqual(["Private", "You · Private"]);
+
+    act(() => {
+      store.set(selectPinnedSlotAtom, 100);
+    });
+    expect(portalEl.textContent).not.toContain("You ·");
   });
 });

@@ -338,8 +338,8 @@ const OverlapRow = memo(function OverlapRow({
   slotInfo,
   isSelected,
 }: OverlapRowProps) {
-  const { slot, isSkipped } = slotInfo;
-  const { name, peer, isLeader } = useSlotInfo(slot);
+  const { slot, isSkipped, isMine } = slotInfo;
+  const { name, peer } = useSlotInfo(slot);
 
   return (
     <div
@@ -355,12 +355,10 @@ const OverlapRow = memo(function OverlapRow({
       <PeerIcon
         url={peer?.info?.icon_url}
         size={logoSize}
-        isYou={isLeader}
+        isYou={isMine}
         hideTooltip
       />
-      <span className={styles.rowName}>
-        {isLeader ? `You · ${name}` : name}
-      </span>
+      <span className={styles.rowName}>{isMine ? `You · ${name}` : name}</span>
       <span className={styles.rowInFront}>in front</span>
     </div>
   );

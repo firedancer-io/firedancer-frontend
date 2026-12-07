@@ -155,6 +155,25 @@ describe("replay wheel zoom", () => {
     expect(tsAtClientX(cursorX)).toBeCloseTo(cursorTs, 6);
   });
 
+  it("a horizontal or diagonal trackpad swipe pans, a mostly vertical one zooms", () => {
+    const trackEl = setUpTrack();
+    store.set(visibleRangeAtom, [50_000, 60_000]);
+    const swipe = (deltaX: number, deltaY: number) =>
+      trackEl.dispatchEvent(
+        new WheelEvent("wheel", { clientX: 500, deltaX, deltaY }),
+      );
+
+    swipe(100, 0);
+    expect(store.get(visibleRangeAtom)).toEqual([51_000, 61_000]);
+
+    swipe(-100, 60);
+    expect(store.get(visibleRangeAtom)).toEqual([50_000, 60_000]);
+
+    swipe(10, -60);
+    const [start, end] = store.get(visibleRangeAtom)!;
+    expect(end - start).toBeLessThan(10_000);
+  });
+
   it("zooming out from live stays live", () => {
     const trackEl = setUpTrack();
     wheel(trackEl, 500, 100);
@@ -199,6 +218,70 @@ describe("replay pinch zoom", () => {
     expect(store.get(visibleRangeAtom)).toEqual([53_500, 58_500]);
     window.dispatchEvent(touches("touchmove", [300, 700]));
     expect(store.get(visibleRangeAtom)).toEqual([53_500, 58_500]);
+  });
+
+  it("pinching while playing keeps playing when the fingers land one at a time", () => {
+    const trackEl = setUpTrack();
+    document.body.appendChild(trackEl);
+    store.set(visibleRangeAtom, [50_000, 60_000]);
+    store.set(togglePlaybackAtom);
+
+    trackEl.dispatchEvent(touches("touchstart", [400]));
+    runFrame(100);
+    trackEl.dispatchEvent(touches("touchstart", [400, 600], [600]));
+    window.dispatchEvent(touches("touchmove", [300, 700]));
+
+    expect(store.get(isPlayingAtom)).toBe(true);
+    window.dispatchEvent(touches("touchend", [], [300, 700]));
+    trackEl.remove();
+  });
+
+  it("a tap while playing pauses", () => {
+    const trackEl = setUpTrack();
+    store.set(visibleRangeAtom, [50_000, 60_000]);
+    store.set(togglePlaybackAtom);
+
+    trackEl.dispatchEvent(touches("touchstart", [400]));
+    runFrame(100);
+    expect(store.get(isPlayingAtom)).toBe(true);
+    window.dispatchEvent(touches("touchend", [], [402]));
+
+    expect(store.get(isPlayingAtom)).toBe(false);
+  });
+
+  it("a click while playing pauses", () => {
+    const trackEl = setUpTrack();
+    store.set(visibleRangeAtom, [50_000, 60_000]);
+    store.set(togglePlaybackAtom);
+
+    trackEl.dispatchEvent(
+      new MouseEvent("mousedown", { clientX: 400, button: 0, buttons: 1 }),
+    );
+    expect(store.get(isPlayingAtom)).toBe(true);
+    window.dispatchEvent(
+      new MouseEvent("mouseup", { clientX: 401, button: 0 }),
+    );
+
+    expect(store.get(isPlayingAtom)).toBe(false);
+  });
+
+  it("a pan while playing pauses and drags from where playback had reached", () => {
+    const trackEl = setUpTrack();
+    store.set(visibleRangeAtom, [50_000, 60_000]);
+    store.set(togglePlaybackAtom);
+
+    trackEl.dispatchEvent(touches("touchstart", [400]));
+    // playback moves on while the finger is still within the pan threshold
+    runFrame(500);
+    window.dispatchEvent(touches("touchmove", [404]));
+    expect(store.get(isPlayingAtom)).toBe(true);
+    runFrame(500);
+    expect(store.get(visibleRangeAtom)).toEqual([51_000, 61_000]);
+
+    window.dispatchEvent(touches("touchmove", [500]));
+    expect(store.get(isPlayingAtom)).toBe(false);
+    expect(store.get(visibleRangeAtom)).toEqual([50_000, 60_000]);
+    window.dispatchEvent(touches("touchend", [], [500]));
   });
 
   it("zooms around the fingers' midpoint", () => {
