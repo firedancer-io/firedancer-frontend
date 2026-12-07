@@ -12,9 +12,8 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { setSearchLeaderSlotsAtom, searchLeaderSlotsAtom } from "./atoms";
 import { useMount } from "react-use";
 import {
-  discountedLateVoteSlotsAtom,
   leaderSlotsAtom,
-  missedVoteSlotsAtom,
+  myLateOrMissedVoteSlotsAtom,
   skipRateAtom,
   slotOverrideAtom,
 } from "../../atoms";
@@ -271,14 +270,11 @@ interface LateVoteSlotsProps {
 
 function LateVoteSlots({ resetSearchText }: LateVoteSlotsProps) {
   const isAlpenglow = useAtomValue(isAlpenglowAtom);
-  const discountedLateVoteSlots = useAtomValue(discountedLateVoteSlotsAtom);
-  const missedVoteSlots = useAtomValue(missedVoteSlotsAtom);
+  const voteSlots = useAtomValue(myLateOrMissedVoteSlotsAtom);
   const setSearch = useSetAtom(searchLeaderSlotsAtom);
   const setSlotOverride = useSetAtom(slotOverrideAtom);
 
   const { searchType, setSearchType } = useSearchTypeSearchParam();
-
-  const voteSlots = isAlpenglow ? missedVoteSlots : discountedLateVoteSlots;
 
   const slotCount = voteSlots.size;
 

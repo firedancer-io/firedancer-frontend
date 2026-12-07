@@ -6,7 +6,10 @@ import {
   hasLateVote,
 } from "../utils";
 import { Duration } from "luxon";
-import type { SlotPublish } from "../api/types";
+import type { z } from "zod";
+import type { towerSlotPublishSchema } from "../api/entities";
+
+type TowerSlotPublish = z.infer<typeof towerSlotPublishSchema>;
 
 describe("formatSIBytes", () => {
   describe("auto unit selection", () => {
@@ -341,7 +344,9 @@ describe("formatTimeNanos", () => {
 });
 
 describe("hasLateVote", () => {
-  const exactPublish = (overrides: Partial<SlotPublish>): SlotPublish => ({
+  const exactPublish = (
+    overrides: Partial<TowerSlotPublish>,
+  ): TowerSlotPublish => ({
     slot: 1,
     mine: false,
     skipped: false,

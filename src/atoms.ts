@@ -11,6 +11,7 @@ import {
   completedSlotAtom,
   voteSlotAtom,
   tilesAtom,
+  isAlpenglowAtom,
 } from "./api/atoms";
 import type {
   Epoch,
@@ -908,8 +909,8 @@ export const smoothedNowMsAtom = atom((get) => {
   return Number(nowNs / BigInt(nsPerMs));
 });
 
-export const [
-  discountedLateVoteSlotsAtom,
+const [
+  lateVoteSlotsAtom,
   addLateVoteSlotAtom,
   deleteLateVoteSlotAtom,
   clearLateVoteSlotsAtom,
@@ -971,7 +972,14 @@ export const [
   ] as const;
 })();
 
-export const [
+export {
+  addLateVoteSlotAtom,
+  deleteLateVoteSlotAtom,
+  clearLateVoteSlotsAtom,
+  setLateVoteHistoryAtom,
+};
+
+const [
   missedVoteSlotsAtom,
   setMissedVoteHistoryAtom,
   clearMissedVoteSlotsAtom,
@@ -1021,6 +1029,17 @@ export const [
     }),
   ] as const;
 })();
+
+export {
+  setMissedVoteHistoryAtom,
+  clearMissedVoteSlotsAtom,
+  addMissedVoteSlotAtom,
+  deleteMissedVoteSlotAtom,
+};
+
+export const myLateOrMissedVoteSlotsAtom = atom((get) =>
+  get(isAlpenglowAtom) ? get(missedVoteSlotsAtom) : get(lateVoteSlotsAtom),
+);
 
 export const quickSearchSlotsAtom = atom((get) => {
   const leaderSlots = get(leaderSlotsAtom);
