@@ -4,12 +4,12 @@ import { votesThresholdLineColor } from "../../../colors";
 import { MAX_WEBGL_PX_RATIO, nsPerMs } from "../../../consts";
 import type { ContextHelpers } from "../../WebGl/useWebGlEventHandlers";
 import {
-  convertToWebGlColor,
   createRenderer,
   createUnitQuad,
   glslFloat,
   type TsRange,
 } from "../../WebGl/webglUtils";
+import { convertToWebGlColor } from "../../WebGl/color";
 import {
   DASH_PERIOD_PX,
   GUIDE_DASH_PX,

@@ -18,7 +18,7 @@ import { atomWithIsSameCheck } from "../../../atomUtils";
 import {
   type HoveredShred,
   isSameHoveredShred,
-} from "../../Shreds/WebGl/shredHover";
+} from "../../Shreds/hoveredShred";
 
 export const overviewHoveredShredAtom =
   atomWithIsSameCheck<HoveredShred>(isSameHoveredShred);

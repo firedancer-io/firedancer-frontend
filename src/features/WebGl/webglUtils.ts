@@ -373,19 +373,6 @@ export function renderInRanges(
   renderer.autoClear = autoClear;
 }
 
-const tmpColor = new THREE.Color();
-const tmpRgb = { r: 0, g: 0, b: 0 };
-/**
- *
- * Convert hex color to sRGB values for the shader, instead of
- * Three.js's default linear working color space
- */
-export function convertToWebGlColor(hex: string): RgbColor {
-  tmpColor.setHex(parseInt(hex.replace("#", ""), 16), THREE.SRGBColorSpace);
-  tmpColor.getRGB(tmpRgb, THREE.SRGBColorSpace);
-  return [tmpRgb.r, tmpRgb.g, tmpRgb.b];
-}
-
 /** Format a JS number as a GLSL float literal (integers need a trailing `.0`). */
 export function glslFloat(value: number): string {
   return Number.isInteger(value) ? `${value}.0` : `${value}`;

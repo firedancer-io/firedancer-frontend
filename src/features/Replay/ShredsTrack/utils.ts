@@ -1,12 +1,7 @@
 import { setUpRendererResources } from "../../Shreds/WebGl/setupUtils";
 import type { ContextHelpers } from "../../WebGl/useWebGlEventHandlers";
-import {
-  createRectMesh,
-  createRenderer,
-  type TsRange,
-} from "../../WebGl/webglUtils";
+import { createRectMesh, createRenderer } from "../../WebGl/webglUtils";
 import { type RendererObj } from "./const";
-import { AGG_SLOT_SHRED_THRESHOLD_MS } from "../const";
 import { omit } from "lodash";
 import { createSmoothPass } from "../../WebGl/smoothPass";
 import { setUpAggResources } from "./aggUtils";
@@ -67,8 +62,4 @@ export function setUpRenderers(
     aggResources: omit(aggResources, "cleanUpResources"),
     cleanUp,
   };
-}
-
-export function isAggregate(rangeMs: TsRange) {
-  return rangeMs[1] - rangeMs[0] > AGG_SLOT_SHRED_THRESHOLD_MS;
 }

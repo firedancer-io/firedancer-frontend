@@ -10,12 +10,7 @@ import { useThrottledCallbackIfVisible } from "../../../api/useDebounceIfVisible
 import type { WebGlRemountProps } from "../../WebGl/withWebGlRemount.tsx";
 import { useWebGlRenderer } from "../../WebGl/useWebGlRenderer.ts";
 import withWebGlRemount from "../../WebGl/withWebGlRemount.tsx";
-import {
-  drawAggSlots,
-  isAggregate,
-  moveAggCamera,
-  setUpRenderers,
-} from "./utils.ts";
+import { drawAggSlots, moveAggCamera, setUpRenderers } from "./utils.ts";
 import { aggTrackHeight, aggTrackOverhang } from "./const.ts";
 import type { useAggHeaderQuery } from "./useAggHeaderQuery.ts";
 import { getAggSlotsGranularity } from "../utils.ts";
@@ -29,7 +24,11 @@ import {
   aggSlotsAtom,
   isAggHeaderVisibleAtom,
 } from "./aggAtoms.ts";
-import { dataChangeEventType, drawEventType } from "../const.ts";
+import {
+  dataChangeEventType,
+  drawEventType,
+  isSlotShredAggregate,
+} from "../const.ts";
 import TrackControls from "../TrackControls.tsx";
 import TrackEventMarkers, {
   EPOCH_LABEL_WIDTH_PX,
@@ -83,7 +82,9 @@ function getTargetGranularity(visibleRange: TsRange): string {
 }
 
 function isAggDrawn(visibleRange: TsRange) {
-  return isAggregate(visibleRange) || store.get(isAggHeaderVisibleAtom);
+  return (
+    isSlotShredAggregate(visibleRange) || store.get(isAggHeaderVisibleAtom)
+  );
 }
 
 interface AggHeaderTrackProps extends WebGlRemountProps {
@@ -116,7 +117,7 @@ function AggHeaderTrack({
 
   const throttledRelativeTsQuery = useThrottledCallbackIfVisible(
     (referenceNs: bigint, visibleRange: TsRange, worldRange: TsRange) => {
-      if (isAggregate(visibleRange)) {
+      if (isSlotShredAggregate(visibleRange)) {
         const queryGranularity = getAggSlotsGranularity(
           visibleRange[1] - visibleRange[0],
         );

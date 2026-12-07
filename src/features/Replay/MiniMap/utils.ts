@@ -12,8 +12,8 @@ import {
   type TsRange,
   updateMeshRange,
   type RgbColor,
-  convertToWebGlColor,
 } from "../../WebGl/webglUtils.ts";
+import { convertToWebGlColor } from "../../WebGl/color.ts";
 import type { ContextHelpers } from "../../WebGl/useWebGlEventHandlers.ts";
 import { msBucketSizes, nsBucketSizes } from "../const.ts";
 import type { AggGranularity, AggSlots } from "../../../api/types.ts";

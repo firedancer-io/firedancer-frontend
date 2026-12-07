@@ -17,12 +17,8 @@ import {
 import { getSlotGroupLeader } from "../../utils";
 import { slotsPerLeader } from "../../consts";
 import { replayTrackBackgroundColor } from "../../colors";
-import {
-  convertToWebGlColor,
-  glslFloat,
-  type RectMesh,
-  type TsRange,
-} from "../WebGl/webglUtils";
+import { glslFloat, type RectMesh, type TsRange } from "../WebGl/webglUtils";
+import { convertToWebGlColor } from "../WebGl/color";
 
 const store = getDefaultStore();
 
