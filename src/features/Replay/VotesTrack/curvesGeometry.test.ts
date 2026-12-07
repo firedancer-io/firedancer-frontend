@@ -54,14 +54,14 @@ const sparseCurve = { ts: [20, 60], frac: [0.1, 0.9] };
 function slot(
   curve: StepCurve,
   certs: [CertKind, number][],
-  skipAll: StepCurve = { ts: [], frac: [] },
+  skip: StepCurve = { ts: [], frac: [] },
 ): SlotVotes {
   return {
     slot: 1,
     notar: curve,
     notarFallback: null,
     finalize: { ts: [], frac: [] },
-    skipAll,
+    skip,
     certs: new Map(certs),
     ownVotes: new Map([
       [VoteKind.Notar, 20],
@@ -175,6 +175,33 @@ describe("buildVotes", () => {
     ]);
     expect(markers[1].y).toBe(toY(FAST_FINALIZE_THRESHOLD));
     expect(markers[0].y).toBe(toY(NOTAR_THRESHOLD));
+  });
+
+  it("notarizes at a fast finalization that came before the notar cert", () => {
+    const { markers } = build([
+      slot(sparseCurve, [
+        [CertKind.Notar, 60],
+        [CertKind.FastFinalize, 50],
+      ]),
+    ]);
+    expect(
+      markers.map((m) => ("icon" in m ? [m.icon, m.x, m.y, m.alpha] : [])),
+    ).toEqual([
+      ["notarized", 50, toY(NOTAR_THRESHOLD), 1],
+      ["finalized", 50, toY(FAST_FINALIZE_THRESHOLD), 1],
+    ]);
+  });
+
+  it("notarizes at a fast finalization without a notar cert", () => {
+    const { markers } = build([
+      slot(sparseCurve, [[CertKind.FastFinalize, 50]]),
+    ]);
+    expect(
+      markers.map((m) => ("icon" in m ? [m.icon, m.x, m.y, m.alpha] : [])),
+    ).toEqual([
+      ["notarized", 50, toY(NOTAR_THRESHOLD), 1],
+      ["finalized", 50, toY(FAST_FINALIZE_THRESHOLD), 1],
+    ]);
   });
 
   it("keeps icon markers at the icon size and aspect", () => {
