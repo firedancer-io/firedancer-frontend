@@ -9,15 +9,15 @@ import {
   hasCatchingUpDataAtom,
   latestTurbineSlotAtom,
 } from "./atoms";
-import ShredsChart from "../../../Overview/ShredsProgression/ShredsChart";
+import ShredsChart from "../../Overview/ShredsProgression/ShredsChart";
 import styles from "./catchingUp.module.css";
 import bodyStyles from "../body.module.css";
 import CatchingUpTiles from "./CatchingUpTiles";
 import PhaseHeader from "../PhaseHeader";
 import useEstimateTotalSlots from "./useCatchingUpRates";
 import { BarsStats } from "./BarsStats";
-import { ShredsChartLegend } from "../../../Overview/ShredsProgression/ShredsChartLegend";
-import { completedSlotAtom } from "../../../../api/atoms";
+import { ShredsChartLegend } from "../../Overview/ShredsProgression/ShredsChartLegend";
+import { completedSlotAtom } from "../../../api/atoms";
 import { useMemo } from "react";
 import { useOverallCompleteFraction } from "../useOverallCompleteFraction";
 import { clamp } from "lodash";

@@ -3,7 +3,7 @@ import {
   bootProgressCompletedPhasesAtom,
   bootProgressPhaseDetailsAtom,
   bootProgressPhasesAtom,
-} from "../atoms";
+} from "./atoms";
 import { useMemo } from "react";
 import { clamp, sum } from "lodash";
 

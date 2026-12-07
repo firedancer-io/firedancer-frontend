@@ -1,4 +1,4 @@
-import { formatSIBytes } from "../../../../utils";
+import { formatSIBytes } from "../../../utils";
 
 export function getProgress(
   completed: number | null | undefined,

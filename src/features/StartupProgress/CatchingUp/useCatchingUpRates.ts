@@ -1,9 +1,9 @@
 import { useAtomValue } from "jotai";
 import { useRef, useEffect } from "react";
 import { useInterval } from "react-use";
-import { completedSlotAtom } from "../../../../api/atoms";
+import { completedSlotAtom } from "../../../api/atoms";
 import { catchingUpStartSlotAtom, latestTurbineSlotAtom } from "./atoms";
-import { useEmaValue } from "../../../../hooks/useEma";
+import { useEmaValue } from "../../../hooks/useEma";
 
 export interface CatchingUpRates {
   targetTotalSlotsEstimate?: number;

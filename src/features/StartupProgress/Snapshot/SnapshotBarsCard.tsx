@@ -3,12 +3,12 @@ import styles from "./snapshot.module.css";
 import clsx from "clsx";
 import { Bars } from "../Bars";
 import { useValuePerSecond } from "../useValuePerSecond";
-import { bootProgressPhaseAtom } from "../../atoms";
+import { bootProgressPhaseAtom } from "../atoms";
 import { useAtomValue } from "jotai";
 import { memo, useEffect, useMemo } from "react";
 import StorageIcon from "@material-design-icons/svg/filled/storage.svg?react";
-import { compactSingleDecimalFormatter } from "../../../../numUtils";
-import Progress from "../../../../components/Progress";
+import { compactSingleDecimalFormatter } from "../../../numUtils";
+import Progress from "../../../components/Progress";
 import { formatByteValue } from "./utils";
 
 interface SnapshotBarsCardProps {

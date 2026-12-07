@@ -2,16 +2,16 @@ import styles from "./phaseHeader.module.css";
 import { useEffect, useMemo, useState } from "react";
 import { Box, Flex, Spinner, Text } from "@radix-ui/themes";
 import { ProgressBar } from "./ProgressBar";
-import { getDurationText, getTimeTillText } from "../../../../utils";
+import { getDurationText, getTimeTillText } from "../../../utils";
 
-import { useUptimeDuration } from "../../../../hooks/useUptime";
+import { useUptimeDuration } from "../../../hooks/useUptime";
 import { Duration } from "luxon";
 import { useThrottledCallback } from "use-debounce";
 import { clamp } from "lodash";
-import { BootPhaseEnum } from "../../../../api/entities";
+import { BootPhaseEnum } from "../../../api/entities";
 import { useAtomValue } from "jotai";
-import { bootProgressPhaseAtom } from "../../atoms";
-import type { BootPhase } from "../../../../api/types";
+import { bootProgressPhaseAtom } from "../atoms";
+import type { BootPhase } from "../../../api/types";
 
 const phaseNames: Record<BootPhase, string> = {
   [BootPhaseEnum.joining_gossip]: "Joining Gossip",

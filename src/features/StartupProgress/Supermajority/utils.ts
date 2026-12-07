@@ -1,4 +1,4 @@
-import { lamportsPerSol } from "../../../../consts";
+import { lamportsPerSol } from "../../../consts";
 
 const stakeFormatter = Intl.NumberFormat(undefined, {
   notation: "compact",

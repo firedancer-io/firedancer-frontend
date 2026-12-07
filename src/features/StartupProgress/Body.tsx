@@ -5,15 +5,15 @@ import {
   bootProgressPhaseAtom,
   isStartupProgressExpandedAtom,
   showStartupProgressAtom,
-} from "../atoms";
+} from "./atoms";
 import { Box, Flex } from "@radix-ui/themes";
 import clsx from "clsx";
-import Header from "../../Header/index";
-import { BootPhaseEnum } from "../../../api/entities";
-import { bootProgressContainerElAtom } from "../../../atoms";
-import type { BootPhase } from "../../../api/types";
+import Header from "../Header/index";
+import { BootPhaseEnum } from "../../api/entities";
+import { bootProgressContainerElAtom } from "../../atoms";
+import type { BootPhase } from "../../api/types";
 import { MLogo } from "./Logo";
-import { appMaxWidth } from "../../../consts";
+import { appMaxWidth } from "../../consts";
 import Snapshot from "./Snapshot";
 import CatchingUp from "./CatchingUp";
 import { useMedia } from "react-use";

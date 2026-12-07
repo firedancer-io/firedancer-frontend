@@ -105,6 +105,6 @@ export const snapshotSlotAtom = atom<number | null | undefined>((get) => {
   );
 });
 
-export const hasFiredancerAppDataAtom = atom((get) => {
+export const hasAppDataAtom = atom((get) => {
   return get(clusterAtom) != null && get(tilesAtom) != null;
 });

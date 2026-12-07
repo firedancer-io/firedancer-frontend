@@ -1,6 +1,6 @@
 import { atom } from "jotai";
 import { atomWithImmer } from "jotai-immer";
-import { showStartupProgressAtom, snapshotSlotAtom } from "../../atoms";
+import { showStartupProgressAtom, snapshotSlotAtom } from "../atoms";
 
 export const catchingUpContainerElAtom = atom<HTMLDivElement | null>(null);
 

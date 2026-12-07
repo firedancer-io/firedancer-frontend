@@ -1,11 +1,11 @@
 import { Grid } from "@radix-ui/themes";
-import type { TileType } from "../../../../api/types";
-import TileCard from "../../../Overview/SlotPerformance/TileCard";
-import { useTilesPerformance } from "../../../Overview/SlotPerformance/useTilesPerformance";
+import type { TileType } from "../../../api/types";
+import TileCard from "../../Overview/SlotPerformance/TileCard";
+import { useTilesPerformance } from "../../Overview/SlotPerformance/useTilesPerformance";
 import styles from "./catchingUp.module.css";
 import { useState } from "react";
 import { useAtomValue } from "jotai";
-import { isStartupProgressVisibleAtom } from "../../atoms";
+import { isStartupProgressVisibleAtom } from "../atoms";
 
 const sparklineHeight = 30;
 const tiles: TileType[] = ["shred", "repair", "replay", "execrp"];

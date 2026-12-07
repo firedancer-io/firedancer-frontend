@@ -3,7 +3,7 @@ import styles from "./supermajorityCounts.module.css";
 import {
   SUPERMAJORITY_DELTA_WINDOW_MS,
   supermajorityCountsAtom,
-} from "../../../../atoms";
+} from "../../../atoms";
 import { useAtomValue } from "jotai";
 
 const SUPERMAJORITY_DELTA_WINDOW_LABEL = `Last ${SUPERMAJORITY_DELTA_WINDOW_MS / 60_000}m`;

@@ -1,16 +1,16 @@
 import { Card, Flex, Text } from "@radix-ui/themes";
 import bodyStyles from "../body.module.css";
 import styles from "./gossip.module.css";
-import { gossipNetworkStatsAtom } from "../../../../api/atoms";
+import { gossipNetworkStatsAtom } from "../../../api/atoms";
 import { useAtomValue } from "jotai";
-import { formatBytesAsBits } from "../../../../utils";
+import { formatBytesAsBits } from "../../../utils";
 import { Bars } from "../Bars";
 import PhaseHeader from "../PhaseHeader";
 import { useDebounce } from "use-debounce";
-import { lamportsPerSol } from "../../../../consts";
-import { compactZeroDecimalFormatter } from "../../../../numUtils";
-import { peersCountAtom } from "../../../../atoms";
-import { useEmaValue } from "../../../../hooks/useEma";
+import { lamportsPerSol } from "../../../consts";
+import { compactZeroDecimalFormatter } from "../../../numUtils";
+import { peersCountAtom } from "../../../atoms";
+import { useEmaValue } from "../../../hooks/useEma";
 import { useOverallCompleteFraction } from "../useOverallCompleteFraction";
 
 const MAX_THROUGHPUT_BYTES = 1_8750_000; // 150Mbit

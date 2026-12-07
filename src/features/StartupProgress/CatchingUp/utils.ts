@@ -6,7 +6,7 @@ import {
   needsReplaySlotColor,
   replayedSlotColor,
   replayedMissingSlotColor,
-} from "../../../../colors";
+} from "../../../colors";
 
 /**
  * If there are more bars than slots, each slot may be part of multiple bars.

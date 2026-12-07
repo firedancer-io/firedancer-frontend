@@ -53,7 +53,7 @@ import {
   addRepairSlotsAtom,
   resetRepairSlotsAtom,
   resetTurbineSlotsAtom,
-} from "../features/StartupProgress/Firedancer/CatchingUp/atoms";
+} from "../features/StartupProgress/CatchingUp/atoms";
 import { hasLateVote, hasMissedVote, slowDateTimeNow } from "../utils";
 import {
   versionAtom,
