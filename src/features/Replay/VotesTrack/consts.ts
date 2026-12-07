@@ -2,6 +2,7 @@ import type { VotesGranularity } from "../../../api/types";
 import { VotesGranularityEnum } from "../../../api/entities";
 import {
   votesColor,
+  votesFastFinalizeColor,
   votesNotarColor,
   votesSkippedColor,
 } from "../../../colors";
@@ -78,6 +79,40 @@ export const voteLineColors: Record<VoteLine, string> = {
   notarFallback: votesNotarColor,
   skip: votesSkippedColor,
   finalize: votesColor,
+};
+
+export const ownVoteLabels: Record<VoteKind, string> = {
+  [VoteKind.Notar]: "Our notar vote",
+  [VoteKind.NotarFallback]: "Our notar fallback vote",
+  [VoteKind.Skip]: "Our skip vote",
+  [VoteKind.SkipFallback]: "Our skip fallback vote",
+  [VoteKind.Finalize]: "Our finalize vote",
+};
+
+export const ourVoteMarkers: {
+  kind: VoteKind;
+  line: VoteLine;
+  label: string;
+}[] = [
+  { kind: VoteKind.Notar, line: "notar", label: ownVoteLabels[VoteKind.Notar] },
+  {
+    kind: VoteKind.Finalize,
+    line: "finalize",
+    label: ownVoteLabels[VoteKind.Finalize],
+  },
+];
+
+export type LatencyLine = "notarized" | "fast" | "slow";
+export const latencyLines: LatencyLine[] = ["notarized", "fast", "slow"];
+export const latencyLineLabels: Record<LatencyLine, string> = {
+  notarized: "Notarized (60%)",
+  fast: "Fast finalized (80%)",
+  slow: "Finalized (60% of finalize votes)",
+};
+export const latencyLineColors: Record<LatencyLine, string> = {
+  notarized: votesNotarColor,
+  fast: votesFastFinalizeColor,
+  slow: votesColor,
 };
 
 export const lineCertKinds: Record<VoteLine, CertKind[]> = {

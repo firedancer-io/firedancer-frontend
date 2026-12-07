@@ -393,6 +393,7 @@ interface GeometryMeshes {
   markers: InstancedMesh<keyof typeof markerItemSizes>;
   // x is stored relative to the camera reference when built
   referenceMs: number;
+  geometry: VotesGeometry | undefined;
 }
 
 interface VotesTile {
@@ -426,7 +427,14 @@ function createGeometryMeshes(resources: Resources): GeometryMeshes {
   );
   const group = new THREE.Group();
   group.add(lines.mesh, triangles.mesh, markers.mesh);
-  return { group, lines, triangles, markers, referenceMs: 0 };
+  return {
+    group,
+    lines,
+    triangles,
+    markers,
+    referenceMs: 0,
+    geometry: undefined,
+  };
 }
 
 function disposeGeometryMeshes({ lines, triangles, markers }: GeometryMeshes) {
@@ -440,10 +448,12 @@ function disposeGeometryMeshes({ lines, triangles, markers }: GeometryMeshes) {
 
 function setGeometry(
   meshes: GeometryMeshes,
-  { strokes, markers, triangles }: VotesGeometry,
+  geometry: VotesGeometry,
   cameraReferenceMs: number,
   highlight: SlotHighlight,
 ) {
+  const { strokes, markers, triangles } = geometry;
+  meshes.geometry = geometry;
   meshes.referenceMs = cameraReferenceMs;
   meshes.group.position.x = 0;
   // guides take layer 0
@@ -699,6 +709,7 @@ function releaseMeshes(votesScene: VotesScene, tile: VotesTile) {
   const { meshes } = tile;
   if (!meshes) return;
   tile.meshes = undefined;
+  meshes.geometry = undefined;
   curves.group.remove(meshes.group);
   if (curves.availableMeshes.length < MAX_AVAILABLE_MESHES) {
     curves.availableMeshes.push(meshes);
@@ -724,7 +735,7 @@ function getDrawnRangeMs(
       votes.notar,
       votes.notarFallback,
       votes.finalize,
-      votes.skipAll,
+      votes.skip,
     ]) {
       if (!curve?.ts.length) continue;
       include(curve.ts[0]);
@@ -866,6 +877,30 @@ export function showNearVotesTiles(votesScene: VotesScene) {
       releaseMeshes(votesScene, tile);
     }
   }
+}
+
+export function getVotesGeometriesAt(
+  { curves, latency }: VotesScene,
+  view: VotesView,
+  ms: number,
+  toleranceMs: number,
+): VotesGeometry[] {
+  if (view !== "curves") {
+    return latency.meshes.geometry ? [latency.meshes.geometry] : [];
+  }
+  const geometries: VotesGeometry[] = [];
+  for (const { rangeMs, meshes } of curves.tiles.values()) {
+    if (
+      !meshes?.geometry ||
+      !rangeMs ||
+      ms < rangeMs[0] - toleranceMs ||
+      ms > rangeMs[1] + toleranceMs
+    ) {
+      continue;
+    }
+    geometries.push(meshes.geometry);
+  }
+  return geometries;
 }
 
 export function isLatencyDrawn(
