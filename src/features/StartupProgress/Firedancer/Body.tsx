@@ -49,7 +49,7 @@ export default function Body() {
     isStartupProgressExpandedAtom,
   );
   useEffect(() => {
-    if (isFastBoot) setIsStartupProgressExpanded(!isCaughtUp);
+    setIsStartupProgressExpanded(!isFastBoot || !isCaughtUp);
   }, [setIsStartupProgressExpanded, isFastBoot, isCaughtUp]);
 
   return (

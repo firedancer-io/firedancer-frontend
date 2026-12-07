@@ -11,6 +11,7 @@ import { ScheduleStrategyEnum } from "../../api/entities";
 import { ScheduleStrategyIcon } from "../../components/ScheduleStrategyIcon";
 import { clusterIndicatorHeight, slotsListWidth } from "../../consts";
 import { getClusterColor } from "../../utils";
+import { progressGutterBackgroundColor } from "../../colors";
 import { fastBootSnapshotPctAtom } from "../StartupProgress/atoms";
 import { useMemo } from "react";
 
@@ -66,7 +67,7 @@ export function CluserIndicator() {
   const background =
     percent == null
       ? color
-      : `linear-gradient(to right, ${color} ${percent}%, var(--gray-5) ${percent}%)`;
+      : `linear-gradient(to right, ${color} ${percent}%, ${progressGutterBackgroundColor} ${percent}%)`;
 
   return (
     <div

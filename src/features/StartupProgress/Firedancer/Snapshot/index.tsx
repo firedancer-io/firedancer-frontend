@@ -130,6 +130,7 @@ export default function Snapshot() {
     insertDecompressedBytes,
     insertCompressedBytes,
     insertAccounts,
+    insertBytesWritten,
     totalDecompressedBytes,
     accountsDatabasePath,
   } = snapshotValues ?? {};
@@ -214,9 +215,7 @@ export default function Snapshot() {
             decompressedTotal={totalDecompressedBytes}
             cumulativeAccounts={insertAccounts}
             emaWrittenThroughput={
-              snapshotValues?.insertBytesWritten == null
-                ? null
-                : writtenThroughput
+              insertBytesWritten == null ? null : writtenThroughput
             }
             path={accountsDatabasePath}
           />
