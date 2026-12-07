@@ -14,8 +14,8 @@ import {
 export const enum TxnState {
   DEFAULT = "All",
   PRELOADING = "Pre-Loading",
-  VALIDATE = "Validate",
   LOADING = "Loading",
+  VALIDATE = "Validate",
   EXECUTE = "Execute",
   POST_EXECUTE = "Post-Execute",
 }
@@ -23,8 +23,8 @@ export const enum TxnState {
 export const stateColors = {
   [TxnState.DEFAULT]: transactionDefaultColor,
   [TxnState.PRELOADING]: transactionPreloadingColor,
-  [TxnState.VALIDATE]: transactionValidateColor,
   [TxnState.LOADING]: transactionLoadingColor,
+  [TxnState.VALIDATE]: transactionValidateColor,
   [TxnState.EXECUTE]: transactionExecuteColor,
   [TxnState.POST_EXECUTE]: transactionPostExecuteColor,
 };
@@ -32,8 +32,8 @@ export const stateColors = {
 export const stateTextColors = {
   [TxnState.DEFAULT]: transactionDefaultColor,
   [TxnState.PRELOADING]: transactionPreloadingTextColor,
-  [TxnState.VALIDATE]: transactionValidateColor,
   [TxnState.LOADING]: transactionLoadingTextColor,
+  [TxnState.VALIDATE]: transactionValidateColor,
   [TxnState.EXECUTE]: transactionExecuteTextColor,
   [TxnState.POST_EXECUTE]: transactionPostExecuteTextColor,
 };

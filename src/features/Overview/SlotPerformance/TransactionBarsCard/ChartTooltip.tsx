@@ -125,7 +125,7 @@ export default function ChartTooltip() {
               label="Arrival to Scheduled"
               value={(
                 Number(
-                  transactions.txn_start_timestamps_nanos[txnIdx] -
+                  transactions.txn_load_start_timestamps_nanos[txnIdx] -
                     transactions.txn_arrival_timestamps_nanos[txnIdx],
                 ) / 1_000_000
               ).toLocaleString()}

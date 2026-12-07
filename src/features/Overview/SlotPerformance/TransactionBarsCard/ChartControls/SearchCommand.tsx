@@ -204,13 +204,13 @@ export default function SearchCommand({
         const startTs = Number(
           (isFirstTxnInBundle || !transactions.txn_from_bundle[txnIdx]
             ? transactions.txn_mb_start_timestamps_nanos[txnIdx]
-            : transactions.txn_preload_end_timestamps_nanos[txnIdx]) -
+            : transactions.txn_load_start_timestamps_nanos[txnIdx]) -
             transactions.start_timestamp_nanos,
         );
         const endTs = Number(
           (isLastTxnInBundle || !transactions.txn_from_bundle[txnIdx]
             ? transactions.txn_mb_end_timestamps_nanos[txnIdx]
-            : transactions.txn_end_timestamps_nanos[txnIdx]) -
+            : transactions.txn_commit_start_timestamps_nanos[txnIdx]) -
             transactions.start_timestamp_nanos,
         );
         const desiredScaleRangeMax =
