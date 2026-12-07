@@ -6,6 +6,7 @@ import {
   tileTimerAtom,
 } from "../../../api/atoms";
 import type { Epoch, TileType, TxnWaterfall } from "../../../api/types";
+import { fastBootStreamTileCountAtom } from "../../StartupProgress/atoms";
 import { atomWithImmer } from "jotai-immer";
 import { produce } from "immer";
 import { countBy, isEqual } from "lodash";
@@ -138,12 +139,19 @@ export const snapshotTimerIndicesAtom = atom(
   (get): [TileType, number[]][] | undefined => {
     const tiles = get(tilesAtom);
     const tileTypes: TileType[] = ["snapld", "snapdc", "snapin"];
+    // the first tiles of each kind serve the fast boot stream, not the
+    // snapshots
+    const streamTileCount = get(fastBootStreamTileCountAtom);
 
     if (!tiles) return;
 
     const grouped = tiles.reduce((acc, tile, i) => {
       const parsedTileKind = tileTypeSchema.safeParse(tile.kind);
-      if (parsedTileKind.error || !tileTypes.includes(parsedTileKind.data)) {
+      if (
+        parsedTileKind.error ||
+        !tileTypes.includes(parsedTileKind.data) ||
+        tile.kind_id < streamTileCount
+      ) {
         return acc;
       }
 

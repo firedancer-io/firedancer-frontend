@@ -139,6 +139,7 @@ import { useServerMessages } from "./ws/utils";
 import {
   showStartupProgressAtom,
   bootProgressPhaseAtom,
+  isStartupHidingLiveViewsAtom,
 } from "../features/StartupProgress/atoms";
 
 export function useSetAtomWsData() {
@@ -938,6 +939,7 @@ function useUpdateAtoms() {
   }, [clearLateVoteSlots, clearMissedVoteSlots, epoch]);
 
   const isStartup = useAtomValue(showStartupProgressAtom);
+  const isStartupShreds = useAtomValue(isStartupHidingLiveViewsAtom);
   const isSocketDisconnected =
     useAtomValue(socketStateAtom) === SocketState.Disconnected;
 
@@ -960,9 +962,9 @@ function useUpdateAtoms() {
 
   useInterval(
     () => {
-      deleteLiveShreds(isSocketDisconnected, isStartup);
+      deleteLiveShreds(isSocketDisconnected, isStartupShreds);
     },
-    isStartup ? 1_000 : xRangeMs / 4,
+    isStartupShreds ? 1_000 : xRangeMs / 4,
   );
 
   const deleteSupermajorityDeltaEntries = useSetAtom(
