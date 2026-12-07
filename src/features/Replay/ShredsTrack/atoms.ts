@@ -145,7 +145,6 @@ export function createShredAtoms() {
               idx,
               event,
               event_ts_delta,
-              skipped,
             } = chunk;
 
             // a null reference means the chunk carries no data
@@ -163,15 +162,6 @@ export function createShredAtoms() {
               updated,
             );
             for (const slotNumber of merged.touchedSlotNumbers) {
-              touchedSlotNumbers.add(slotNumber);
-            }
-
-            // mark skipped slots, creating any that have no events yet
-            for (const slotDelta of skipped) {
-              const slotNumber = slotDelta + reference_slot;
-              const slot = updated.slots.get(slotNumber) ?? { shreds: [] };
-              slot.skipped = true;
-              updated.slots.set(slotNumber, slot);
               touchedSlotNumbers.add(slotNumber);
             }
           }

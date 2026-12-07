@@ -30,7 +30,7 @@ type CacheOpts = Parameters<
   typeof createParallelCache<"g", object | undefined>
 >[0];
 
-function makeCache(overrides: Partial<CacheOpts> = {}) {
+function makeCache(overrides: Partial<CacheOpts> = {}, shouldSubscribe = true) {
   const cache = createParallelCache<"g", object | undefined>({
     chartId: `prefetch-${chartCount++}`,
     getTileSizeNs: () => tileNs,
@@ -49,11 +49,7 @@ function makeCache(overrides: Partial<CacheOpts> = {}) {
     onEvictTiles: () => {},
     ...overrides,
   });
-  const unsub = cache.init();
-  disposers.push(() => {
-    unsub();
-    cache.clearPending();
-  });
+  if (shouldSubscribe) disposers.push(cache.subscribe());
   return cache;
 }
 
@@ -116,7 +112,7 @@ describe("prefetchWorld", () => {
     expect(sent).toEqual([]);
   });
 
-  it("doesn't prefetch before init or after its cleanup", () => {
+  it("doesn't prefetch before subscribing or after unsubscribing", () => {
     const cache = createParallelCache<"g", object | undefined>({
       chartId: `prefetch-${chartCount++}`,
       getTileSizeNs: () => tileNs,
@@ -138,12 +134,11 @@ describe("prefetchWorld", () => {
       false,
     );
 
-    const unsub = cache.init();
+    const unsub = cache.subscribe();
     expect(cache.prefetchWorld([0n, 3_500n], "g", bucketNs, undefined)).toBe(
       true,
     );
     unsub();
-    cache.clearPending();
     expect(cache.prefetchWorld([0n, 3_500n], "g", bucketNs, undefined)).toBe(
       false,
     );
@@ -184,7 +179,6 @@ describe("prefetchWorld", () => {
 
   it("waits for a connection and resends a tile dropped on disconnect", () => {
     const cache = makeCache();
-    const unsub = cache.init();
 
     store.set(socketStateAtom, SocketState.Disconnected);
     cache.prefetchWorld([0n, 1_500n], "g", bucketNs, undefined);
@@ -198,7 +192,6 @@ describe("prefetchWorld", () => {
     store.set(socketStateAtom, SocketState.Disconnected);
     store.set(socketStateAtom, SocketState.Connected);
     expect(drain(cache, [0n, 1_500n])).toEqual([0, 1]);
-    unsub();
   });
 
   it("fetches a tile past the server's data once per world end bucket", () => {
@@ -261,6 +254,39 @@ describe("prefetchWorld", () => {
     sent = [];
     cache.markQueryComplete(first.queryId, 3_500n, 2_500n);
     expect(drain(cache, [0n, 3_500n])).toEqual([2, 3]);
+  });
+});
+
+describe("subscribe", () => {
+  const canPrefetch = (cache: ReturnType<typeof makeCache>) =>
+    cache.prefetchWorld([0n, 3_500n], "g", bucketNs, undefined);
+
+  it("stays active until the last subscriber leaves", () => {
+    const cache = makeCache({}, false);
+    const unsubA = cache.subscribe();
+    const unsubB = cache.subscribe();
+    expect(canPrefetch(cache)).toBe(true);
+    const [{ queryId }] = sent;
+
+    // another subscriber is left, so the query stays in flight
+    unsubA();
+    expect(cache.markQueryComplete(queryId, 3_500n)).toBeDefined();
+    sent = [];
+    expect(canPrefetch(cache)).toBe(true);
+
+    unsubB();
+    expect(cache.markQueryComplete(sent[0].queryId, 3_500n)).toBeUndefined();
+    expect(canPrefetch(cache)).toBe(false);
+  });
+
+  it("ignores a repeated unsubscribe", () => {
+    const cache = makeCache({}, false);
+    const unsubA = cache.subscribe();
+    disposers.push(cache.subscribe());
+
+    unsubA();
+    unsubA();
+    expect(canPrefetch(cache)).toBe(true);
   });
 });
 
@@ -424,5 +450,39 @@ describe("stale tile in view while not live", () => {
     vi.advanceTimersByTime(100);
     setNowNs(10_300_000_000n);
     expect(sent).toEqual([]);
+  });
+
+  it("forgets the last range after the last subscriber leaves", () => {
+    store.set(setStartupTimeAtom, 0n);
+    setNowNs(10_000_000_000n);
+    const cache = makeCache({}, false);
+    const unsub = cache.subscribe();
+    cache.queryRange([0n, 1_000n], [0n, 1_000n], "g", undefined);
+    sent = [];
+
+    unsub();
+    disposers.push(cache.subscribe());
+    // a reconnect resends the last range, if any
+    store.set(socketStateAtom, SocketState.Disconnected);
+    store.set(socketStateAtom, SocketState.Connected);
+    expect(sent).toEqual([]);
+  });
+
+  it("keeps refetching after another subscriber leaves", () => {
+    vi.useFakeTimers();
+    store.set(isDocumentVisibleAtom, true);
+    store.set(setStartupTimeAtom, 0n);
+    setNowNs(10_000_000_000n);
+    store.set(pauseAtom, [0, 9_000]);
+
+    const cache = makeCache();
+    cache.subscribe()();
+    cache.queryRange([5_000n, 6_000n], [0n, 9_500_000_000n], "g", undefined);
+    const [query] = sent;
+    sent = [];
+    cache.markQueryComplete(query.queryId, 5_500n);
+
+    setNowNs(10_100_000_000n);
+    expect(tileIdxs()).toEqual([5]);
   });
 });

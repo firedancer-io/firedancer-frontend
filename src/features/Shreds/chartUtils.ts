@@ -82,7 +82,7 @@ export function getDrawInfo(
   visibleTsRange: TsRange,
   // Range to draw
   visibleRangeWithOverscan: TsRange,
-  isSlotSkipped: (slot: Slot, slotNumber: number) => boolean,
+  isSlotSkipped: (slotNumber: number) => boolean,
   skippedDotMaxDuration = SKIPPED_SLOT_DOT_DURATION_MS,
   shouldHideTrailingIncompleteSlot?: (startTs: number) => boolean,
 ): { maxShreds: number; slots: DrawableSlot[] } {
@@ -121,7 +121,7 @@ export function getDrawInfo(
       continue;
     }
 
-    const skipped = isSlotSkipped(slot, slotNumber);
+    const skipped = isSlotSkipped(slotNumber);
 
     if (
       completedSlot != null &&

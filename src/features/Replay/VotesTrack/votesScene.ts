@@ -18,7 +18,7 @@ import {
   type MarkerStyle,
   type VotesView,
 } from "./consts";
-import { OVERSCAN_DRAW_TILES_COUNT } from "../HeaderTrack/useNonAggHeaderQuery";
+import { NON_AGG_OVERSCAN_DRAW_TILES_COUNT } from "../HeaderTrack/const";
 import type { VotesGranularity } from "../../../api/types";
 import {
   buildVotes,
@@ -859,7 +859,8 @@ export function showNearVotesTiles(votesScene: VotesScene) {
   const { layout } = curves;
   if (!layout) return;
   const overscanMs =
-    (OVERSCAN_DRAW_TILES_COUNT * Number(VOTES_TILE_NS[layout.granularity])) /
+    (NON_AGG_OVERSCAN_DRAW_TILES_COUNT *
+      Number(VOTES_TILE_NS[layout.granularity])) /
     nsPerMs;
   const startMs = cameraReferenceMs - overscanMs;
   const endMs = cameraReferenceMs + camera.right + overscanMs;

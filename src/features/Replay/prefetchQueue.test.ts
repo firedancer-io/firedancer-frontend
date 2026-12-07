@@ -42,14 +42,13 @@ function makeTrack(track: string) {
     getTileEvictionLowWatermark: () => 1000,
     onEvictTiles: () => {},
   });
-  const unsubInit = cache.init();
+  const unsubscribe = cache.subscribe();
   const unregister = registerPrefetcher(() =>
     cache.prefetchWorld(worldRangeNs, "g", bucketNs, undefined),
   );
   const unmount = () => {
     unregister();
-    unsubInit();
-    cache.clearPending();
+    unsubscribe();
   };
   disposers.push(unmount);
 

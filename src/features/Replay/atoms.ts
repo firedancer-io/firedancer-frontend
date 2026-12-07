@@ -15,7 +15,7 @@ import {
   getSlotDrawTileIdxs,
 } from "./utils";
 import type { WsEntity } from "../../api/worker/types";
-import { timelineSlotsAtom } from "./HeaderTrack/nonAggAtoms";
+import { getSlotInfo, timelineSlotsAtom } from "./HeaderTrack/nonAggAtoms";
 import type { SlotInfo } from "./HeaderTrack/nonAggAtoms";
 import { getSlotGroupLeader } from "../../utils";
 import { slotsPerLeader } from "../../consts";
@@ -594,9 +594,7 @@ export const hoveredSlotInfoAtom = atom<SlotInfo | undefined>((get) => {
   const hoveredSlot = get(hoveredSlotAtom);
   if (hoveredSlot === undefined) return;
 
-  const { slotGroups } = get(timelineSlotsAtom);
-  const group = slotGroups.get(getSlotGroupLeader(hoveredSlot));
-  return group?.slots.get(hoveredSlot);
+  return getSlotInfo(get(timelineSlotsAtom).slotGroups, hoveredSlot);
 });
 
 function getSlotRange(get: Getter, slot: number | undefined) {
