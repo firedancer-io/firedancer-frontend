@@ -20,15 +20,12 @@ import type { SlotInfo } from "./HeaderTrack/nonAggAtoms";
 import { getSlotGroupLeader } from "../../utils";
 import { slotsPerLeader } from "../../consts";
 import { isAggHeaderVisibleAtom } from "./HeaderTrack/aggAtoms";
-import { isAggregate } from "./HeaderTrack/utils";
+import { isSlotShredAggregate } from "./const";
 import type { TrackId } from "./layout";
 import type { SetStateAction } from "react";
 import { atomWithImmer } from "jotai-immer";
 import { onFrameUpdate } from "../../frameLoop";
-import {
-  type HoveredShred,
-  isSameHoveredShred,
-} from "../Shreds/WebGl/shredHover";
+import { type HoveredShred, isSameHoveredShred } from "../Shreds/hoveredShred";
 import { atomWithIsSameCheck } from "../../atomUtils";
 import type { AggGranularity } from "../../api/types";
 import type { ShredEventCounts } from "./ShredsTrack/atoms";
@@ -375,7 +372,7 @@ function getVisibleLeaderSlots(get: Getter) {
   if (referenceNs == null) return;
 
   const visibleRange = get(visibleRangeAtom);
-  if (!visibleRange || isAggregate(visibleRange)) return;
+  if (!visibleRange || isSlotShredAggregate(visibleRange)) return;
 
   const { slotGroups, tileSlotGroups } = get(timelineSlotsAtom);
   const leaderSlots = collectLeaderSlotsInRange(
@@ -949,7 +946,7 @@ const _pinnedTooltipAtom = atom<PinnedTooltip | undefined>(undefined);
 export const pinnedTooltipAtom = atom((get) => {
   const pinned = get(_pinnedTooltipAtom);
   const visibleRange = get(visibleRangeAtom);
-  if (!pinned || !visibleRange || isAggregate(visibleRange)) return;
+  if (!pinned || !visibleRange || isSlotShredAggregate(visibleRange)) return;
   if (pinned.ts < visibleRange[0] || pinned.ts > visibleRange[1]) return;
   return pinned;
 });

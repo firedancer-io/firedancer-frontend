@@ -23,8 +23,8 @@ import {
 import {
   getShredAtPosition as sharedGetShredAtPosition,
   drawHoveredShred as sharedDrawHoveredShred,
-  type HoveredShred,
 } from "../../Shreds/WebGl/shredHover";
+import type { HoveredShred } from "../../Shreds/hoveredShred";
 import type { ShredsGranularity } from "../../../api/types";
 import { ShredsGranularityEnum } from "../../../api/entities";
 import {

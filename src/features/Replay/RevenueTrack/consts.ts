@@ -1,4 +1,5 @@
-import { convertToWebGlColor, type RgbColor } from "../../WebGl/webglUtils.ts";
+import type { RgbColor } from "../../WebGl/webglUtils.ts";
+import { convertToWebGlColor } from "../../WebGl/color.ts";
 import { feesColor, incomeColor, tipsColor } from "../../../colors.ts";
 import { RevenueType } from "../../../api/entities.ts";
 import { trackInsetPx } from "../layout.ts";

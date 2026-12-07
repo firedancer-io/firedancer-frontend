@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { tileBusyGreenColor, tileBusyRedColor } from "../../../colors";
-import { convertToWebGlColor, glslFloat } from "../../WebGl/webglUtils";
+import { glslFloat } from "../../WebGl/webglUtils";
+import { convertToWebGlColor } from "../../WebGl/color";
 import { MAX_UTILIZATION } from "./const";
 import { slotHighlightGlsl, type SlotHighlight } from "../slotHighlight";
 

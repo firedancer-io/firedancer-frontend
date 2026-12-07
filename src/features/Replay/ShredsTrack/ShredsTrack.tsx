@@ -12,7 +12,7 @@ import type { WebGlRemountProps } from "../../WebGl/withWebGlRemount.tsx";
 import { useWebGlRenderer } from "../../WebGl/useWebGlRenderer.ts";
 import { useFrameRender } from "../../WebGl/useFrameRender.ts";
 import withWebGlRemount from "../../WebGl/withWebGlRemount.tsx";
-import { isAggregate, setUpRenderers } from "./utils.ts";
+import { setUpRenderers } from "./utils.ts";
 import {
   drawAggShreds,
   getAggShredCount,
@@ -63,7 +63,7 @@ import {
   worldRangeAtom,
 } from "../atoms.ts";
 import { calcAbsoluteNs, clientXToMs, getBucketIdx } from "../utils.ts";
-import { drawEventType } from "../const.ts";
+import { drawEventType, isSlotShredAggregate } from "../const.ts";
 import styles from "../track.module.css";
 import { useThrottledCallbackIfVisible } from "../../../api/useDebounceIfVisible.ts";
 import TrackControls from "../TrackControls.tsx";
@@ -115,7 +115,7 @@ function getTargetGranularity(
   visibleRange: TsRange,
 ): AggGranularity | ShredsGranularity {
   const windowMs = visibleRange[1] - visibleRange[0];
-  return isAggregate(visibleRange)
+  return isSlotShredAggregate(visibleRange)
     ? getAggGranularity(windowMs)
     : getNonAggGranularity(windowMs);
 }
@@ -283,7 +283,7 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
 
   const throttledRelativeTsQuery = useThrottledCallback(
     (referenceNs: bigint, visibleRange: TsRange, worldRange: TsRange) => {
-      if (isAggregate(visibleRange)) {
+      if (isSlotShredAggregate(visibleRange)) {
         pauseStaleNonAggRefreshes();
         const queryGranularity = getAggGranularity(
           visibleRange[1] - visibleRange[0],

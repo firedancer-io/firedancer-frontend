@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import Replay from "../features/Replay";
+import { createFileRoute, lazyRouteComponent } from "@tanstack/react-router";
+import { Spinner } from "@radix-ui/themes";
 
 export const Route = createFileRoute("/replay")({
-  component: Replay,
+  component: lazyRouteComponent(() => import("../features/Replay")),
+  pendingComponent: () => <Spinner />,
 });
