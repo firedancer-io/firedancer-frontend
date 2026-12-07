@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { useThrottledCallback } from "use-debounce";
 import type { WebGlRemountProps } from "../../WebGl/withWebGlRemount.tsx";
 import { useWebGlRenderer } from "../../WebGl/useWebGlRenderer.ts";
 import { useFrameRender } from "../../WebGl/useFrameRender.ts";
@@ -39,7 +38,6 @@ import {
   AGG_SHREDS_CHART_ID,
   aggShredEvents,
   MAX_HEIGHT_RATIO,
-  NON_AGG_SHREDS_CHART_ID,
   shredLegend,
   type RendererObj,
 } from "./const.ts";
@@ -63,7 +61,13 @@ import {
   worldRangeAtom,
 } from "../atoms.ts";
 import { calcAbsoluteNs, clientXToMs, getBucketIdx } from "../utils.ts";
-import { drawEventType, isSlotShredAggregate } from "../const.ts";
+import {
+  drawEventType,
+  isSlotShredAggregate,
+  skippedChangeEventType,
+} from "../const.ts";
+import { timelineSlotsEmitterAtom } from "../HeaderTrack/nonAggAtoms.ts";
+import { useNonAggSlotsQuery } from "../HeaderTrack/useNonAggSlotsQuery.ts";
 import styles from "../track.module.css";
 import { useThrottledCallbackIfVisible } from "../../../api/useDebounceIfVisible.ts";
 import TrackControls from "../TrackControls.tsx";
@@ -152,14 +156,21 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
   // Mark meshes for slots whose data was just refetched, so the next draw
   // redraws them in place. Freeing them here instead would leave a gap: a
   // render already queued for this frame would draw the scene without them.
+  // Returns whether any drawn mesh is now stale.
   const markMeshesStale = useCallback(
     (granularity: ShredsGranularity, slotNumbers: number[]) => {
-      if (!rendererRef.current || !slotNumbers.length) return;
+      if (!rendererRef.current) return false;
       // keep recorded edges so hit-testing matches the drawn bars until the redraw
-      const { staleMeshKeys } = rendererRef.current.nonAggResources;
+      const { meshes, staleMeshKeys } = rendererRef.current.nonAggResources;
+      let hasStaleMesh = false;
       for (const slotNumber of slotNumbers) {
-        staleMeshKeys.add(getSlotMeshKey(granularity, slotNumber));
+        const key = getSlotMeshKey(granularity, slotNumber);
+        // slots without a mesh draw fresh anyway
+        if (!meshes.has(key)) continue;
+        staleMeshKeys.add(key);
+        hasStaleMesh = true;
       }
+      return hasStaleMesh;
     },
     [rendererRef],
   );
@@ -168,7 +179,8 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
     query: nonAggQuery,
     granularityLevels: nonAggLevels,
     pauseStaleRefreshes: pauseStaleNonAggRefreshes,
-  } = useNonAggShredsQuery(NON_AGG_SHREDS_CHART_ID, markMeshesStale);
+  } = useNonAggShredsQuery(markMeshesStale);
+  const { query: querySlots } = useNonAggSlotsQuery();
 
   const granularityLevels = useMemo<DataLevel[]>(
     () => [...aggLevels, ...nonAggLevels],
@@ -190,7 +202,7 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
   /**
    * throttle shred hit-test
    */
-  const throttledResolveHoverShred = useThrottledCallback(
+  const throttledResolveHoverShred = useThrottledCallbackIfVisible(
     (clientX: number, clientY: number, rect: HoveredRect) => {
       const renderer = rendererRef.current;
       if (!renderer) return;
@@ -281,7 +293,7 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
       onHoverLeave,
     });
 
-  const throttledRelativeTsQuery = useThrottledCallback(
+  const throttledRelativeTsQuery = useThrottledCallbackIfVisible(
     (referenceNs: bigint, visibleRange: TsRange, worldRange: TsRange) => {
       if (isSlotShredAggregate(visibleRange)) {
         pauseStaleNonAggRefreshes();
@@ -301,6 +313,8 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
         const queryGranularity = getNonAggGranularity(
           visibleRange[1] - visibleRange[0],
         );
+        // query slots before shreds
+        querySlots(referenceNs, visibleRange, worldRange, false);
         nonAggQuery(
           referenceNs,
           visibleRange,
@@ -557,6 +571,26 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
 
     shredEmitter.addListener(drawEventType, throttledDrawNonAgg);
     fecEmitter.addListener(drawEventType, throttledDrawNonAgg);
+    // redraw only the slots that changed skipped state
+    const slotsEmitter = store.get(timelineSlotsEmitterAtom);
+    const onSkippedChange = (slotNumbers: number[]) => {
+      const hasStaleShredMesh = markMeshesStale(
+        ShredsGranularityEnum.shred,
+        slotNumbers,
+      );
+      const hasStaleFecMesh = markMeshesStale(
+        ShredsGranularityEnum.fec,
+        slotNumbers,
+      );
+      // stale meshes redraw once non-agg is shown again
+      if (
+        (hasStaleShredMesh || hasStaleFecMesh) &&
+        resolveModeRanges().nonAgg.length
+      ) {
+        throttledDrawNonAgg();
+      }
+    };
+    slotsEmitter.addListener(skippedChangeEventType, onSkippedChange);
 
     setHoverContainer(containerRef.current);
 
@@ -568,6 +602,7 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
       aggEmitter.removeListener(drawEventType, throttledDrawAgg);
       shredEmitter.removeListener(drawEventType, throttledDrawNonAgg);
       fecEmitter.removeListener(drawEventType, throttledDrawNonAgg);
+      slotsEmitter.removeListener(skippedChangeEventType, onSkippedChange);
       setHoverContainer(null);
       onHoverLeave();
       throttledRelativeTsQuery.cancel();
@@ -578,6 +613,8 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
     };
   }, [
     onRangeChange,
+    markMeshesStale,
+    resolveModeRanges,
     throttledDrawAgg,
     throttledDrawNonAgg,
     throttledRelativeTsQuery,

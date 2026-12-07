@@ -34,6 +34,7 @@ import {
 } from "../utils";
 import { CHART_NOW_DELAY_MS, AGG_SLOT_SHRED_THRESHOLD_MS } from "../const";
 import { getNonAggAtoms } from "./atoms";
+import { getSlotInfo, timelineSlotsAtom } from "../HeaderTrack/nonAggAtoms";
 import { OVERSCAN_TILES_COUNT, tileSizeNs } from "./useNonAggShredsQuery";
 import {
   MAX_HEIGHT_RATIO,
@@ -324,6 +325,8 @@ export function drawNonAggShreds(
     return worldRange[1] - minEventTs >= STALE_INCOMPLETE_THRESHOLD_MS;
   };
 
+  // skipped state comes from query_slots
+  const { slotGroups } = store.get(timelineSlotsAtom);
   const { maxShreds, slots: drawSlots } = getDrawInfo(
     slotRange.min,
     slotRange.max,
@@ -331,7 +334,7 @@ export function drawNonAggShreds(
     fallback,
     drawnRange,
     shredsDrawRange,
-    (slot) => !!slot.skipped,
+    (slotNumber) => !!getSlotInfo(slotGroups, slotNumber)?.isSkipped,
     undefined,
     shouldHideStaleIncompleteSlot,
   );

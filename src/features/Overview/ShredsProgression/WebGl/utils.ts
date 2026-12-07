@@ -66,7 +66,7 @@ export function drawLive(
     visibleTsRange,
     // no draw overscan
     visibleTsRange,
-    (_slot, slotNumber) => skippedSlotsCluster.has(slotNumber),
+    (slotNumber) => skippedSlotsCluster.has(slotNumber),
   );
 
   // for hit-testing. Incomplete slots are drawn to the live edge, so no right edges

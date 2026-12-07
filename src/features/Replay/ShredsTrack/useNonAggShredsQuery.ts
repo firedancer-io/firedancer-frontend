@@ -10,6 +10,7 @@ import {
   useTimelineServerMessage,
 } from "../utils";
 import { getNonAggAtoms } from "./atoms";
+import { NON_AGG_SHREDS_CHART_ID } from "./const";
 import { drawEventType } from "../const";
 import { nsPerMs } from "../../../consts";
 import { createParallelCache } from "../parallelQueriesCache";
@@ -45,7 +46,6 @@ function getTileSizeNs() {
 }
 
 export function useNonAggShredsQuery(
-  chartId: string,
   markMeshesStale: (
     granularity: ShredsGranularity,
     slotNumbers: number[],
@@ -85,7 +85,7 @@ export function useNonAggShredsQuery(
   const cache = useMemo(
     () =>
       createParallelCache<ShredsGranularity>({
-        chartId,
+        chartId: NON_AGG_SHREDS_CHART_ID,
         getTileSizeNs,
         overscanTilesCount: OVERSCAN_TILES_COUNT,
         queryKey: QUERY_KEY,
@@ -95,18 +95,12 @@ export function useNonAggShredsQuery(
         onEvictTiles,
         fetchPartialStaleTile: true,
       }),
-    [chartId, sendQuery, onEvictTiles],
+    [sendQuery, onEvictTiles],
   );
   const { queryRange, markQueryComplete, getLevel, pauseStaleRefreshes } =
     cache;
 
-  useLayoutEffect(() => {
-    const unsub = cache.init();
-    return () => {
-      unsub();
-      cache.clearPending();
-    };
-  }, [cache]);
+  useLayoutEffect(() => cache.subscribe(), [cache]);
 
   useTimelineServerMessage(
     QUERY_KEY,
