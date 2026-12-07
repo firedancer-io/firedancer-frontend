@@ -8,9 +8,9 @@ import { Box } from "@radix-ui/themes";
 import { trackHeight, trackMarginBottom, trackMarginTop } from "./const.ts";
 import { aggHeaderEmitterAtom, isAggHeaderVisibleAtom } from "./aggAtoms.ts";
 import { timelineSlotsEmitterAtom } from "./nonAggAtoms.ts";
-import { isAggregate, resolveHeldDraw } from "./utils.ts";
+import { resolveHeldDraw } from "./utils.ts";
 import { referenceNsAtom, visibleRangeAtom, worldRangeAtom } from "../atoms.ts";
-import { drawEventType } from "../const.ts";
+import { drawEventType, isSlotShredAggregate } from "../const.ts";
 import { useAggHeaderQuery } from "./useAggHeaderQuery.ts";
 import { useNonAggHeaderQuery } from "./useNonAggHeaderQuery.ts";
 
@@ -39,7 +39,7 @@ export default function HeaderTrack({ width }: HeaderTrackProps) {
 
     const isAggShown = resolveHeldDraw(
       store.get(isAggHeaderVisibleAtom),
-      isAggregate(visibleRange),
+      isSlotShredAggregate(visibleRange),
       (agg) =>
         (agg ? isVisibleDrawable : isVisibleFetched)(
           referenceNs,

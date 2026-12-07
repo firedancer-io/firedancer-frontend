@@ -22,7 +22,6 @@ import {
   getSlotDrawTileIdxs,
 } from "../utils";
 import { tileSizeNs, type useNonAggHeaderQuery } from "./useNonAggHeaderQuery";
-import { isAggregate } from "./utils";
 import { useHoveredPosition, type HoveredRect } from "../useHoveredPosition";
 import { useThrottledCallbackIfVisible } from "../../../api/useDebounceIfVisible";
 import type { TsRange } from "../../WebGl/webglUtils";
@@ -44,7 +43,7 @@ import {
   useState,
 } from "react";
 import { isAggHeaderVisibleAtom } from "./aggAtoms";
-import { drawEventType } from "../const";
+import { drawEventType, isSlotShredAggregate } from "../const";
 import MonoText from "../../../components/MonoText";
 import { trackHeight } from "./const";
 
@@ -258,7 +257,7 @@ export function NonAggHeaderTrack({
     updateGroupPositionsOnly(referenceNs, visibleRange);
 
     const isDrawable = isVisibleFetched(referenceNs, visibleRange, worldRange);
-    const isAgg = isAggregate(visibleRange);
+    const isAgg = isSlotShredAggregate(visibleRange);
     if (isDrawable && isAgg !== store.get(isAggHeaderVisibleAtom)) {
       throttledUpdateGroups(referenceNs, visibleRange);
     }
@@ -289,7 +288,11 @@ export function NonAggHeaderTrack({
   const onHoverChange = useCallback(
     (clientX: number, clientY: number, rect: HoveredRect) => {
       const visibleRange = store.get(visibleRangeAtom);
-      if (rect.width === 0 || !visibleRange || isAggregate(visibleRange))
+      if (
+        rect.width === 0 ||
+        !visibleRange ||
+        isSlotShredAggregate(visibleRange)
+      )
         return;
 
       const ts = clientXToMs(clientX, rect, visibleRange);

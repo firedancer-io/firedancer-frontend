@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import {
-  convertToWebGlColor,
   fullscreenVertexShader,
   type RgbColor,
 } from "../../WebGl/webglUtils.ts";
+import { convertToWebGlColor } from "../../WebGl/color.ts";
 import type { TileState } from "../../../api/entities.ts";
 import { replayTrackBackgroundColor } from "../../../colors.ts";
 import { BAR_HEIGHT_RATIO, tileStateColors } from "./consts.ts";

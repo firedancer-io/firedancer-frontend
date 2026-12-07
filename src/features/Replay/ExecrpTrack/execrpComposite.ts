@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { convertToWebGlColor } from "../../WebGl/webglUtils.ts";
+import { convertToWebGlColor } from "../../WebGl/color.ts";
 import type { TileStatesGranularity } from "../../../api/types.ts";
 import { TileStatesGranularityEnum } from "../../../api/entities.ts";
 import { ErrorState, errorStateColors } from "../tileStates/consts.ts";
