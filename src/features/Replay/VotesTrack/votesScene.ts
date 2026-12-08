@@ -13,7 +13,7 @@ import {
 import {
   DASH_PERIOD_PX,
   GUIDE_DASH_PX,
-  OWN_VOTE_OUTLINE_PX,
+  YOUR_VOTE_OUTLINE_PX,
   THRESHOLD_LINE_ALPHA,
   VOTES_TILE_NS,
   type MarkerStyle,
@@ -173,7 +173,7 @@ flat in vec2 vSizePx;
 out vec4 fragColor;
 
 const int HOLLOW_TRIANGLE = ${HOLLOW_TRIANGLE_ICON};
-const float OUTLINE_PX = ${glslFloat(OWN_VOTE_OUTLINE_PX)};
+const float OUTLINE_PX = ${glslFloat(YOUR_VOTE_OUTLINE_PX)};
 
 ${slotHighlightGlsl}
 
@@ -762,7 +762,7 @@ function getDrawnRangeMs(
       include(curve.ts[curve.ts.length - 1]);
     }
     for (const ms of votes.certs.values()) include(ms);
-    for (const ms of votes.ownVotes.values()) include(ms);
+    for (const ms of votes.yourVotes.values()) include(ms);
   }
   return startMs <= endMs ? [startMs, endMs] : undefined;
 }
