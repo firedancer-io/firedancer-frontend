@@ -15,7 +15,7 @@ import {
   CertKind,
   latencyLineColors,
   latencyLineLabels,
-  ownVoteStyles,
+  yourVoteStyles,
   voteLineColors,
   type VoteLine,
 } from "./consts";
@@ -87,8 +87,8 @@ function SlotVotesTooltipContent({ slot }: { slot: number }) {
     const ts = votes && getCertTs(votes.certs, cert);
     return ts === undefined ? [] : [{ cert, label, color, ts }];
   });
-  const ownVotes = ownVoteStyles.flatMap(({ kind, line, label }) => {
-    const ts = votes?.ownVotes.get(kind);
+  const yourVotes = yourVoteStyles.flatMap(({ kind, line, label }) => {
+    const ts = votes?.yourVotes.get(kind);
     return ts === undefined
       ? []
       : [{ kind, label, color: voteLineColors[line], ts }];
@@ -121,10 +121,10 @@ function SlotVotesTooltipContent({ slot }: { slot: number }) {
         </>
       )}
 
-      {ownVotes.length > 0 && (
+      {yourVotes.length > 0 && (
         <>
           <RowSeparator />
-          {ownVotes.map(({ kind, label, color, ts }) => (
+          {yourVotes.map(({ kind, label, color, ts }) => (
             <TooltipRow
               key={kind}
               label={label}

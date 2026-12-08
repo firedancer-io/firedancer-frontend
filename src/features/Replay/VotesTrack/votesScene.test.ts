@@ -66,7 +66,7 @@ function partial(ts: number[]) {
   return {
     curves,
     certs: new Map([[CertKind.Notar, ts[0]]]),
-    ownVotes: new Map(),
+    yourVotes: new Map(),
     parentReadyTs: undefined,
   };
 }
@@ -468,7 +468,7 @@ describe("syncVotesTiles", () => {
   it("fully resets reused meshes", () => {
     const denseTs = Array.from({ length: 300 }, (_, i) => 100 + i * 10);
     const dense = tile(0, [[1, denseTs]]);
-    dense.data.get(1)!.ownVotes.set(VoteKind.Notar, 150);
+    dense.data.get(1)!.yourVotes.set(VoteKind.Notar, 150);
     const votesScene = createDrawnScene([dense]);
     draw(votesScene, [dense], { ...curvesLayout, markerStyle: "icon" });
     const meshes = getMeshes(votesScene, 0n)!;
