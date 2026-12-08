@@ -15,7 +15,7 @@ export enum VoteKind {
   SkipFallback = 4,
 }
 export const VOTE_KIND_COUNT = 5;
-export const OWN_VOTE_EVENT_OFFSET = 10;
+export const YOUR_VOTE_EVENT_OFFSET = 10;
 export const VOTE_BATCH_EVENT_OFFSET = 21;
 export const PARENT_READY_EVENT = 20;
 
@@ -53,12 +53,12 @@ export function getMarkerStyle(windowSizeMs: number): MarkerStyle {
 }
 
 export const PLOT_BOTTOM_PAD_PX = 4;
-export const OWN_VOTE_TRIANGLE_PX = 6;
-export const OWN_VOTE_OUTLINE_PX = 1;
+export const YOUR_VOTE_TRIANGLE_PX = 6;
+export const YOUR_VOTE_OUTLINE_PX = 1;
 export const LINE_WIDTH_PX = 1.25;
 export const ICON_SIZE_PX = 11;
 export const FADED_ALPHA = 0.35;
-export const OWN_VOTE_LINE_ALPHA = 0.4;
+export const YOUR_VOTE_LINE_ALPHA = 0.4;
 export const TICK_HALF_HEIGHT_PX = 4;
 export const TICK_WIDTH_PX = 2;
 export const THRESHOLD_LINE_ALPHA = 0.22;
@@ -80,7 +80,7 @@ export const voteLineColors: Record<VoteLine, string> = {
   finalize: votesColor,
 };
 
-export const ownVoteStyles: {
+export const yourVoteStyles: {
   kind: VoteKind;
   line: VoteLine;
   fallback: boolean;
@@ -90,31 +90,31 @@ export const ownVoteStyles: {
     kind: VoteKind.Notar,
     line: "notar",
     fallback: false,
-    label: "Our notar vote",
+    label: "Your notar vote",
   },
   {
     kind: VoteKind.NotarFallback,
     line: "notar",
     fallback: true,
-    label: "Our notar fallback vote",
+    label: "Your notar fallback vote",
   },
   {
     kind: VoteKind.Skip,
     line: "skip",
     fallback: false,
-    label: "Our skip vote",
+    label: "Your skip vote",
   },
   {
     kind: VoteKind.SkipFallback,
     line: "skip",
     fallback: true,
-    label: "Our skip fallback vote",
+    label: "Your skip fallback vote",
   },
   {
     kind: VoteKind.Finalize,
     line: "finalize",
     fallback: false,
-    label: "Our finalize vote",
+    label: "Your finalize vote",
   },
 ];
 

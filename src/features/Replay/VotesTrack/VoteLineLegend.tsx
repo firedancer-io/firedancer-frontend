@@ -4,12 +4,12 @@ import { Flex, Text } from "@radix-ui/themes";
 import styles from "../trackControls.module.css";
 import {
   LINE_WIDTH_PX,
-  OWN_VOTE_LINE_ALPHA,
-  OWN_VOTE_OUTLINE_PX,
-  OWN_VOTE_TRIANGLE_PX,
+  YOUR_VOTE_LINE_ALPHA,
+  YOUR_VOTE_OUTLINE_PX,
+  YOUR_VOTE_TRIANGLE_PX,
   DASH_PERIOD_PX,
   voteLineColors,
-  ownVoteStyles,
+  yourVoteStyles,
   getVoteLineDashPx,
   type VoteLine,
 } from "./consts";
@@ -24,7 +24,7 @@ const items: { line: VoteLine; label: string }[] = [
 const SAMPLE_WIDTH_PX = 22;
 const LINE_SAMPLE_HEIGHT_PX = 6;
 const LINE_SAMPLE_Y_PX = LINE_SAMPLE_HEIGHT_PX / 2;
-const OWN_VOTE_SAMPLE_HEIGHT_PX = 14;
+const YOUR_VOTE_SAMPLE_HEIGHT_PX = 14;
 // the sample line is too short to show a full dash period, so use dots
 const FALLBACK_SAMPLE_DASH_ARRAY = "1 2";
 
@@ -33,10 +33,10 @@ function getDashArray(dashPx: number) {
 }
 
 interface VoteLineLegendProps {
-  showOwnVotes: boolean;
+  showYourVotes: boolean;
 }
 
-export default function VoteLineLegend({ showOwnVotes }: VoteLineLegendProps) {
+export default function VoteLineLegend({ showYourVotes }: VoteLineLegendProps) {
   return (
     <Flex direction="column">
       <Text className={styles.sectionHeader}>Lines</Text>
@@ -46,10 +46,13 @@ export default function VoteLineLegend({ showOwnVotes }: VoteLineLegendProps) {
             <LineSample line={line} />
           </LegendItem>
         ))}
-        {showOwnVotes &&
-          ownVoteStyles.map(({ line, fallback, label }) => (
+        {showYourVotes &&
+          yourVoteStyles.map(({ line, fallback, label }) => (
             <LegendItem key={label} label={label}>
-              <OwnVoteSample color={voteLineColors[line]} fallback={fallback} />
+              <YourVoteSample
+                color={voteLineColors[line]}
+                fallback={fallback}
+              />
             </LegendItem>
           ))}
       </Flex>
@@ -82,33 +85,37 @@ function LineSample({ line }: { line: VoteLine }) {
   );
 }
 
-function OwnVoteSample({
+function YourVoteSample({
   color,
   fallback,
 }: {
   color: string;
   fallback: boolean;
 }) {
-  const insetPx = fallback ? OWN_VOTE_OUTLINE_PX / 2 : 0;
-  const leftPx = (SAMPLE_WIDTH_PX - OWN_VOTE_TRIANGLE_PX) / 2 + insetPx;
-  const rightPx = (SAMPLE_WIDTH_PX + OWN_VOTE_TRIANGLE_PX) / 2 - insetPx;
+  const insetPx = fallback ? YOUR_VOTE_OUTLINE_PX / 2 : 0;
+  const leftPx = (SAMPLE_WIDTH_PX - YOUR_VOTE_TRIANGLE_PX) / 2 + insetPx;
+  const rightPx = (SAMPLE_WIDTH_PX + YOUR_VOTE_TRIANGLE_PX) / 2 - insetPx;
   const centerPx = SAMPLE_WIDTH_PX / 2;
-  const tipPx = OWN_VOTE_TRIANGLE_PX - insetPx * 2;
+  const tipPx = YOUR_VOTE_TRIANGLE_PX - insetPx * 2;
   return (
-    <svg width={SAMPLE_WIDTH_PX} height={OWN_VOTE_SAMPLE_HEIGHT_PX} aria-hidden>
+    <svg
+      width={SAMPLE_WIDTH_PX}
+      height={YOUR_VOTE_SAMPLE_HEIGHT_PX}
+      aria-hidden
+    >
       <polygon
         points={`${leftPx},${insetPx} ${rightPx},${insetPx} ${centerPx},${tipPx}`}
         fill={fallback ? "none" : color}
         stroke={fallback ? color : undefined}
-        strokeWidth={fallback ? OWN_VOTE_OUTLINE_PX : undefined}
+        strokeWidth={fallback ? YOUR_VOTE_OUTLINE_PX : undefined}
       />
       <line
         x1={centerPx}
         x2={centerPx}
-        y1={OWN_VOTE_TRIANGLE_PX}
-        y2={OWN_VOTE_SAMPLE_HEIGHT_PX}
+        y1={YOUR_VOTE_TRIANGLE_PX}
+        y2={YOUR_VOTE_SAMPLE_HEIGHT_PX}
         stroke={color}
-        strokeOpacity={OWN_VOTE_LINE_ALPHA}
+        strokeOpacity={YOUR_VOTE_LINE_ALPHA}
         strokeDasharray={fallback ? FALLBACK_SAMPLE_DASH_ARRAY : undefined}
       />
     </svg>

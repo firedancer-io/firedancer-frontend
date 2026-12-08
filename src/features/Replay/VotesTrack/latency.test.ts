@@ -15,7 +15,7 @@ function slot(
     finalize: empty,
     skip: empty,
     certs: new Map(certs),
-    ownVotes: new Map(),
+    yourVotes: new Map(),
     parentReadyTs,
   };
 }
