@@ -40,7 +40,7 @@ import { msToNs } from "./numUtils";
 import { epochNow } from "./clockUtils";
 
 export const isDocumentVisibleAtom = atom<boolean>(
-  document.visibilityState === "visible",
+  typeof document === "undefined" || document.visibilityState === "visible",
 );
 
 export const containerElAtom = atom<HTMLDivElement | null>();
@@ -898,7 +898,9 @@ export const smoothedNowNsAtom = (function () {
     });
   }
 
-  loop();
+  if (typeof requestAnimationFrame !== "undefined") {
+    loop();
+  }
 
   return atom((get) => get(_smoothedNowNsAtom));
 })();

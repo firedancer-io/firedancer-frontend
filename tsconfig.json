@@ -18,19 +18,8 @@
     "strict": true,
     "noFallthroughCasesInSwitch": true,
 
-    "verbatimModuleSyntax": true,
-
-    "plugins": [
-      {
-        "name": "typescript-plugin-css-modules",
-        "options": {
-          "classnameTransform": "camelCaseOnly"
-        }
-      }
-    ]
+    "verbatimModuleSyntax": true
   },
   "include": ["src", "src/uplot/placement.js"],
-  "references": [{ "path": "./tsconfig.node.json" }],
-
-  "types": ["unplugin-fonts/client"]
+  "references": [{ "path": "./tsconfig.node.json" }]
 }
