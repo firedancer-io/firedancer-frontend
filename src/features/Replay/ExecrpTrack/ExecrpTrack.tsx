@@ -40,7 +40,6 @@ import RowLabels from "../RowLabels.tsx";
 import TrackControls, {
   TrackControlsDivider,
   TrackControlsOptions,
-  TrackControlsSlider,
   TrackControlsToggle,
 } from "../TrackControls.tsx";
 import { getRowsLayout, trackInsetPx, trackNames } from "../layout.ts";
@@ -56,7 +55,6 @@ const modeOptions: { value: ExecrpMode; label: string }[] = [
 const execrpViewOptsAtom = atom<ExecrpViewOpts>({
   mode: "heatmap",
   showErrorStates: false,
-  idleWeight: 0.05,
 });
 
 interface HoveredExecrp {
@@ -204,15 +202,6 @@ function ExecrpTrack({ height, aggQuery, remount }: ExecrpTrackProps) {
           options={modeOptions}
           value={opts.mode}
           onChange={(mode) => setOpts((o) => ({ ...o, mode }))}
-        />
-        <TrackControlsDivider />
-        <TrackControlsSlider
-          label="Idle weight"
-          value={opts.idleWeight}
-          min={0}
-          max={1}
-          step={0.05}
-          onChange={(idleWeight) => setOpts((o) => ({ ...o, idleWeight }))}
         />
         {canShowErrorStates(granularity, opts.mode) && (
           <>
