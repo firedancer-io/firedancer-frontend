@@ -33,15 +33,13 @@ export type ExecrpMode = "heatmap" | "stacked";
 export interface ExecrpViewOpts {
   mode: ExecrpMode;
   showErrorStates: boolean;
-  idleWeight: number;
 }
 
 // dense sub-px txns shimmer as they move unless smoothed
 const EXECRP_SMOOTH_PX = 1;
 
-const idleWeightGlsl = /* glsl */ `
-  uniform float uIdleWeight; // idle time's weight against the busy states
-`;
+// idle time's weight against the busy states
+const IDLE_WEIGHT = 0.05;
 
 /**
  * Busy state colors mixed by time in linear light over the background
@@ -50,7 +48,6 @@ const createHeatmapFragmentShader = (stateCount: number) =>
   createCompositeFragmentShader(
     stateCount,
     /* glsl */ `
-      ${idleWeightGlsl}
       uniform vec3 uBackgroundLinear;
       uniform vec3 uStateLinearColors[${stateCount}];
 
@@ -68,7 +65,7 @@ const createHeatmapFragmentShader = (stateCount: number) =>
         busyColor += uStateLinearColors[i] * coverage[i];
       }
       // time without a busy state is idle, shown as weighted background
-      float idleWeight = uIdleWeight * max(1.0 - busy, 0.0);
+      float idleWeight = float(${IDLE_WEIGHT}) * max(1.0 - busy, 0.0);
       float total = busy + idleWeight;
       if (total > 0.0) {
         color = linearToSrgb((busyColor + uBackgroundLinear * idleWeight) / total);
@@ -83,9 +80,9 @@ const createHeatmapFragmentShader = (stateCount: number) =>
 const createStackedFragmentShader = (stateCount: number) =>
   createCompositeFragmentShader(
     stateCount,
-    idleWeightGlsl,
+    "",
     /* glsl */ `
-      float total = busy + uIdleWeight * max(1.0 - busy, 0.0);
+      float total = busy + float(${IDLE_WEIGHT}) * max(1.0 - busy, 0.0);
       float top = 0.0;
       for (int i = ${stateCount} - 1; i >= 0 && total > 0.0; i--) {
         top += coverage[i] / total;
@@ -164,7 +161,6 @@ export function createExecrpComposite(
       stacked: createStackedFragmentShader,
     },
     {
-      uIdleWeight: { value: 0 },
       uBackgroundLinear: { value: new THREE.Vector3(...BACKGROUND_LINEAR) },
       uStateLinearColors: { value: getLinearColors(ctx.states) },
     },
@@ -196,8 +192,7 @@ export function createExecrpComposite(
         renderer.domElement.height,
       ),
     render: ({ renderedGranularity }, rowCount, isAgg) => {
-      const { mode, idleWeight, showErrorStates } = getOpts();
-      pass.uniforms.uIdleWeight.value = idleWeight;
+      const { mode, showErrorStates } = getOpts();
       pass.render(mode, rowCount);
       if (
         !isAgg &&
