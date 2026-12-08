@@ -5,7 +5,7 @@ import { nsPerMs } from "../../../consts";
 import {
   CertKind,
   MIN_STEP_FRAC,
-  OWN_VOTE_EVENT_OFFSET,
+  YOUR_VOTE_EVENT_OFFSET,
   PARENT_READY_EVENT,
   VOTE_BATCH_EVENT_OFFSET,
   VoteKind,
@@ -238,23 +238,23 @@ describe("parseVotes parent ready", () => {
   });
 });
 
-describe("parseVotes own votes", () => {
+describe("parseVotes your votes", () => {
   it("keeps when this validator cast each vote kind, across tiles", () => {
     const tileA = parseVotes(
       response([
-        { slot: 10, event: OWN_VOTE_EVENT_OFFSET + VoteKind.Notar, ms: 5 },
-        { slot: 10, event: OWN_VOTE_EVENT_OFFSET + VoteKind.Finalize, ms: 9 },
+        { slot: 10, event: YOUR_VOTE_EVENT_OFFSET + VoteKind.Notar, ms: 5 },
+        { slot: 10, event: YOUR_VOTE_EVENT_OFFSET + VoteKind.Finalize, ms: 9 },
       ]),
       referenceNs,
     );
     const tileB = parseVotes(
       response([
-        { slot: 10, event: OWN_VOTE_EVENT_OFFSET + VoteKind.Notar, ms: 4 },
+        { slot: 10, event: YOUR_VOTE_EVENT_OFFSET + VoteKind.Notar, ms: 4 },
       ]),
       referenceNs,
     );
 
-    expect(buildSlotVotes([tileA, tileB]).get(10)?.ownVotes).toEqual(
+    expect(buildSlotVotes([tileA, tileB]).get(10)?.yourVotes).toEqual(
       new Map([
         [VoteKind.Notar, 4],
         [VoteKind.Finalize, 9],

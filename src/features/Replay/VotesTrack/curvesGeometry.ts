@@ -17,12 +17,12 @@ import {
   LINE_WIDTH_PX,
   NOTAR_THRESHOLD,
   THRESHOLD_FRACS,
-  OWN_VOTE_LINE_ALPHA,
+  YOUR_VOTE_LINE_ALPHA,
   FALLBACK_DASH_PX,
-  OWN_VOTE_TRIANGLE_PX,
+  YOUR_VOTE_TRIANGLE_PX,
   PLOT_BOTTOM_PAD_PX,
   lineCertKinds,
-  ownVoteStyles,
+  yourVoteStyles,
   voteLineColors,
   getVoteLineDashPx,
   voteLineDrawOrder,
@@ -210,48 +210,48 @@ export function buildVotes({
     }
   }
 
-  const ownVotes =
+  const yourVotes =
     markerStyle === "icon"
-      ? getOwnVotes(layout, slotVotes)
+      ? getYourVotes(layout, slotVotes)
       : { strokes: [], triangles: [] };
 
   return {
     strokes: [
-      ...ownVotes.strokes,
+      ...yourVotes.strokes,
       ...voteLineDrawOrder.map((line) => faded[line]),
       ...voteLineDrawOrder.map((line) => solid[line]),
     ],
     markers,
-    triangles: ownVotes.triangles,
+    triangles: yourVotes.triangles,
   };
 }
 
-function getOwnVotes(
+function getYourVotes(
   { topPx, bottomPx }: VotesPlotLayout,
   slotVotes: SlotVotes[],
 ) {
   const strokes: Stroke[] = [];
   const triangles: Marker[] = [];
-  for (const { kind, line, fallback } of ownVoteStyles) {
+  for (const { kind, line, fallback } of yourVoteStyles) {
     const color = voteLineColors[line];
     const stroke: Stroke = {
       color,
-      alpha: OWN_VOTE_LINE_ALPHA,
+      alpha: YOUR_VOTE_LINE_ALPHA,
       widthPx: 1,
       dashPx: fallback ? FALLBACK_DASH_PX : 0,
       segments: [],
       slots: [],
     };
-    for (const { slot, ownVotes } of slotVotes) {
-      const ts = ownVotes.get(kind);
+    for (const { slot, yourVotes } of slotVotes) {
+      const ts = yourVotes.get(kind);
       if (ts === undefined) continue;
       addSegment(stroke, slot, ts, topPx, ts, bottomPx);
       triangles.push({
         slot,
         x: ts,
-        y: topPx - OWN_VOTE_TRIANGLE_PX / 2,
-        widthPx: OWN_VOTE_TRIANGLE_PX,
-        heightPx: OWN_VOTE_TRIANGLE_PX,
+        y: topPx - YOUR_VOTE_TRIANGLE_PX / 2,
+        widthPx: YOUR_VOTE_TRIANGLE_PX,
+        heightPx: YOUR_VOTE_TRIANGLE_PX,
         alpha: 1,
         color,
         ...(fallback && { hollow: true }),

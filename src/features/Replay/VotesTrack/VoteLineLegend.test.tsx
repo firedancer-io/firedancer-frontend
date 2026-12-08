@@ -5,27 +5,27 @@ import VoteLineLegend from "./VoteLineLegend";
 afterEach(cleanup);
 
 describe("VoteLineLegend", () => {
-  it("lists our votes only while they are drawn", () => {
-    const shown = render(<VoteLineLegend showOwnVotes />);
+  it("lists your votes only while they are drawn", () => {
+    const shown = render(<VoteLineLegend showYourVotes />);
     for (const label of [
-      "Our notar vote",
-      "Our notar fallback vote",
-      "Our skip vote",
-      "Our skip fallback vote",
-      "Our finalize vote",
+      "Your notar vote",
+      "Your notar fallback vote",
+      "Your skip vote",
+      "Your skip fallback vote",
+      "Your finalize vote",
     ]) {
       expect(shown.queryByText(label)).not.toBeNull();
     }
     cleanup();
     expect(
-      render(<VoteLineLegend showOwnVotes={false} />).queryByText(
-        "Our notar vote",
+      render(<VoteLineLegend showYourVotes={false} />).queryByText(
+        "Your notar vote",
       ),
     ).toBeNull();
   });
 
   it("draws fallback votes unfilled with a dotted line", () => {
-    const { getByText } = render(<VoteLineLegend showOwnVotes />);
+    const { getByText } = render(<VoteLineLegend showYourVotes />);
     const sample = (label: string) => {
       const item = getByText(label);
       return {
@@ -34,12 +34,12 @@ describe("VoteLineLegend", () => {
       };
     };
 
-    const regular = sample("Our skip vote");
+    const regular = sample("Your skip vote");
     expect(regular.polygon.getAttribute("fill")).not.toBe("none");
     expect(regular.polygon.getAttribute("stroke")).toBeNull();
     expect(regular.line.getAttribute("stroke-dasharray")).toBeNull();
 
-    const fallback = sample("Our skip fallback vote");
+    const fallback = sample("Your skip fallback vote");
     expect(fallback.polygon.getAttribute("fill")).toBe("none");
     expect(fallback.polygon.getAttribute("stroke")).toBe(
       regular.polygon.getAttribute("fill"),
