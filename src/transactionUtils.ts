@@ -23,6 +23,42 @@ export function getMaxTs(
   return includeBuffer ? maxTxnTs + chartBufferMs : maxTxnTs;
 }
 
+/**
+ * Returns the next txn in the same bundle, or undefined if the txn is not in a
+ * bundle, is the last txn of its bundle, or the next txn never executed.
+ */
+function getNextExecutedBundleTxnIdx(
+  transactions: SlotTransactions,
+  txnIdx: number,
+  bundleTxnIdxs: number[] | undefined,
+) {
+  if (!bundleTxnIdxs) return;
+
+  const bundleIdx = bundleTxnIdxs.indexOf(txnIdx);
+  if (bundleIdx === -1) return;
+
+  const nextTxnIdx = bundleTxnIdxs[bundleIdx + 1];
+  if (nextTxnIdx === undefined) return;
+
+  // unexecuted txn timestamps collapse to the microblock start
+  const nextTxnNeverExecuted =
+    transactions.txn_load_start_timestamps_nanos[nextTxnIdx] <
+    transactions.txn_execute_start_timestamps_nanos[txnIdx];
+  if (nextTxnNeverExecuted) return;
+
+  return nextTxnIdx;
+}
+
+function getTxnExecuteEndTs(
+  transactions: SlotTransactions,
+  txnIdx: number,
+  nextBundleTxnIdx: number | undefined,
+) {
+  return nextBundleTxnIdx === undefined
+    ? transactions.txn_commit_start_timestamps_nanos[txnIdx]
+    : transactions.txn_load_start_timestamps_nanos[nextBundleTxnIdx];
+}
+
 export function getTxnStateDurations(
   transactions: SlotTransactions,
   txnIdx: number,
@@ -36,66 +72,38 @@ export function getTxnStateDurations(
       execute: 0n,
       postExecute: 0n,
     };
-  let startTs = transactions.txn_mb_start_timestamps_nanos[txnIdx];
-  let endTs = transactions.txn_mb_end_timestamps_nanos[txnIdx];
-
-  // for bundle txs, we use the previous/next transaction to bound.
-  const firstPhaseBoundary = transactions.txn_load_start_timestamps_nanos;
-  if (bundleTxnIdxs) {
-    const bundleIdx = bundleTxnIdxs.indexOf(txnIdx) ?? -1;
-    const prevTxnIdx = bundleTxnIdxs[bundleIdx - 1];
-    if (prevTxnIdx > 0) {
-      startTs = firstPhaseBoundary[txnIdx];
-    }
-
-    const nextTxnIdx = bundleIdx !== -1 ? bundleTxnIdxs[bundleIdx + 1] : -1;
-    if (nextTxnIdx > 0) {
-      endTs = firstPhaseBoundary[nextTxnIdx];
-    }
-  }
-
   // Chronological order:
   //   load_start < check_start < execute_start < commit_start
   //
-  // There are 5 phases between startTs and endTs:
+  // There are 5 phases:
   //   Pre-Loading, Loading, Validating, Execute, Post-Execute
   const loadStart = transactions.txn_load_start_timestamps_nanos[txnIdx];
   const checkStart = transactions.txn_check_start_timestamps_nanos[txnIdx];
   const executeStart = transactions.txn_execute_start_timestamps_nanos[txnIdx];
+  const commitStart = transactions.txn_commit_start_timestamps_nanos[txnIdx];
 
-  const preLoading = loadStart - startTs;
+  const hasPrevBundleTxn =
+    bundleTxnIdxs !== undefined && bundleTxnIdxs.indexOf(txnIdx) > 0;
+  const preLoading = hasPrevBundleTxn
+    ? 0n
+    : loadStart - transactions.txn_mb_start_timestamps_nanos[txnIdx];
   const loading = checkStart - loadStart;
   const validating = executeStart - checkStart;
 
-  let execute;
-  let postExecute;
-  if (!bundleTxnIdxs) {
-    execute =
-      transactions.txn_commit_start_timestamps_nanos[txnIdx] -
-      transactions.txn_execute_start_timestamps_nanos[txnIdx];
-
-    postExecute =
-      endTs - transactions.txn_commit_start_timestamps_nanos[txnIdx];
-  } else {
-    const bundleIdx = bundleTxnIdxs.indexOf(txnIdx);
-    const nextTxnIdx = bundleIdx !== -1 ? bundleTxnIdxs[bundleIdx + 1] : -1;
-
-    if (nextTxnIdx > 0) {
-      execute =
-        firstPhaseBoundary[nextTxnIdx] -
-        transactions.txn_execute_start_timestamps_nanos[txnIdx];
-      postExecute =
+  const nextTxnIdx = getNextExecutedBundleTxnIdx(
+    transactions,
+    txnIdx,
+    bundleTxnIdxs,
+  );
+  const execute =
+    getTxnExecuteEndTs(transactions, txnIdx, nextTxnIdx) - executeStart;
+  const postExecute =
+    nextTxnIdx === undefined
+      ? // non-bundle txn or last executed txn in bundle
+        transactions.txn_mb_end_timestamps_nanos[txnIdx] - commitStart
+      : // bundle txn followed by another executed txn in bundle
         transactions.txn_commit_start_timestamps_nanos[nextTxnIdx] -
-        transactions.txn_commit_start_timestamps_nanos[txnIdx];
-    } else {
-      execute =
-        transactions.txn_commit_start_timestamps_nanos[txnIdx] -
-        transactions.txn_execute_start_timestamps_nanos[txnIdx];
-
-      postExecute =
-        endTs - transactions.txn_commit_start_timestamps_nanos[txnIdx];
-    }
-  }
+        commitStart;
 
   return {
     preLoading,
@@ -133,31 +141,13 @@ export function getTxnState(
     return TxnState.VALIDATE;
   }
 
-  // Handle execution phase based on bundle conditions
-  if (!bundleTxnIdxs) {
-    if (
-      ts < relativeTime(transactions.txn_commit_start_timestamps_nanos[txnIdx])
-    ) {
-      return TxnState.EXECUTE;
-    }
-  } else {
-    const bundleIdx = bundleTxnIdxs.indexOf(txnIdx);
-    const nextTxnIdx = bundleIdx !== -1 ? bundleTxnIdxs[bundleIdx + 1] : -1;
-
-    // Use the first phase boundary of the next txn (see comment
-    // in getTxnStateDurations for the ordering).
-    const nextFirstBoundary =
-      transactions.txn_load_start_timestamps_nanos[nextTxnIdx];
-
-    if (nextTxnIdx > 0) {
-      if (ts < relativeTime(nextFirstBoundary)) {
-        return TxnState.EXECUTE;
-      }
-    } else if (
-      ts < relativeTime(transactions.txn_commit_start_timestamps_nanos[txnIdx])
-    ) {
-      return TxnState.EXECUTE;
-    }
+  const nextTxnIdx = getNextExecutedBundleTxnIdx(
+    transactions,
+    txnIdx,
+    bundleTxnIdxs,
+  );
+  if (ts < relativeTime(getTxnExecuteEndTs(transactions, txnIdx, nextTxnIdx))) {
+    return TxnState.EXECUTE;
   }
 
   return TxnState.POST_EXECUTE;
