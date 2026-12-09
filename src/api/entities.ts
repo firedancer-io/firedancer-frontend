@@ -1002,11 +1002,15 @@ const slotLimitsSchema = z.object({
   used_account_write_costs: writeAcctCostSchema.array(),
   used_total_bytes: z.number(),
   used_total_microblocks: z.number(),
+  used_total_allocated_bytes: z.number().nullable().optional(),
+  used_total_data_shreds: z.number().nullable().optional(),
   max_total_block_cost: z.number(),
   max_total_vote_cost: z.number(),
   max_account_write_cost: z.number(),
   max_total_bytes: z.number(),
   max_total_microblocks: z.number(),
+  max_total_allocated_bytes: z.number().optional(),
+  max_total_data_shreds: z.number().optional(),
 });
 
 const slotScheduleStatsSchema = z.object({
