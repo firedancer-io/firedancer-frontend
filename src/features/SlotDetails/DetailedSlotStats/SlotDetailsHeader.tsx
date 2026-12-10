@@ -9,7 +9,6 @@ import {
   useSlotQueryResponseDetailed,
 } from "../../../hooks/useSlotQuery";
 import { epochAtom } from "../../../atoms";
-import { isAlpenglowAtom } from "../../../api/atoms";
 import { useMemo } from "react";
 
 import styles from "./detailedSlotStats.module.css";
@@ -27,7 +26,6 @@ export default function SlotDetailsHeader() {
   const slot = useAtomValue(selectedSlotAtom);
   const { countryCode, countryFlag, cityName } = useSlotInfo(slot ?? 0);
   const epoch = useAtomValue(epochAtom);
-  const isAlpenglow = useAtomValue(isAlpenglowAtom);
   const slotPublish = useSlotQueryPublish(slot).publish;
 
   const isLgScreen = useMedia("(min-width: 1420px)");
@@ -83,26 +81,13 @@ export default function SlotDetailsHeader() {
         </>
       )}
 
-      {!isAlpenglow && (
-        <Flex direction="column" gap={gap}>
-          <LabelValue
-            label="Votes"
-            value={slotPublish?.success_vote_transaction_cnt?.toLocaleString()}
-          />
-          <LabelValue
-            label="Vote Failures"
-            value={slotPublish?.failed_vote_transaction_cnt?.toLocaleString()}
-          />
-        </Flex>
-      )}
-
       <Flex direction="column" gap={gap}>
         <LabelValue
-          label={isAlpenglow ? "Transaction Successes" : "Non-votes"}
+          label="Transaction Successes"
           value={slotPublish?.success_transaction_cnt?.toLocaleString()}
         />
         <LabelValue
-          label={isAlpenglow ? "Transaction Failures" : "Non-vote Failures"}
+          label="Transaction Failures"
           value={slotPublish?.failed_transaction_cnt?.toLocaleString()}
         />
       </Flex>

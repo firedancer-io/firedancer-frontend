@@ -2,11 +2,8 @@ import { atom, useAtomValue } from "jotai";
 import {
   completedSlotAtom,
   finalizedSlotAtom,
-  isAlpenglowAtom,
   notarizedSlotAtom,
-  optimisticallyConfirmedSlotAtom,
   repairSlotAtom,
-  rootSlotAtom,
   storageSlotAtom,
   turbineSlotAtom,
   voteSlotAtom,
@@ -20,85 +17,7 @@ import { useRef } from "react";
 const shrinkCountIntervalMs = 2_000;
 const shrinkCountDivisor = 2;
 
-const nonAlpenglowSlotLanesAtom = atom((get) => {
-  const storageSlot = get(storageSlotAtom);
-  const rootSlot = get(rootSlotAtom);
-  const voteSlot = get(voteSlotAtom);
-  const repairSlot = get(repairSlotAtom);
-  const turbineSlot = get(turbineSlotAtom);
-  const replaySlot = get(completedSlotAtom);
-  const optimisticallyConfirmedSlot = get(optimisticallyConfirmedSlotAtom);
-  const nextLeaderSlot =
-    get(nextLeaderSlotAtom) ?? get(nextEpochLeaderSlotAtom);
-
-  const storageSlotLane = getSlotLaneInfo({
-    label: "Storage",
-    dtSlot: storageSlot,
-    referenceSlot: replaySlot,
-    className: styles.storage,
-  });
-  const rootSlotLane = getSlotLaneInfo({
-    label: "Root",
-    dtSlot: rootSlot,
-    referenceSlot: replaySlot,
-    className: styles.root,
-  });
-  const voteSlotLane = getSlotLaneInfo({
-    label: "Voted",
-    dtSlot: voteSlot,
-    referenceSlot: replaySlot,
-    className: styles.vote,
-  });
-  const repairSlotLane = getSlotLaneInfo({
-    label: "Repair",
-    dtSlot: repairSlot,
-    referenceSlot: replaySlot,
-    className: styles.repair,
-  });
-  const turbineSlotLane = getSlotLaneInfo({
-    label: "Turbine",
-    dtSlot: turbineSlot,
-    referenceSlot: replaySlot,
-    className: styles.turbine,
-  });
-  const replaySlotLane = getSlotLaneInfo({
-    label: "Processed",
-    dtSlot: replaySlot,
-    referenceSlot: replaySlot,
-    className: styles.replay,
-    isPinned: true,
-  });
-  const optimisticallyConfirmedLane = getSlotLaneInfo({
-    label: "Confirmed",
-    dtSlot: optimisticallyConfirmedSlot,
-    referenceSlot: replaySlot,
-    className: styles.confirmed,
-  });
-  const nextLeaderInfo = getSlotLaneInfo({
-    label: "My Next Leader",
-    dtSlot: nextLeaderSlot,
-    referenceSlot: replaySlot,
-  });
-
-  const lanes = [
-    turbineSlotLane,
-    repairSlotLane,
-    replaySlotLane,
-    optimisticallyConfirmedLane,
-    voteSlotLane,
-    rootSlotLane,
-    storageSlotLane,
-  ];
-  const slotRange = getSlotRange(lanes);
-
-  return {
-    lanes,
-    slotRange,
-    nextLeaderInfo,
-  };
-});
-
-const alpenglowSlotLanesAtom = atom((get) => {
+const slotLanesAtom = atom((get) => {
   const storageSlot = get(storageSlotAtom);
   const finalizedSlot = get(finalizedSlotAtom);
   const voteSlot = get(voteSlotAtom);
@@ -189,10 +108,7 @@ export function getSlotRange(lanes: SlotLaneInfo[]) {
 export function useSlotLanes() {
   const prevSlotsCountRef = useRef(0);
   const lastCountUpdateTsRef = useRef(-Infinity);
-  const isAlpenglow = useAtomValue(isAlpenglowAtom);
-  const lanesInfo = useAtomValue(
-    isAlpenglow ? alpenglowSlotLanesAtom : nonAlpenglowSlotLanesAtom,
-  );
+  const lanesInfo = useAtomValue(slotLanesAtom);
 
   if (!lanesInfo.slotRange) {
     return lanesInfo;

@@ -1,5 +1,4 @@
 import { useAtomValue } from "jotai";
-import { startCase } from "lodash";
 import RowSeparator from "../../../components/RowSeparator";
 import { headerSkippedSlotBorderColor } from "../../../colors";
 import ReplayCursorTooltip, {
@@ -16,12 +15,16 @@ import { calcAbsoluteNs } from "../utils";
 import type { SlotInfo } from "./nonAggAtoms";
 import { useSlotLevel } from "./useSlotLevel";
 import styles from "./replaySlotTooltip.module.css";
+import type { SlotLevel } from "../../../api/types";
 
-/** add nullable counts; undefined if all are missing */
-function sumNullableCounts(...counts: (number | null | undefined)[]) {
-  if (counts.every((c) => c == null)) return undefined;
-  return counts.reduce<number>((sum, c) => sum + (c ?? 0), 0);
-}
+const levelLabels: Record<SlotLevel, string> = {
+  incomplete: "Incomplete",
+  completed: "Completed",
+  notarized: "Notarized",
+  skip_notarized: "Skip Notarized",
+  rooted: "Finalized",
+  skipped: "Skipped",
+};
 
 /**
  * General slot info tooltip
@@ -79,20 +82,15 @@ export function SlotTooltipContent({
   const tipsLamports = tips ?? undefined;
   const incomeLamports = sumLamports(feesLamports, tipsLamports);
 
+  const successCnt = publish?.success_transaction_cnt;
+  const failedCnt = publish?.failed_transaction_cnt;
   const totalTxnCount =
     transactions?.totalCount ??
-    sumNullableCounts(
-      publish?.success_transaction_cnt,
-      publish?.failed_transaction_cnt,
-      publish?.success_vote_transaction_cnt,
-      publish?.failed_vote_transaction_cnt,
-    );
+    (successCnt == null && failedCnt == null
+      ? undefined
+      : (successCnt ?? 0) + (failedCnt ?? 0));
   const failedTxnCount =
-    transactions?.failedCount ??
-    sumNullableCounts(
-      publish?.failed_transaction_cnt,
-      publish?.failed_vote_transaction_cnt,
-    );
+    transactions?.failedCount ?? publish?.failed_transaction_cnt ?? undefined;
 
   return (
     <>
@@ -106,7 +104,7 @@ export function SlotTooltipContent({
       <TooltipRow label="Leader" value={isMine ? `You · ${name}` : name} />
       <TooltipRow
         label="Status"
-        value={startCase(level)}
+        value={levelLabels[level]}
         valueColorClassName={
           level === "skipped" || level === "skip_notarized"
             ? styles.skipped

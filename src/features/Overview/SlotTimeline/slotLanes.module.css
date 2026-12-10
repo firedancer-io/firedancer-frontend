@@ -42,7 +42,6 @@
   }
 }
 
-.root,
 .finalized {
   color: #0abf9e;
   .slot-cell {
@@ -93,7 +92,6 @@
   }
 }
 
-.confirmed,
 .notarized {
   color: #af49f2;
   .slot-cell {

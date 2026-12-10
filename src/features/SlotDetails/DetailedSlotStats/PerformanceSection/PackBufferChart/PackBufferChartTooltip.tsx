@@ -4,15 +4,11 @@ import UplotTooltip from "../../../../../uplotReact/UplotTooltip";
 import type { SchedulerCounts } from "../../../../../api/types";
 import {
   nextAuctionColor,
-  nonVoteColor,
+  successColor,
   slotStatusRed,
   tipsColor,
-  votesColor,
 } from "../../../../../colors";
-import {
-  isAlpenglowAtom,
-  scheduleStrategyAtom,
-} from "../../../../../api/atoms";
+import { scheduleStrategyAtom } from "../../../../../api/atoms";
 import { ScheduleStrategyEnum } from "../../../../../api/entities";
 import { ChartTooltipRow } from "../../ChartTooltipRow";
 
@@ -21,7 +17,6 @@ interface PackBufferChartProps {
 }
 
 export default function PackBufferChartTooltip({ data }: PackBufferChartProps) {
-  const isAlpenglow = useAtomValue(isAlpenglowAtom);
   const isAuction =
     useAtomValue(scheduleStrategyAtom) === ScheduleStrategyEnum.auction;
 
@@ -32,15 +27,8 @@ export default function PackBufferChartTooltip({ data }: PackBufferChartProps) {
           <ChartTooltipRow
             label="Regular"
             value={data.regular.toLocaleString()}
-            color={nonVoteColor}
+            color={successColor}
           />
-          {!isAlpenglow && (
-            <ChartTooltipRow
-              label="Votes"
-              value={data.votes.toLocaleString()}
-              color={votesColor}
-            />
-          )}
           <ChartTooltipRow
             label="Conflicting"
             value={data.conflicting.toLocaleString()}

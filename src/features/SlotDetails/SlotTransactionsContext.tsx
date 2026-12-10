@@ -8,13 +8,10 @@ export interface SlotTransactionsContextValue {
   transactions: SlotTransactions;
   getTxnBundleStats: GetTxnBundleStats;
   txnStateDurations: {
-    vote: number;
-    nonVote: number;
+    txn: number;
     bundle: number;
-    voteMin: number;
-    voteMax: number;
-    nonVoteMin: number;
-    nonVoteMax: number;
+    txnMin: number;
+    txnMax: number;
     bundleMin: number;
     bundleMax: number;
     max: number;

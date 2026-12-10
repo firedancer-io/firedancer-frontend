@@ -4,7 +4,6 @@ export const enum SlotNode {
   IncResolvRetained = "Unresolved:inc",
   IncQuic = "QUIC",
   IncUdp = "UDP",
-  IncGossip = "Gossip",
   IncBlockEngine = "Jito",
 
   SlotStart = "Received",
@@ -48,9 +47,8 @@ export const enum SlotNode {
   BlockSuccess = "Success:block",
   BlockFailure = "Failure:block",
 
-  Votes = "Votes",
-  NonVoteSuccess = "Success:txn",
-  NonVoteFailure = "Failure:txn",
+  TxnSuccess = "Success:txn",
+  TxnFailure = "Failure:txn",
 }
 
 export const tileNodes: SlotNode[] = [
@@ -105,12 +103,12 @@ export const retainedSlotNodes: SlotNode[] = [
 
 export const successfulSlotNodes: SlotNode[] = [
   SlotNode.BlockSuccess,
-  SlotNode.NonVoteSuccess,
+  SlotNode.TxnSuccess,
 ];
 
 export const failedSlotNodes: SlotNode[] = [
   SlotNode.BlockFailure,
-  SlotNode.NonVoteFailure,
+  SlotNode.TxnFailure,
 ];
 
 export const slotNodes = [
@@ -172,9 +170,6 @@ export const slotNodes = [
     labelPositionOverride: "center",
   },
   {
-    id: SlotNode.IncGossip,
-  },
-  {
     id: SlotNode.IncBlockEngine,
   },
   {
@@ -216,12 +211,9 @@ export const slotNodes = [
     id: SlotNode.BlockSuccess,
   },
   {
-    id: SlotNode.Votes,
+    id: SlotNode.TxnFailure,
   },
   {
-    id: SlotNode.NonVoteFailure,
-  },
-  {
-    id: SlotNode.NonVoteSuccess,
+    id: SlotNode.TxnSuccess,
   },
 ];

@@ -141,18 +141,18 @@ export function createMessageHandler(post: (msg: FromWorkerMessage) => void) {
       }
 
       if (isEntry(item, "summary", "estimated_tps")) {
-        const { total, vote, success, failed } = item.value;
+        const { success, failed } = item.value;
         historyArrayCache.subscribe("tps", tpsOptions);
-        historyArrayCache.update("tps", [total, vote, success, failed]);
+        historyArrayCache.update("tps", [success, failed]);
       }
 
       if (isEntry(item, "summary", "tps_history")) {
         historyArrayCache.subscribe("tps", tpsOptions);
         historyArrayCache.seed(
           "tps",
-          item.value.map(({ total, vote, success, failed }, i, arr) => ({
+          item.value.map((values, i, arr) => ({
             ts: nowMs - (arr.length - 1 - i) * tpsHistoryIntervalMs,
-            values: [total, vote, success, failed],
+            values,
           })),
         );
       }

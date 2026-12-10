@@ -27,14 +27,7 @@ import {
   addSkippedClusterSlotsAtom,
   currentSlotAtom,
   deleteSkippedClusterSlotAtom,
-  addLateVoteSlotAtom,
-  deleteLateVoteSlotAtom,
-  clearLateVoteSlotsAtom,
-  setLateVoteHistoryAtom,
-  setMissedVoteHistoryAtom,
-  clearMissedVoteSlotsAtom,
-  addMissedVoteSlotAtom,
-  deleteMissedVoteSlotAtom,
+  missedVoteHistoryAtom,
   deleteSkippedClusterSlotsRangeAtom,
   deleteSlotResponseBoundsAtom,
   deleteSlotStatusBoundsAtom,
@@ -54,7 +47,7 @@ import {
   resetRepairSlotsAtom,
   resetTurbineSlotsAtom,
 } from "../features/StartupProgress/CatchingUp/atoms";
-import { hasLateVote, hasMissedVote, slowDateTimeNow } from "../utils";
+import { slowDateTimeNow } from "../utils";
 import {
   versionAtom,
   clusterAtom,
@@ -79,7 +72,6 @@ import {
   tileTimerHistoryAtom,
   bootProgressAtom,
   voteStateAtom,
-  voteDistanceAtom,
   skippedSlotsAtom,
   slotRankingsAtom,
   gossipNetworkStatsAtom,
@@ -95,14 +87,12 @@ import {
   storageSlotAtom,
   voteSlotAtom,
   rootSlotAtom,
-  optimisticallyConfirmedSlotAtom,
   notarizedSlotAtom,
   liveProgramCacheAtom,
   slotCaughtUpAtom,
   healthAtom,
   accountsStatsAtom,
   voteCommissionAtom,
-  isAlpenglowAtom,
   finalizedSlotAtom,
 } from "./atoms";
 import { setStartupTimeAtom } from "../features/Replay/resetReplayState";
@@ -336,7 +326,6 @@ function useUpdateAtoms() {
   const setSupermajorityEpoch = useSetAtom(supermajorityEpochAtom);
 
   const setVoteState = useSetAtom(voteStateAtom);
-  const setVoteDistance = useSetAtom(voteDistanceAtom);
   const setSkipRate = useSetAtom(skipRateAtom);
 
   const setSkippedSlots = useSetAtom(skippedSlotsAtom);
@@ -380,14 +369,7 @@ function useUpdateAtoms() {
     setDirtySlotOnSkippedChangeAtom,
   );
 
-  const addLateVoteSlots = useSetAtom(addLateVoteSlotAtom);
-  const deleteLateVoteSlot = useSetAtom(deleteLateVoteSlotAtom);
-  const addMissedVoteSlot = useSetAtom(addMissedVoteSlotAtom);
-  const deleteMissedVoteSlot = useSetAtom(deleteMissedVoteSlotAtom);
-  const clearLateVoteSlots = useSetAtom(clearLateVoteSlotsAtom);
-  const setLateVoteHistory = useSetAtom(setLateVoteHistoryAtom);
-  const setMissedVoteHistory = useSetAtom(setMissedVoteHistoryAtom);
-  const clearMissedVoteSlots = useSetAtom(clearMissedVoteSlotsAtom);
+  const setMissedVoteHistory = useSetAtom(missedVoteHistoryAtom);
 
   const handleSlotUpdate = useCallback(
     (value: SlotResponse) => {
@@ -400,20 +382,6 @@ function useUpdateAtoms() {
         addSkippedClusterSlots([slot]);
       } else {
         deleteSkippedClusterSlot(slot);
-      }
-
-      if (value.publish.level === "rooted") {
-        if (hasLateVote(value.publish)) {
-          addLateVoteSlots(value.publish.slot);
-        } else {
-          deleteLateVoteSlot(value.publish.slot);
-        }
-      }
-
-      if (hasMissedVote(value.publish)) {
-        addMissedVoteSlot(value.publish.slot);
-      } else {
-        deleteMissedVoteSlot(value.publish.slot);
       }
 
       if (value.publish.mine) {
@@ -436,11 +404,7 @@ function useUpdateAtoms() {
       }
     },
     [
-      addLateVoteSlots,
-      addMissedVoteSlot,
       addSkippedClusterSlots,
-      deleteLateVoteSlot,
-      deleteMissedVoteSlot,
       deleteSkippedClusterSlot,
       setDirtySlotOnSkippedChange,
       setSkippedSlots,
@@ -474,9 +438,6 @@ function useUpdateAtoms() {
   const setStorageSlot = useSetAtom(storageSlotAtom);
   const setVoteSlot = useSetAtom(voteSlotAtom);
   const setRootSlot = useSetAtom(rootSlotAtom);
-  const setOptimisticallyConfirmedSlot = useSetAtom(
-    optimisticallyConfirmedSlotAtom,
-  );
   const setNotarizedSlot = useSetAtom(notarizedSlotAtom);
   const setFinalizedSlot = useSetAtom(finalizedSlotAtom);
   const setSlotCaughtUp = useSetAtom(slotCaughtUpAtom);
@@ -486,8 +447,6 @@ function useUpdateAtoms() {
   const setLiveProgramCache = useSetAtom(liveProgramCacheAtom);
 
   const setHealth = useSetAtom(healthAtom);
-
-  const setIsAlpenglow = useSetAtom(isAlpenglowAtom);
 
   const setAccountsStats = useSetAtom(accountsStatsAtom);
 
@@ -647,10 +606,6 @@ function useUpdateAtoms() {
               setVoteState(value);
               break;
             }
-            case "vote_distance": {
-              setVoteDistance(value);
-              break;
-            }
             case "skip_rate": {
               setSkipRate(value);
               break;
@@ -682,10 +637,6 @@ function useUpdateAtoms() {
             }
             case "root_slot": {
               setRootSlot(value);
-              break;
-            }
-            case "optimistically_confirmed_slot": {
-              setOptimisticallyConfirmedSlot(value);
               break;
             }
             case "notarized_slot": {
@@ -725,14 +676,12 @@ function useUpdateAtoms() {
             case "health":
               setHealth(value);
               break;
-            case "is_alpenglow":
-              setIsAlpenglow(value);
-              break;
             case "tps_history":
             case "estimated_slot":
             case "ping":
             case "vote_key":
             case "active_fork_count":
+            case "is_alpenglow":
               break;
           }
           break;
@@ -795,12 +744,8 @@ function useUpdateAtoms() {
               addLiveShreds(value);
               break;
             }
-            case "late_votes_history": {
-              setLateVoteHistory(value);
-              break;
-            }
             case "missed_vote_history": {
-              setMissedVoteHistory(value);
+              setMissedVoteHistory(value.slot);
               break;
             }
           }
@@ -868,7 +813,6 @@ function useUpdateAtoms() {
       setDbLiveTileMetrics,
       setLiveProgramCache,
       setHealth,
-      setIsAlpenglow,
       setVersion,
       setCluster,
       setCommitHash,
@@ -886,7 +830,6 @@ function useUpdateAtoms() {
       setDbTileTimer,
       setBootProgress,
       setVoteState,
-      setVoteDistance,
       setSkipRate,
       setCompletedSlot,
       setCurrentSlot,
@@ -896,7 +839,6 @@ function useUpdateAtoms() {
       setStorageSlot,
       setVoteSlot,
       setRootSlot,
-      setOptimisticallyConfirmedSlot,
       setNotarizedSlot,
       setFinalizedSlot,
       addTurbineSlots,
@@ -915,7 +857,6 @@ function useUpdateAtoms() {
       handleSlotUpdate,
       setSlotRankings,
       addLiveShreds,
-      setLateVoteHistory,
       setMissedVoteHistory,
       setBlockEngine,
       setSupermajorityEpoch,
@@ -949,18 +890,6 @@ function useUpdateAtoms() {
     deleteSkippedClusterSlotsRange(epoch.start_slot, epoch.end_slot);
     deletePreviousEpochs(epoch.epoch);
   }, [deleteSkippedClusterSlotsRange, deletePreviousEpochs, epoch]);
-
-  useEffect(() => {
-    if (!epoch) return;
-    clearLateVoteSlots({
-      startSlot: epoch.start_slot,
-      endSlot: epoch.end_slot,
-    });
-    clearMissedVoteSlots({
-      startSlot: epoch.start_slot,
-      endSlot: epoch.end_slot,
-    });
-  }, [clearLateVoteSlots, clearMissedVoteSlots, epoch]);
 
   const isStartup = useAtomValue(showStartupProgressAtom);
   const isSocketDisconnected =

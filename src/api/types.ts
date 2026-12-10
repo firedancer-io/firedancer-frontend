@@ -14,7 +14,6 @@ import type {
   identityKeySchema,
   liveTilePrimaryMetricSchema,
   liveTxnWaterfallSchema,
-  optimisticallyConfirmedSlotSchema,
   notarizedSlotSchema,
   peerRemoveSchema,
   peerUpdateSchema,
@@ -33,7 +32,6 @@ import type {
   txnWaterfallSchema,
   startupTimeNanosSchema,
   versionSchema,
-  voteDistanceSchema,
   voteStateSchema,
   slotTransactionsSchema,
   voteBalanceSchema,
@@ -78,7 +76,6 @@ import type {
   partitionTierSchema,
   compactionStateSchema,
   voteCommissionSchema,
-  isAlpenglowSchema,
   finalizedSlotSchema,
   aggGranularitySchema,
   aggRevenueSchema,
@@ -119,10 +116,6 @@ export type VoteCommission = z.infer<typeof voteCommissionSchema>;
 export type VoteBalance = z.infer<typeof voteBalanceSchema>;
 
 export type RootSlot = z.infer<typeof rootSlotSchema>;
-
-export type OptimisticallyConfirmedSlot = z.infer<
-  typeof optimisticallyConfirmedSlotSchema
->;
 
 export type NotarizedSlot = z.infer<typeof notarizedSlotSchema>;
 
@@ -173,8 +166,6 @@ export type BootPhase = z.infer<typeof bootPhaseSchema>;
 export type SupermajorityEpoch = z.infer<typeof supermajorityEpochSchema>;
 
 export type VoteState = z.infer<typeof voteStateSchema>;
-
-export type VoteDistance = z.infer<typeof voteDistanceSchema>;
 
 export type SkipRate = z.infer<typeof skipRateSchema>;
 
@@ -230,8 +221,6 @@ export type BundleHealth = z.infer<typeof bundleHealthSchema>;
 export type ReplayHealth = z.infer<typeof replayHealthSchema>;
 export type TurbineHealth = z.infer<typeof turbineHealthSchema>;
 export type BuilderHealth = z.infer<typeof builderHealthSchema>;
-
-export type IsAlpenglow = z.infer<typeof isAlpenglowSchema>;
 
 export type AccountsStats = z.infer<typeof accountsStatsSchema>;
 export type AccountsPartition = z.infer<typeof accountsPartitionSchema>;

@@ -1,7 +1,5 @@
 import { Grid, Text } from "@radix-ui/themes";
-import { useAtomValue } from "jotai";
-import { isAlpenglowAtom } from "../../../../api/atoms";
-import { nonVoteColor, votesColor } from "../../../../colors";
+import { successColor } from "../../../../colors";
 import { getDurationWithUnits } from "../../../Overview/SlotPerformance/TransactionBarsCard/chartUtils";
 import { SlotDetailsSubSection } from "../SlotDetailsSubSection";
 import MonoText from "../../../../components/MonoText";
@@ -10,44 +8,23 @@ import { gridGapX, gridGapY } from "../consts";
 import { useSlotTransactionsContext } from "../../SlotTransactionsContext";
 
 export default function ExecutionTime() {
-  const isAlpenglow = useAtomValue(isAlpenglowAtom);
   const transactionsInfo = useSlotTransactionsContext();
 
   if (!transactionsInfo) return;
 
-  const {
-    vote,
-    voteMin,
-    voteMax,
-    nonVote,
-    nonVoteMin,
-    nonVoteMax,
-    bundle,
-    bundleMin,
-    bundleMax,
-    max,
-  } = transactionsInfo.txnStateDurations;
+  const { txn, txnMin, txnMax, bundle, bundleMin, bundleMax, max } =
+    transactionsInfo.txnStateDurations;
 
   return (
     <SlotDetailsSubSection title="Execution Time (min / avg / max)">
       <Grid columns="repeat(7, auto)" gapX={gridGapX} gapY={gridGapY}>
-        {!isAlpenglow && (
-          <Row
-            label="Vote"
-            value={vote}
-            color={votesColor}
-            max={max}
-            minValue={voteMin}
-            maxValue={voteMax}
-          />
-        )}
         <Row
-          label={isAlpenglow ? "Transaction" : "Non-vote"}
-          value={nonVote}
-          color={nonVoteColor}
+          label="Transaction"
+          value={txn}
+          color={successColor}
           max={max}
-          minValue={nonVoteMin}
-          maxValue={nonVoteMax}
+          minValue={txnMin}
+          maxValue={txnMax}
         />
         <Row
           label="Bundle"

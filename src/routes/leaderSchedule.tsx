@@ -10,7 +10,7 @@ import { z } from "zod";
 const SearchTypeSchema = z.enum([
   "mySlots",
   "skippedSlots",
-  "lateVoteSlots",
+  "missedVoteSlots",
   "text",
 ]);
 export const SearchTypeEnum = SearchTypeSchema.enum;

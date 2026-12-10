@@ -340,14 +340,6 @@ const MSlotStatus = memo(function SlotStatus({
 function getSlotStatusColorStyles(publish?: SlotPublish): CSSProperties {
   if (!publish) return {};
 
-  if (
-    publish.skipped &&
-    publish.level !== "skip_notarized" &&
-    publish.level !== "skipped"
-  ) {
-    // non-alpenglow skipped
-    return { backgroundColor: slotStatusRed };
-  }
   switch (publish.level) {
     case "skipped":
       return { backgroundColor: slotStatusRed };
@@ -357,10 +349,8 @@ function getSlotStatusColorStyles(publish?: SlotPublish): CSSProperties {
       return {};
     case "completed":
       return { borderColor: slotStatusGreen };
-    case "optimistically_confirmed":
     case "notarized":
       return { backgroundColor: slotStatusGreen };
-    case "finalized":
     case "rooted":
       return { backgroundColor: slotStatusTeal };
   }
@@ -393,7 +383,6 @@ function PastSlotStatus({ slot }: { slot: number }) {
     const style = getSlotStatusColorStyles(queryPublish.publish);
     if (
       queryPublish?.publish?.level === "rooted" &&
-      !queryPublish.publish?.skipped &&
       !getIsGroupSelected(slot)
     ) {
       style.backgroundColor = slotStatusDullTeal;

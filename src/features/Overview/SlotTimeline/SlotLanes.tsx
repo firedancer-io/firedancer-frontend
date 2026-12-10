@@ -99,11 +99,7 @@ function CellsGrid({ lanes, slotRange }: CellsGridProps) {
             : ((highlightedIdx + slotCellMinWidth / 2) / slotsCount) * 100;
 
         return (
-          <Box
-            key={key}
-            position="relative"
-            className={clsx(styles.onlyHighlightRow, lane.className)}
-          >
+          <Box key={key} position="relative" className={lane.className}>
             <Box position="absolute" inset="0" className={styles.slotCell} />
 
             {highlightPosition != null && (

@@ -10,7 +10,6 @@ import {
   completedSlotAtom,
   voteSlotAtom,
   tilesAtom,
-  isAlpenglowAtom,
 } from "./api/atoms";
 import type {
   Epoch,
@@ -137,11 +136,12 @@ const slotStatusAtom = atomWithImmer<Record<number, SlotLevel>>({});
 
 export const getSlotStatus = memoize(
   (slot?: number) =>
-    atom((get) =>
-      slot !== undefined
-        ? get(slotStatusAtom)[slot] || "incomplete"
-        : "incomplete",
-    ),
+    atom((get) => {
+      if (slot === undefined) return "incomplete";
+      const level = get(slotStatusAtom)[slot];
+      if (level) return level;
+      return get(skippedClusterSlotsAtom).has(slot) ? "skipped" : "incomplete";
+    }),
   { maxSize: 1_000 },
 );
 
@@ -875,136 +875,68 @@ export const [
   ];
 })();
 
-const [
-  lateVoteSlotsAtom,
-  addLateVoteSlotAtom,
-  deleteLateVoteSlotAtom,
-  clearLateVoteSlotsAtom,
-  setLateVoteHistoryAtom,
-] = (function getLateVoteSlotsAtom() {
-  const _lateVoteSlotsAtom = atomWithImmer(new Set<number>());
+const _missedVoteHistoryAtom = atom<number[]>([]);
+export const missedVoteHistoryAtom = atom(
+  (get) => {
+    const epoch = get(epochAtom);
+    const slots = get(_missedVoteHistoryAtom);
+    if (epoch && slots.length && slots[0] < epoch.start_slot) return [];
+    return slots;
+  },
+  (get, set, slots: number[]) => {
+    const epoch = get(epochAtom);
+    if (epoch && slots.length && slots[0] < epoch.start_slot) return;
+    set(_missedVoteHistoryAtom, slots);
+  },
+);
 
-  return [
-    atom((get) => get(_lateVoteSlotsAtom)),
+export const missedVoteSlotCountAtom = atom((get) => {
+  const slots = get(missedVoteHistoryAtom);
+  let count = 0;
+  for (let i = 0; i < slots.length; i += 2) {
+    const runStart = slots[i];
+    const runEnd = slots[i + 1];
+    count += runEnd - runStart + 1;
+  }
+  return count;
+});
 
-    atom(null, (_get, set, slot: number) => {
-      set(_lateVoteSlotsAtom, (draft) => {
-        draft.add(slot);
-      });
-    }),
+export const missedVoteLeaderSlotsAtom = atom((get) => {
+  const slots = get(missedVoteHistoryAtom);
+  const leaderSlots: number[] = [];
+  for (let i = 0; i < slots.length; i += 2) {
+    const runStart = slots[i];
+    const runEnd = slots[i + 1];
+    for (
+      let leaderSlot = getSlotGroupLeader(runStart);
+      leaderSlot <= runEnd;
+      leaderSlot += slotsPerLeader
+    ) {
+      if (leaderSlots[leaderSlots.length - 1] !== leaderSlot) {
+        leaderSlots.push(leaderSlot);
+      }
+    }
+  }
+  return leaderSlots;
+});
 
-    atom(null, (_get, set, slot: number) => {
-      set(_lateVoteSlotsAtom, (draft) => {
-        draft.delete(slot);
-      });
-    }),
-
-    atom(null, (_get, set, keep?: { startSlot: number; endSlot: number }) => {
-      set(_lateVoteSlotsAtom, (draft) => {
-        if (!keep) {
-          draft.clear();
-          return;
-        }
-
-        for (const slot of draft) {
-          if (slot < keep.startSlot || keep.endSlot < slot) {
-            draft.delete(slot);
-          }
-        }
-      });
-    }),
-
-    atom(
-      null,
-      (
-        _get,
-        set,
-        value: { slot: number[]; latency_exact: (number | null)[] },
-      ) => {
-        const newLateVoteSlots = new Set<number>();
-        for (let run = 0; run * 2 < value.slot.length; run++) {
-          const latencyExact = value.latency_exact[run];
-          if (latencyExact != null && latencyExact <= 1) continue;
-
-          const runStart = value.slot[run * 2];
-          const runEnd = value.slot[run * 2 + 1];
-          for (let slot = runStart; slot <= runEnd; slot++) {
-            newLateVoteSlots.add(slot);
-          }
-        }
-        set(_lateVoteSlotsAtom, newLateVoteSlots);
-      },
-    ),
-  ] as const;
-})();
-
-export {
-  addLateVoteSlotAtom,
-  deleteLateVoteSlotAtom,
-  clearLateVoteSlotsAtom,
-  setLateVoteHistoryAtom,
-};
-
-const [
-  missedVoteSlotsAtom,
-  setMissedVoteHistoryAtom,
-  clearMissedVoteSlotsAtom,
-  addMissedVoteSlotAtom,
-  deleteMissedVoteSlotAtom,
-] = (function getMissedVoteSlotsAtom() {
-  const _missedVoteSlotsAtom = atomWithImmer(new Set<number>());
-
-  return [
-    atom((get) => get(_missedVoteSlotsAtom)),
-
-    atom(null, (_get, set, value: { slot: number[] }) => {
-      const newMissedVoteSlots = new Set<number>();
-      for (let i = 0; i < value.slot.length; i += 2) {
-        for (let slot = value.slot[i]; slot <= value.slot[i + 1]; slot++) {
-          newMissedVoteSlots.add(slot);
+export const getIsMissedVoteGroupAtom = memoize(
+  (leaderSlot: number) =>
+    atom((get) => {
+      const slots = get(missedVoteHistoryAtom);
+      for (let i = 0; i < slots.length; i += 2) {
+        const runStart = slots[i];
+        const runEnd = slots[i + 1];
+        if (
+          runStart <= leaderSlot + slotsPerLeader - 1 &&
+          leaderSlot <= runEnd
+        ) {
+          return true;
         }
       }
-      set(_missedVoteSlotsAtom, newMissedVoteSlots);
+      return false;
     }),
-
-    atom(null, (_get, set, keep?: { startSlot: number; endSlot: number }) => {
-      set(_missedVoteSlotsAtom, (draft) => {
-        if (!keep) {
-          draft.clear();
-          return;
-        }
-
-        for (const slot of draft) {
-          if (slot < keep.startSlot || keep.endSlot < slot) {
-            draft.delete(slot);
-          }
-        }
-      });
-    }),
-
-    atom(null, (_get, set, slot: number) => {
-      set(_missedVoteSlotsAtom, (draft) => {
-        draft.add(slot);
-      });
-    }),
-
-    atom(null, (_get, set, slot: number) => {
-      set(_missedVoteSlotsAtom, (draft) => {
-        draft.delete(slot);
-      });
-    }),
-  ] as const;
-})();
-
-export {
-  setMissedVoteHistoryAtom,
-  clearMissedVoteSlotsAtom,
-  addMissedVoteSlotAtom,
-  deleteMissedVoteSlotAtom,
-};
-
-export const myLateOrMissedVoteSlotsAtom = atom((get) =>
-  get(isAlpenglowAtom) ? get(missedVoteSlotsAtom) : get(lateVoteSlotsAtom),
+  { maxSize: 1_000 },
 );
 
 export const quickSearchSlotsAtom = atom((get) => {
@@ -1059,7 +991,7 @@ export const accountsNextCompactionAtom = atom((get) => {
   return { partitionIdx: next_compaction_partition_idx, timeLabel };
 });
 
-export const alpenglowVoteDistanceAtom = atom((get) => {
+export const voteDistanceAtom = atom((get) => {
   const replaySlot = get(completedSlotAtom);
   const voteSlot = get(voteSlotAtom);
   if (replaySlot == null || voteSlot == null) return;

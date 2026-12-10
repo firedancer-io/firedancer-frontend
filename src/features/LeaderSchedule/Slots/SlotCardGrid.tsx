@@ -22,7 +22,7 @@ import {
   scrollAllFuncsAtom,
 } from "./atoms";
 import clsx from "clsx";
-import { identityKeyAtom, isAlpenglowAtom } from "../../../api/atoms";
+import { identityKeyAtom } from "../../../api/atoms";
 import { usePubKey } from "../../../hooks/usePubKey";
 import { SlotStatusIcon } from "../../../components/StatusIcon";
 import LinkedSlotText from "./SlotText";
@@ -37,7 +37,6 @@ export default function SlotCardGrid({ slot, currentSlot }: SlotCardGridProps) {
   const setScroll = useSetAtom(setScrollFuncsAtom);
   const deleteScroll = useSetAtom(deleteScrollFuncsAtom);
   const scrollAll = useSetAtom(scrollAllFuncsAtom);
-  const isAlpenglow = !!useAtomValue(isAlpenglowAtom);
 
   useEffect(() => {
     setScroll(slot, (scrollLeft: number) => {
@@ -50,41 +49,29 @@ export default function SlotCardGrid({ slot, currentSlot }: SlotCardGridProps) {
     <Flex minWidth="0" flexGrow="1">
       <SlotColumn slot={slot} currentSlot={currentSlot} />
       <div
-        className={clsx(styles.grid, {
-          [styles.alpenglowGrid]: isAlpenglow,
-        })}
+        className={styles.grid}
         ref={ref}
         onScroll={(e) => {
           scrollAll(slot, e.currentTarget.scrollLeft);
         }}
       >
         <Text
-          className={clsx(styles.headerText, styles.voteLatencyHeader)}
+          className={clsx(styles.headerText, styles.rewardedHeader)}
           align="right"
         >
-          {isAlpenglow ? <>Rewarded</> : <>Vote&nbsp;Latency</>}
+          Rewarded
         </Text>
-        {isAlpenglow && (
-          <Text
-            className={clsx(styles.headerText, styles.votesHeader)}
-            align="right"
-          >
-            Vote&nbsp;Count
-          </Text>
-        )}
-        {!isAlpenglow && (
-          <Text
-            className={clsx(styles.headerText, styles.votesHeader)}
-            align="right"
-          >
-            Votes
-          </Text>
-        )}
         <Text
-          className={clsx(styles.headerText, styles.nonVotesHeader)}
+          className={clsx(styles.headerText, styles.votesHeader)}
           align="right"
         >
-          {isAlpenglow ? "Transactions" : "Non-votes"}
+          Vote&nbsp;Count
+        </Text>
+        <Text
+          className={clsx(styles.headerText, styles.txnsHeader)}
+          align="right"
+        >
+          Transactions
         </Text>
         <Text
           className={clsx(styles.headerText, styles.feesHeader)}
@@ -187,18 +174,12 @@ function SlotText({ slot, isCurrent, isCurrentGroup }: SlotTextProps) {
         replayCenterNs={replayCenterNs}
       />
 
-      <SlotStatusIcon
-        slot={slot}
-        isCurrent={isCurrent}
-        size="small"
-        isSkipped={queryPublish.publish?.skipped}
-      />
+      <SlotStatusIcon slot={slot} isCurrent={isCurrent} size="small" />
     </Flex>
   );
 }
 
 interface RowValues {
-  voteTxns: string;
   voteCount: string;
   txns: string;
   totalFees: string;
@@ -209,7 +190,7 @@ interface RowValues {
   durationText: string;
   computeUnits: number;
   computeUnitsPct: number;
-  voteLatency: { text: string; color?: string };
+  rewarded: { text: string; color?: string };
 }
 
 interface SlotCardRowProps {
@@ -217,9 +198,7 @@ interface SlotCardRowProps {
   active?: boolean;
 }
 
-function getRowValues(publish: SlotPublish, isAlpenglow: boolean): RowValues {
-  const voteTxnsSuccess = fixValue(publish.success_vote_transaction_cnt ?? 0);
-  const voteTxnsFailure = fixValue(publish.failed_vote_transaction_cnt ?? 0);
+function getRowValues(publish: SlotPublish): RowValues {
   const txnsSuccess = fixValue(publish.success_transaction_cnt ?? 0);
   const txnsFailure = fixValue(publish.failed_transaction_cnt ?? 0);
   const totalFees = formatNumberLamports(
@@ -263,29 +242,17 @@ function getRowValues(publish: SlotPublish, isAlpenglow: boolean): RowValues {
         100
       : 0;
 
-  const discountedLatency = publish.vote_latency_exact ?? null;
-
   const voteRewarded = publish.vote_rewarded;
-  const voteLatency = isAlpenglow
-    ? publish.is_voter === false
+  const rewarded =
+    publish.is_voter === false
       ? { text: "-" }
       : voteRewarded === true
         ? { text: "✓", color: successColor }
         : voteRewarded === false
           ? { text: "✕", color: "#FF3C3C" }
-          : { text: "-" }
-    : publish.is_voter === false
-      ? { text: "-" }
-      : discountedLatency != null
-        ? { text: discountedLatency.toLocaleString() }
-        : publish.skipped
-          ? { text: "" }
-          : publish.level === "rooted"
-            ? { text: "✕", color: "#FF3C3C" }
-            : { text: "-" };
+          : { text: "-" };
 
   return {
-    voteTxns: (voteTxnsSuccess + voteTxnsFailure).toLocaleString(),
     voteCount:
       publish.vote_count != null ? publish.vote_count.toLocaleString() : "-",
     txns: (txnsSuccess + txnsFailure).toLocaleString(),
@@ -297,27 +264,26 @@ function getRowValues(publish: SlotPublish, isAlpenglow: boolean): RowValues {
     durationText,
     computeUnits,
     computeUnitsPct,
-    voteLatency,
+    rewarded,
   };
 }
 
 function SlotCardRow({ slot, active }: SlotCardRowProps) {
   const firstProcessedSlot = useAtomValue(firstProcessedSlotAtom);
   const currentSlot = useAtomValue(currentSlotAtom);
-  const isAlpenglow = !!useAtomValue(isAlpenglowAtom);
 
   const queryPublish = useSlotQueryPublish(slot);
 
   const [values, setValues] = useState<RowValues | undefined>(() => {
     if (!queryPublish.publish) return;
-    return getRowValues(queryPublish.publish, isAlpenglow);
+    return getRowValues(queryPublish.publish);
   });
 
   useEffect(() => {
     if (queryPublish.publish) {
-      setValues(getRowValues(queryPublish.publish, isAlpenglow));
+      setValues(getRowValues(queryPublish.publish));
     }
-  }, [queryPublish.publish, slot, isAlpenglow]);
+  }, [queryPublish.publish, slot]);
 
   const isFuture = slot > (currentSlot ?? Infinity);
   const isCurrent = slot === currentSlot;
@@ -361,20 +327,13 @@ function SlotCardRow({ slot, active }: SlotCardRowProps) {
       <Text
         className={valueClassName}
         align="right"
-        style={{ color: values?.voteLatency?.color }}
+        style={{ color: values?.rewarded?.color }}
       >
-        {getText(values?.voteLatency.text)}
+        {getText(values?.rewarded.text)}
       </Text>
-      {isAlpenglow && (
-        <Text className={valueClassName} align="right">
-          {getText(values?.voteCount)}
-        </Text>
-      )}
-      {!isAlpenglow && (
-        <Text className={valueClassName} align="right">
-          {getText(values?.voteTxns)}
-        </Text>
-      )}
+      <Text className={valueClassName} align="right">
+        {getText(values?.voteCount)}
+      </Text>
       <Text className={valueClassName} align="right">
         {getText(values?.txns)}
       </Text>
