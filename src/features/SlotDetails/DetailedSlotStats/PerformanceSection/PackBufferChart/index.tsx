@@ -8,10 +8,9 @@ import UplotReact from "../../../../../uplotReact/UplotReact";
 import {
   chartAxisColor,
   nextAuctionColor,
-  nonVoteColor,
+  successColor,
   slotStatusRed,
   tipsColor,
-  votesColor,
 } from "../../../../../colors";
 import { timeScaleDragPlugin } from "../../../../Overview/SlotPerformance/TransactionBarsCard/scaleDragPlugin";
 import { wheelZoomPlugin } from "../../../../../uplotReact/wheelZoomPlugin";
@@ -20,10 +19,7 @@ import { packBufferTooltipPlugin } from "./packBufferTooltipPlugin";
 import PackBufferChartTooltip from "./PackBufferChartTooltip";
 import { SlotDetailsSubSection } from "../../SlotDetailsSubSection";
 import { Box } from "@radix-ui/themes";
-import {
-  isAlpenglowAtom,
-  scheduleStrategyAtom,
-} from "../../../../../api/atoms";
+import { scheduleStrategyAtom } from "../../../../../api/atoms";
 import { ScheduleStrategyEnum } from "../../../../../api/entities";
 
 const xScaleKey = "packX";
@@ -31,7 +27,6 @@ const yScaleKey = "packTxnsY";
 
 export default function PackBufferChart() {
   const slot = useAtomValue(selectedSlotAtom);
-  const isAlpenglow = useAtomValue(isAlpenglowAtom);
   const isAuction =
     useAtomValue(scheduleStrategyAtom) === ScheduleStrategyEnum.auction;
   const response = useSlotQueryResponseDetailed(slot).response;
@@ -44,27 +39,22 @@ export default function PackBufferChart() {
 
     const x: number[] = [];
     const regular: number[] = [];
-    const votes: number[] = [];
     const conflicting: number[] = [];
     const bundles: number[] = [];
     const nextAuction: number[] = [];
     for (let i = 0; i < Math.min(schedulerCounts.length); i++) {
       x.push(Number(schedulerCounts[i].timestamp_nanos - startTimeNanos));
       regular.push(schedulerCounts[i].regular);
-      votes.push(schedulerCounts[i].votes);
       conflicting.push(schedulerCounts[i].conflicting);
       bundles.push(schedulerCounts[i].bundles);
       nextAuction.push(schedulerCounts[i].next_auction ?? 0);
     }
-    const data: uPlot.AlignedData = isAlpenglow
-      ? [x, regular, conflicting, bundles]
-      : [x, regular, votes, conflicting, bundles];
+    const data: uPlot.AlignedData = [x, regular, conflicting, bundles];
     if (isAuction) data.push(nextAuction);
     return data;
   }, [
     response?.transactions?.start_timestamp_nanos,
     schedulerCounts,
-    isAlpenglow,
     isAuction,
   ]);
 
@@ -149,22 +139,11 @@ export default function PackBufferChart() {
         { scale: xScaleKey },
         {
           label: "Regular",
-          stroke: nonVoteColor,
+          stroke: successColor,
           points: { show: false },
           width: 2 / devicePixelRatio,
           scale: yScaleKey,
         },
-        ...(isAlpenglow
-          ? []
-          : [
-              {
-                label: "Votes",
-                stroke: votesColor,
-                points: { show: false },
-                width: 2 / devicePixelRatio,
-                scale: yScaleKey,
-              },
-            ]),
         {
           label: "Conflicting",
           stroke: slotStatusRed,
@@ -199,7 +178,7 @@ export default function PackBufferChart() {
         touchPlugin(),
       ],
     };
-  }, [isAlpenglow, isAuction]);
+  }, [isAuction]);
 
   if (!chartData) return;
 

@@ -5,16 +5,12 @@ import CardStat from "../../../components/CardStat";
 import { useAtomValue } from "jotai";
 import styles from "./statusCard.module.css";
 import {
-  alpenglowVoteDistanceAtom,
   currentSlotAtom,
   epochAtom,
   slotDurationAtom,
-} from "../../../atoms";
-import {
-  isAlpenglowAtom,
   voteDistanceAtom,
-  voteStateAtom,
-} from "../../../api/atoms";
+} from "../../../atoms";
+import { voteStateAtom } from "../../../api/atoms";
 import {
   failureColor,
   headerColor,
@@ -114,10 +110,7 @@ function NextEpochTimeText() {
 
 function VotingStatusText() {
   const voteState = useAtomValue(voteStateAtom);
-  const isAlpenglow = useAtomValue(isAlpenglowAtom);
-  const voteDistance = useAtomValue(
-    isAlpenglow ? alpenglowVoteDistanceAtom : voteDistanceAtom,
-  );
+  const voteDistance = useAtomValue(voteDistanceAtom);
 
   const voteColor = useMemo(() => {
     if (voteState === "voting") {
@@ -134,7 +127,7 @@ function VotingStatusText() {
     if (voteDistance == null) return undefined;
     if (voteState === "delinquent") return undefined;
 
-    const value = voteDistance > 150 ? "> 150" : voteDistance;
+    const value = voteDistance > 128 ? "> 128" : voteDistance;
     return `${value} behind`;
   }, [voteDistance, voteState]);
 

@@ -78,12 +78,6 @@ export default function ChartTooltip() {
                   : undefined
               }
             />
-            {transactions.txn_is_simple_vote && (
-              <BooleanLabelValueDisplay
-                label="Vote"
-                value={transactions.txn_is_simple_vote[txnIdx]}
-              />
-            )}
             <BooleanLabelValueDisplay
               label="Landed"
               value={transactions.txn_landed[txnIdx]}

@@ -168,19 +168,18 @@ function getVoteHealthData(state?: VoteHealth): HealthStatusData | undefined {
     case "not_started":
       return {
         status: HealthStatus.Intermediate,
-        description:
-          "The tower tile exists but is not yet running, or the validator has not yet produced a vote.",
+        description: "The votor tile exists but is not yet running.",
       };
     case "delinquent":
       return {
         status: HealthStatus.Unhealthy,
         description:
-          "The validator is voting but the latest landed vote is greater than 150 slots behind the replay slot, or the vote slot has not advanced in over 60 seconds.",
+          "The latest rewarded vote is 128 or more slots behind the replay slot, or the vote account does not meet VAT requirements.",
       };
     case "voting":
       return {
         status: HealthStatus.Healthy,
-        description: "The validator is landing votes on-chain.",
+        description: "The validator is voting normally.",
       };
     case "disabled":
     case undefined:

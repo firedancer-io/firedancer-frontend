@@ -10,7 +10,7 @@ import { useMedia } from "react-use";
 import clsx from "clsx";
 import { useSlotQueryPublish } from "../../../hooks/useSlotQuery";
 import { useSlotInfo } from "../../../hooks/useSlotInfo";
-import { myLateOrMissedVoteSlotsAtom } from "../../../atoms";
+import { getIsMissedVoteGroupAtom } from "../../../atoms";
 import { useAtomValue } from "jotai";
 import { mediumScreenMedia, wideScreenMedia } from "./consts";
 
@@ -20,15 +20,12 @@ interface PastSlotCardProps {
 
 export function PastSlotCard({ slot }: PastSlotCardProps) {
   const { isLeader } = useSlotInfo(slot);
-  const voteSlots = useAtomValue(myLateOrMissedVoteSlotsAtom);
+  const isMissedVote = useAtomValue(getIsMissedVoteGroupAtom(slot));
 
   const query = useSlotQueryPublish(slot);
   const query1 = useSlotQueryPublish(slot + 1);
   const query2 = useSlotQueryPublish(slot + 2);
   const query3 = useSlotQueryPublish(slot + 3);
-  const isLateVote = [0, 1, 2, 3].some((offset) =>
-    voteSlots.has(slot + offset),
-  );
 
   const isSkipped =
     query.publish?.skipped ||
@@ -43,7 +40,7 @@ export function PastSlotCard({ slot }: PastSlotCardProps) {
     <div
       className={clsx(styles.card, {
         [sharedStyles.mySlots]: isLeader,
-        [styles.lateVote]: isLateVote,
+        [styles.missedVote]: isMissedVote,
         [styles.skipped]: isSkipped,
       })}
     >

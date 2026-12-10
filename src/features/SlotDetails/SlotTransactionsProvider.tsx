@@ -62,15 +62,14 @@ export default function SlotTransactionsProvider({
       };
     };
 
-    const vote = { ...initCounts };
-    const nonVote = { ...initCounts };
+    const txn = { ...initCounts };
     const bundle = { ...initCounts };
 
     const unlanded = { ...initDurations };
     const landedSuccess = { ...initDurations };
     const landedFailed = { ...initDurations };
 
-    const computeUnitStats = { vote: 0, bundle: 0, other: 0 };
+    const computeUnitStats = { bundle: 0, other: 0 };
     const feeBreakdownStats: FeeStats = {
       tips: 0,
       fees: 0,
@@ -89,20 +88,13 @@ export default function SlotTransactionsProvider({
         bundleStats?.bundleTxnIdxs,
       );
 
-      // vote / bundle state durations
+      // txn / bundle state durations
       const totalDuration = sum(values(duration).map((n) => Number(n)));
 
-      if (transactions.txn_is_simple_vote?.[i]) {
-        vote.total += totalDuration;
-        vote.count++;
-        vote.min = Math.min(vote.min, totalDuration);
-        vote.max = Math.max(vote.max, totalDuration);
-      } else {
-        nonVote.total += totalDuration;
-        nonVote.count++;
-        nonVote.min = Math.min(nonVote.min, totalDuration);
-        nonVote.max = Math.max(nonVote.max, totalDuration);
-      }
+      txn.total += totalDuration;
+      txn.count++;
+      txn.min = Math.min(txn.min, totalDuration);
+      txn.max = Math.max(txn.max, totalDuration);
 
       if (transactions.txn_from_bundle[i]) {
         bundle.total += totalDuration;
@@ -135,11 +127,8 @@ export default function SlotTransactionsProvider({
 
       // compute unit stats
       const consumedCus = transactions.txn_compute_units_consumed[i];
-      const isVote = !!transactions.txn_is_simple_vote?.[i];
       const isBundle = transactions.txn_from_bundle[i];
-      if (isVote) {
-        computeUnitStats.vote += consumedCus;
-      } else if (isBundle) {
+      if (isBundle) {
         computeUnitStats.bundle += consumedCus;
       } else {
         computeUnitStats.other += consumedCus;
@@ -151,16 +140,13 @@ export default function SlotTransactionsProvider({
     }
 
     const txnStateDurations = {
-      vote: vote.total / vote.count,
-      nonVote: nonVote.total / nonVote.count,
+      txn: txn.total / txn.count,
       bundle: bundle.total / bundle.count,
-      voteMin: vote.min,
-      voteMax: vote.max,
-      nonVoteMin: nonVote.min,
-      nonVoteMax: nonVote.max,
+      txnMin: txn.min,
+      txnMax: txn.max,
       bundleMin: bundle.min,
       bundleMax: bundle.max,
-      max: Math.max(vote.max, nonVote.max, bundle.max),
+      max: Math.max(txn.max, bundle.max),
     };
 
     const landedStateDurations = {

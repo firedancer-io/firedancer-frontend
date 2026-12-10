@@ -23,7 +23,6 @@ import {
   addMinTipsSeriesAtom,
   filterBundleDataAtom,
   filterLandedDataAtom,
-  filterSimpleDataAtom,
   removeSeriesAtom,
   defaultChartFilters,
   chartFiltersAtom,
@@ -47,7 +46,6 @@ import { txnBarsUplotActionAtom } from "../uplotAtoms";
 import { getMaxTs } from "../../../../../transactionUtils";
 import { banksXScaleKey } from "../../ComputeUnitsCard/consts";
 import { tooltipTxnIdxAtom, tooltipTxnStateAtom } from "../chartTooltipAtoms";
-import { isAlpenglowAtom } from "../../../../../api/atoms";
 import SearchCommand from "./SearchCommand";
 import {
   successToggleColor,
@@ -68,7 +66,6 @@ import {
   ERROR_STATE_FILTER_OPTIONS,
   INCLUSION_FILTER_OPTIONS,
   LANDED_CONTROL_KEY,
-  VOTE_CONTROL_KEY,
   type ErrorStateFilterOption,
   type InclusionFilterOption,
 } from "../../../../SlotDetails/ChartControlsContext";
@@ -100,7 +97,6 @@ export default function ChartControls(props: ChartControlsProps) {
 
 function ChartControlsContent(props: ChartControlsProps) {
   const { transactions, maxTs } = props;
-  const isAlpenglow = useAtomValue(isAlpenglowAtom);
   const setChartFilters = useSetAtom(chartFiltersAtom);
   const setBarCount = useSetAtom(barCountAtom);
   const setSelectedBank = useSetAtom(selectedBankAtom);
@@ -130,12 +126,6 @@ function ChartControlsContent(props: ChartControlsProps) {
       <Separator orientation="vertical" size="2" />
       <LandedControl transactions={transactions} maxTs={maxTs} />
       <Separator orientation="vertical" size="2" />
-      {!isAlpenglow && (
-        <>
-          <SimpleControl transactions={transactions} maxTs={maxTs} />
-          <Separator orientation="vertical" size="2" />
-        </>
-      )}
       <ToggleSeriesControls transactions={transactions} />
       <Separator orientation="vertical" size="2" />
       <CuControls transactions={transactions} />
@@ -150,16 +140,11 @@ function ChartControlsContent(props: ChartControlsProps) {
 }
 
 function MobileViewChartControls({ transactions, maxTs }: ChartControlsProps) {
-  const isAlpenglow = useAtomValue(isAlpenglowAtom);
-
   return (
     <Flex direction="column" gap="3">
       <ErrorControl transactions={transactions} maxTs={maxTs} />
       <BundleControl transactions={transactions} maxTs={maxTs} isMobileView />
       <LandedControl transactions={transactions} maxTs={maxTs} isMobileView />
-      {!isAlpenglow && (
-        <SimpleControl transactions={transactions} maxTs={maxTs} isMobileView />
-      )}
       <ToggleSeriesControls transactions={transactions} />
       <CuControls transactions={transactions} />
       <div style={{ marginBottom: "8px" }}>
@@ -414,45 +399,6 @@ function LandedControl({
       options={INCLUSION_FILTER_OPTIONS}
       value={value}
       onChange={(value) => value && updateLandedFilter(value)}
-      isTooltipOpen={isTooltipOpen}
-      closeTooltip={closeTooltip}
-      hasMinTextWidth={isMobileView}
-    />
-  );
-}
-
-function SimpleControl({
-  transactions,
-  maxTs,
-  isMobileView,
-}: ToggleGroupControlProps) {
-  const uplotAction = useSetAtom(txnBarsUplotActionAtom);
-  const filterSimple = useSetAtom(filterSimpleDataAtom);
-  const [value, setValue] = useState<InclusionFilterOption>("All");
-
-  const updateVoteFilter = useCallback(
-    (value: InclusionFilterOption) => {
-      if (!transactions) return;
-      setValue(value);
-      uplotAction((u, bankIdx) =>
-        filterSimple(u, transactions, bankIdx, maxTs, value),
-      );
-    },
-    [filterSimple, maxTs, transactions, uplotAction],
-  );
-
-  const { isTooltipOpen, closeTooltip, toggleGroupRef } =
-    useToggleGroupChartControl(VOTE_CONTROL_KEY, updateVoteFilter, () =>
-      updateVoteFilter("All"),
-    );
-
-  return (
-    <ToggleGroupControl
-      ref={toggleGroupRef}
-      label="Vote"
-      options={INCLUSION_FILTER_OPTIONS}
-      value={value}
-      onChange={(value) => value && updateVoteFilter(value)}
       isTooltipOpen={isTooltipOpen}
       closeTooltip={closeTooltip}
       hasMinTextWidth={isMobileView}

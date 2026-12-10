@@ -16,12 +16,5 @@ export function SlotStatus({ slot, skipped }: SlotStatusProps) {
   const status = useSlotLevel(slot, skipped);
   const isCurrent = slot === currentSlot;
 
-  return (
-    <StatusIcon
-      status={status}
-      isCurrent={isCurrent}
-      size="xsmall"
-      isSkipped={skipped}
-    />
-  );
+  return <StatusIcon status={status} isCurrent={isCurrent} size="xsmall" />;
 }
