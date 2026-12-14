@@ -883,7 +883,7 @@ const [
   addMissedVoteSlotAtom,
   deleteMissedVoteSlotAtom,
 ] = (function getMissedVoteSlotsAtom() {
-  const _missedVoteSlotsAtom = atomWithImmer(new Set<number>());
+  const _missedVoteSlotsAtom = atom(new Set<number>());
 
   return [
     atom((get) => get(_missedVoteSlotsAtom)),
@@ -898,31 +898,33 @@ const [
       set(_missedVoteSlotsAtom, newMissedVoteSlots);
     }),
 
-    atom(null, (_get, set, keep?: { startSlot: number; endSlot: number }) => {
-      set(_missedVoteSlotsAtom, (draft) => {
-        if (!keep) {
-          draft.clear();
-          return;
-        }
+    atom(null, (get, set, keep?: { startSlot: number; endSlot: number }) => {
+      if (!keep) {
+        set(_missedVoteSlotsAtom, new Set<number>());
+        return;
+      }
 
-        for (const slot of draft) {
-          if (slot < keep.startSlot || keep.endSlot < slot) {
-            draft.delete(slot);
-          }
+      const slots = new Set(get(_missedVoteSlotsAtom));
+      for (const slot of slots) {
+        if (slot < keep.startSlot || keep.endSlot < slot) {
+          slots.delete(slot);
         }
-      });
+      }
+      set(_missedVoteSlotsAtom, slots);
     }),
 
-    atom(null, (_get, set, slot: number) => {
-      set(_missedVoteSlotsAtom, (draft) => {
-        draft.add(slot);
-      });
+    atom(null, (get, set, slot: number) => {
+      const prevSlots = get(_missedVoteSlotsAtom);
+      if (prevSlots.has(slot)) return;
+      set(_missedVoteSlotsAtom, new Set(prevSlots).add(slot));
     }),
 
-    atom(null, (_get, set, slot: number) => {
-      set(_missedVoteSlotsAtom, (draft) => {
-        draft.delete(slot);
-      });
+    atom(null, (get, set, slot: number) => {
+      const prevSlots = get(_missedVoteSlotsAtom);
+      if (!prevSlots.has(slot)) return;
+      const slots = new Set(prevSlots);
+      slots.delete(slot);
+      set(_missedVoteSlotsAtom, slots);
     }),
   ] as const;
 })();
