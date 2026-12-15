@@ -2,9 +2,7 @@ import { useAtomValue } from "jotai";
 import {
   completedSlotAtom,
   finalizedSlotAtom,
-  isAlpenglowAtom,
   notarizedSlotAtom,
-  optimisticallyConfirmedSlotAtom,
   rootSlotAtom,
 } from "../../../api/atoms";
 import type { SlotLevel } from "../../../api/types";
@@ -14,36 +12,22 @@ import type { SlotLevel } from "../../../api/types";
  * slot query.
  */
 export function useSlotLevel(slot: number, skipped: boolean): SlotLevel {
-  const isAlpenglow = useAtomValue(isAlpenglowAtom);
-  const rootSlot = useAtomValue(rootSlotAtom);
   const completedSlot = useAtomValue(completedSlotAtom);
-  const optimisticallyConfirmedSlot = useAtomValue(
-    optimisticallyConfirmedSlotAtom,
-  );
   const notarizedSlot = useAtomValue(notarizedSlotAtom);
   const finalizedSlot = useAtomValue(finalizedSlotAtom);
+  const rootSlot = useAtomValue(rootSlotAtom);
 
-  if (isAlpenglow) {
-    if (finalizedSlot !== undefined && slot <= finalizedSlot) {
-      return skipped ? "skipped" : "finalized";
-    }
-    if (notarizedSlot !== undefined && slot <= notarizedSlot) {
-      return skipped ? "skip_notarized" : "notarized";
-    }
-    if (completedSlot !== undefined && slot <= completedSlot) {
-      return "completed";
-    }
-    return "incomplete";
+  if (skipped) {
+    return finalizedSlot !== undefined && slot <= finalizedSlot
+      ? "skipped"
+      : "skip_notarized";
   }
-
-  if (skipped) return "skipped";
   if (rootSlot !== undefined && slot <= rootSlot) return "rooted";
-  if (
-    optimisticallyConfirmedSlot !== undefined &&
-    slot <= optimisticallyConfirmedSlot
-  ) {
-    return "optimistically_confirmed";
+  if (notarizedSlot !== undefined && slot <= notarizedSlot) {
+    return "notarized";
   }
-  if (completedSlot !== undefined && slot <= completedSlot) return "completed";
+  if (completedSlot !== undefined && slot <= completedSlot) {
+    return "completed";
+  }
   return "incomplete";
 }

@@ -43,7 +43,6 @@ export const enum FilterEnum {
   MICROBLOCK,
   BUNDLE,
   LANDED,
-  SIMPLE,
   FEES,
   TIPS,
   CUS_CONSUMED,

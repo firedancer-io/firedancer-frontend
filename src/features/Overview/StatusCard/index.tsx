@@ -5,16 +5,12 @@ import CardStat from "../../../components/CardStat";
 import { useAtomValue } from "jotai";
 import styles from "./statusCard.module.css";
 import {
-  alpenglowVoteDistanceAtom,
   currentSlotAtom,
   epochAtom,
   slotDurationAtom,
-} from "../../../atoms";
-import {
-  isAlpenglowAtom,
   voteDistanceAtom,
-  voteStateAtom,
-} from "../../../api/atoms";
+} from "../../../atoms";
+import { voteStateAtom } from "../../../api/atoms";
 import {
   failureColor,
   headerColor,
@@ -28,6 +24,8 @@ import { useMemo } from "react";
 import Progress from "../../../components/Progress";
 import { getDurationText } from "../../../utils";
 import { Duration } from "luxon";
+
+const delinquentVoteDistance = 128;
 
 export default function StatusCard({ className }: { className?: string }) {
   return (
@@ -114,10 +112,7 @@ function NextEpochTimeText() {
 
 function VotingStatusText() {
   const voteState = useAtomValue(voteStateAtom);
-  const isAlpenglow = useAtomValue(isAlpenglowAtom);
-  const voteDistance = useAtomValue(
-    isAlpenglow ? alpenglowVoteDistanceAtom : voteDistanceAtom,
-  );
+  const voteDistance = useAtomValue(voteDistanceAtom);
 
   const voteColor = useMemo(() => {
     if (voteState === "voting") {
@@ -134,7 +129,10 @@ function VotingStatusText() {
     if (voteDistance == null) return undefined;
     if (voteState === "delinquent") return undefined;
 
-    const value = voteDistance > 150 ? "> 150" : voteDistance;
+    const value =
+      voteDistance > delinquentVoteDistance
+        ? `> ${delinquentVoteDistance}`
+        : voteDistance;
     return `${value} behind`;
   }, [voteDistance, voteState]);
 

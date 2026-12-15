@@ -211,11 +211,6 @@ export const filterLandedDataAtom = booleanFilterChartDataAtom(
   landedFilter,
 );
 
-export const filterSimpleDataAtom = booleanFilterChartDataAtom(
-  "simple",
-  (transactions, idx) => !!transactions.txn_is_simple_vote?.[idx],
-);
-
 export const filterArrivalDataAtom = filterChartDataAtom(
   "arrival",
   (transactions, idx, { min, max }: { min?: number; max: number }) => {

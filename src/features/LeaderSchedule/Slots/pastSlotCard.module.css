@@ -4,7 +4,7 @@
   background: #151b25;
   padding: 9px 10px 5px 10px;
 
-  &.late-vote {
+  &.missed-vote {
     border: 1px solid #2f1e7c;
     background: #120f2e;
   }

@@ -11,7 +11,6 @@ export interface Durations {
 }
 
 export interface CuStats {
-  vote: number;
   bundle: number;
   other: number;
 }

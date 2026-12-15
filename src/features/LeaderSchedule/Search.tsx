@@ -13,14 +13,14 @@ import { setSearchLeaderSlotsAtom, searchLeaderSlotsAtom } from "./atoms";
 import { useMount } from "react-use";
 import {
   leaderSlotsAtom,
-  myLateOrMissedVoteSlotsAtom,
+  missedVoteSlotsAtom,
   skipRateAtom,
   slotOverrideAtom,
 } from "../../atoms";
 import { useDebouncedCallback } from "use-debounce";
 import NextSlotStatus from "../Overview/SlotPerformance/NextSlotStatus";
 import styles from "./search.module.css";
-import { isAlpenglowAtom, skippedSlotsAtom } from "../../api/atoms";
+import { skippedSlotsAtom } from "../../api/atoms";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import * as Toggle from "@radix-ui/react-toggle";
 import { SearchTypeEnum } from "../../routes/leaderSchedule";
@@ -100,7 +100,7 @@ export default function Search() {
       </Box>
 
       <MySlots resetSearchText={reset} />
-      <LateVoteSlots resetSearchText={reset} />
+      <MissedVoteSlots resetSearchText={reset} />
       <SkippedSlots resetSearchText={reset} />
       <SkipRate />
       <Box flexGrow="1" />
@@ -264,80 +264,69 @@ function SkippedSlots({ resetSearchText }: SkippedSlotsProps) {
   );
 }
 
-interface LateVoteSlotsProps {
+interface MissedVoteSlotsProps {
   resetSearchText: () => void;
 }
 
-function LateVoteSlots({ resetSearchText }: LateVoteSlotsProps) {
-  const isAlpenglow = useAtomValue(isAlpenglowAtom);
-  const voteSlots = useAtomValue(myLateOrMissedVoteSlotsAtom);
+function MissedVoteSlots({ resetSearchText }: MissedVoteSlotsProps) {
+  const missedVoteSlots = useAtomValue(missedVoteSlotsAtom);
   const setSearch = useSetAtom(searchLeaderSlotsAtom);
   const setSlotOverride = useSetAtom(slotOverrideAtom);
 
   const { searchType, setSearchType } = useSearchTypeSearchParam();
 
-  const slotCount = voteSlots.size;
+  const slotCount = missedVoteSlots.size;
 
-  const lateVoteLeaderSlots = useMemo(() => {
+  const missedVoteLeaderSlots = useMemo(() => {
     return Array.from(
-      new Set([...voteSlots].map((slot) => getSlotGroupLeader(slot))),
+      new Set([...missedVoteSlots].map((slot) => getSlotGroupLeader(slot))),
     );
-  }, [voteSlots]);
+  }, [missedVoteSlots]);
 
-  const setLateVoteSlots = useCallback(() => {
-    setSearch(lateVoteLeaderSlots);
-  }, [setSearch, lateVoteLeaderSlots]);
+  const setMissedVoteSlots = useCallback(() => {
+    setSearch(missedVoteLeaderSlots);
+  }, [setSearch, missedVoteLeaderSlots]);
 
   useEffect(() => {
-    if (searchType === SearchTypeEnum.lateVoteSlots) {
-      setSearch(lateVoteLeaderSlots);
+    if (searchType === SearchTypeEnum.missedVoteSlots) {
+      setSearch(missedVoteLeaderSlots);
     }
     // On mount / data load
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lateVoteLeaderSlots, setSearch]);
+  }, [missedVoteLeaderSlots, setSearch]);
 
   const handleClick = () => {
     resetSearchText();
 
     setSlotOverride(undefined);
 
-    if (searchType === SearchTypeEnum.lateVoteSlots) {
+    if (searchType === SearchTypeEnum.missedVoteSlots) {
       setSearchType(SearchTypeEnum.text);
     } else {
-      setSearchType(SearchTypeEnum.lateVoteSlots);
-      setLateVoteSlots();
+      setSearchType(SearchTypeEnum.missedVoteSlots);
+      setMissedVoteSlots();
     }
   };
 
-  const isSelected = searchType === SearchTypeEnum.lateVoteSlots;
+  const isSelected = searchType === SearchTypeEnum.missedVoteSlots;
   const isDisabled = !slotCount;
 
-  const tooltip = isAlpenglow
-    ? "Number of slots this validator's vote missed the reward certificate for in the current epoch. Toggle to filter"
-    : "Number of slots this validator has voted late in the current epoch. Toggle to filter";
-
   return (
-    <Tooltip content={tooltip}>
+    <Tooltip content="Number of slots this validator's vote missed the reward certificate for in the current epoch. Toggle to filter">
       <div>
         <Reset>
           <Toggle.Root
             className={clsx(
               styles.searchButton,
-              styles.lateVoteSlots,
+              styles.missedVoteSlots,
               isDisabled && styles.disabled,
             )}
             onClick={handleClick}
-            aria-label={
-              isAlpenglow
-                ? "Toggle missed vote slots"
-                : "Toggle late vote slots"
-            }
+            aria-label="Toggle missed vote slots"
             pressed={isSelected}
             disabled={isDisabled}
           >
-            <Text className={styles.label}>
-              {isAlpenglow ? "My Missed Votes" : "My Late Votes"}
-            </Text>
+            <Text className={styles.label}>My Missed Votes</Text>
             <Text>{slotCount}</Text>
           </Toggle.Root>
         </Reset>

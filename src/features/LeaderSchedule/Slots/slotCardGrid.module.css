@@ -1,7 +1,7 @@
 .grid {
   display: grid;
   grid:
-    auto-flow / minMax(80px, auto) minMax(70px, auto) minMax(80px, auto)
+    auto-flow / minMax(60px, auto) minMax(70px, auto) minMax(80px, auto)
     minMax(70px, auto) minMax(70px, auto) minMax(80px, auto)
     minMax(149px, auto);
   overflow-x: auto;
@@ -13,13 +13,6 @@
   scrollbar-width: thin;
   scrollbar-color: #cbcbcb20 #cbcbcb01;
   width: 100%;
-
-  &.alpenglow-grid {
-    grid:
-      auto-flow / minMax(60px, auto) minMax(70px, auto) minMax(80px, auto)
-      minMax(70px, auto) minMax(70px, auto) minMax(80px, auto)
-      minMax(149px, auto);
-  }
 }
 
 .header-text {
@@ -28,13 +21,13 @@
   padding: 3px 0;
 }
 
-.vote-latency-header {
-  color: var(--vote-latency-color);
+.rewarded-header {
+  color: var(--vote-rewarded-color);
 }
 .votes-header {
   color: var(--votes-color);
 }
-.non-votes-header {
+.txns-header {
   color: var(--success-color);
 }
 .fees-header {

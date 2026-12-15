@@ -2,21 +2,14 @@ import { Flex, Tooltip } from "@radix-ui/themes";
 import { useAtomValue } from "jotai";
 import { memo, useRef, useState } from "react";
 import { getSlotStatus, slotDurationAtom } from "../atoms";
-import { isAlpenglowAtom } from "../api/atoms";
 import { buildStyles, CircularProgressbar } from "react-circular-progressbar";
 import { useRafLoop } from "react-use";
 
 import processedIcon from "../assets/check_outline.svg";
-import processedSkippedIcon from "../assets/check_outline_skipped.svg";
-import optimisticalyConfirmedIcon from "../assets/check_fill.svg";
-import optimisticalyConfirmedSkippedIcon from "../assets/check_fill_skipped.svg";
-import rootedIcon from "../assets/rooted.svg";
-import rootedSkippedIcon from "../assets/rooted_skipped.svg";
 import finalizedIcon from "../assets/finalized.svg";
 import finalizedSkippedIcon from "../assets/finalized_skipped.svg";
 import notarizedIcon from "../assets/notarized.svg";
 import notarizedSkippedIcon from "../assets/notarized_skipped.svg";
-import skippedIcon from "../assets/skipped.svg";
 
 import {
   circularProgressPathColor,
@@ -34,70 +27,28 @@ interface SlotStatusIconProps {
   slot: number;
   isCurrent: boolean;
   size: IconSize;
-  isSkipped?: boolean;
 }
 
-export function SlotStatusIcon({
-  slot,
-  isCurrent,
-  size,
-  isSkipped,
-}: SlotStatusIconProps) {
+export function SlotStatusIcon({ slot, isCurrent, size }: SlotStatusIconProps) {
   const status = useAtomValue(getSlotStatus(slot));
 
-  return (
-    <StatusIcon
-      status={status}
-      isCurrent={isCurrent}
-      size={size}
-      isSkipped={isSkipped}
-    />
-  );
+  return <StatusIcon status={status} isCurrent={isCurrent} size={size} />;
 }
 
-function getIconInfo(
-  status: SlotLevel,
-  isAlpenglow: boolean | undefined,
-  isSkipped: boolean | undefined,
-): IconInfo | null {
-  const skipSuffix = isSkipped ? " (skipped)" : "";
+function getIconInfo(status: SlotLevel): IconInfo | null {
   switch (status) {
     case "incomplete":
-      return isSkipped ? { src: skippedIcon, alt: "Slot was skipped" } : null;
+      return null;
     case "completed":
-      return {
-        src: isSkipped ? processedSkippedIcon : processedIcon,
-        alt:
-          (isAlpenglow ? "Slot was replayed" : "Slot was processed") +
-          skipSuffix,
-      };
-    case "optimistically_confirmed":
-      return {
-        src: isSkipped
-          ? optimisticalyConfirmedSkippedIcon
-          : optimisticalyConfirmedIcon,
-        alt: "Slot was optimistically confirmed" + skipSuffix,
-      };
+      return { src: processedIcon, alt: "Slot was replayed" };
     case "notarized":
+      return { src: notarizedIcon, alt: "Slot was notarized" };
     case "skip_notarized":
-      return {
-        src: isSkipped ? notarizedSkippedIcon : notarizedIcon,
-        alt: "Slot was notarized" + skipSuffix,
-      };
+      return { src: notarizedSkippedIcon, alt: "Slot was notarized (skipped)" };
     case "rooted":
-    case "finalized":
+      return { src: finalizedIcon, alt: "Slot was finalized" };
     case "skipped":
-      return {
-        src: isSkipped
-          ? isAlpenglow
-            ? finalizedSkippedIcon
-            : rootedSkippedIcon
-          : isAlpenglow
-            ? finalizedIcon
-            : rootedIcon,
-        alt:
-          (isAlpenglow ? "Slot was finalized" : "Slot was rooted") + skipSuffix,
-      };
+      return { src: finalizedSkippedIcon, alt: "Slot was finalized (skipped)" };
   }
 }
 
@@ -105,20 +56,16 @@ interface StatusIconProps {
   status: SlotLevel;
   isCurrent: boolean;
   size: IconSize;
-  isSkipped?: boolean;
 }
 
 export const StatusIcon = memo(function StatusIcon({
   status,
   isCurrent,
   size,
-  isSkipped,
 }: StatusIconProps) {
-  const isAlpenglow = useAtomValue(isAlpenglowAtom);
-
   if (isCurrent) return <LoadingIcon size={size} />;
 
-  const info = getIconInfo(status, isAlpenglow, isSkipped);
+  const info = getIconInfo(status);
   if (!info) return <PlaceholderIcon size={size} />;
 
   return (

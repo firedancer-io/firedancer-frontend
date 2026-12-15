@@ -1,12 +1,9 @@
-import { useAtomValue } from "jotai";
-import { isAlpenglowAtom } from "../../../../api/atoms";
 import { Grid, Text } from "@radix-ui/themes";
 import { useSlotTransactionsContext } from "../../SlotTransactionsContext";
 import {
   computeUnitsColor,
   headerColor,
-  nonVoteColor,
-  votesColor,
+  successColor,
 } from "../../../../colors";
 import { SlotDetailsSubSection } from "../SlotDetailsSubSection";
 import styles from "../detailedSlotStats.module.css";
@@ -15,13 +12,12 @@ import { gridGapX, gridGapY } from "../consts";
 const bundleColor = headerColor;
 
 export default function ComputeUnitStats() {
-  const isAlpenglow = useAtomValue(isAlpenglowAtom);
   const { computeUnitStats: stats } = useSlotTransactionsContext() ?? {};
 
   if (!stats) return;
 
-  const totalCus = stats.vote + stats.bundle + stats.other;
-  const maxCus = Math.max(stats.vote, stats.bundle, stats.other);
+  const totalCus = stats.bundle + stats.other;
+  const maxCus = Math.max(stats.bundle, stats.other);
 
   return (
     <SlotDetailsSubSection title="Consumed Compute Units">
@@ -30,15 +26,6 @@ export default function ComputeUnitStats() {
         gapX={gridGapX}
         gapY={gridGapY}
       >
-        {!isAlpenglow && (
-          <CuStatRow
-            label="Vote"
-            cus={stats.vote}
-            totalCus={totalCus}
-            maxCus={maxCus}
-            pctColor={votesColor}
-          />
-        )}
         <CuStatRow
           label="Bundle"
           cus={stats.bundle}
@@ -51,7 +38,7 @@ export default function ComputeUnitStats() {
           cus={stats.other}
           totalCus={totalCus}
           maxCus={maxCus}
-          pctColor={nonVoteColor}
+          pctColor={successColor}
         />
       </Grid>
     </SlotDetailsSubSection>
