@@ -819,7 +819,6 @@ export const epochNewSchema = z.object({
   start_slot: z.number(),
   end_slot: z.number(),
   epoch_schedule: epochScheduleConfigSchema.nullable(),
-  excluded_stake_lamports: z.coerce.bigint(),
   staked_pubkeys: z.string().array(),
   staked_lamports: z.coerce.bigint().array(),
   leader_slots: z.number().array(),
