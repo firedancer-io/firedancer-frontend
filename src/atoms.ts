@@ -21,7 +21,7 @@ import type {
   SlotResponse,
   SupermajorityEpoch,
 } from "./api/types";
-import { clamp, merge } from "lodash";
+import { clamp } from "lodash";
 import {
   getDurationText,
   getLeaderSlots,
@@ -477,11 +477,7 @@ export const updatePeersAtom = atom(null, (_, set, peers?: Peer[]) => {
 
   set(peersAtom, (draft) => {
     for (const peer of peers) {
-      if (draft[peer.identity_pubkey]) {
-        draft[peer.identity_pubkey] = merge(draft[peer.identity_pubkey], peer);
-      } else {
-        draft[peer.identity_pubkey] = peer;
-      }
+      draft[peer.identity_pubkey] = peer;
     }
   });
 });
@@ -502,7 +498,7 @@ export const removePeersAtom = atom(null, (_, set, peers?: PeerRemove[]) => {
   setTimeout(() => {
     set(peersAtom, (draft) => {
       for (const peer of peers) {
-        if (draft[peer.identity_pubkey]) {
+        if (draft[peer.identity_pubkey]?.removed) {
           delete draft[peer.identity_pubkey];
         }
       }
