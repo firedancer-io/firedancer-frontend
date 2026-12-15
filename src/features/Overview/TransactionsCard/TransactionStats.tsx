@@ -1,14 +1,8 @@
 import { Flex } from "@radix-ui/themes";
 import CardStat from "../../../components/CardStat";
 import { useAtomValue } from "jotai";
-import { estimatedTpsAtom, isAlpenglowAtom } from "../../../api/atoms";
-import {
-  failureColor,
-  headerColor,
-  nonVoteColor,
-  votesColor,
-} from "../../../colors";
-import styles from "./transactionsStats.module.css";
+import { estimatedTpsAtom } from "../../../api/atoms";
+import { failureColor, headerColor, successColor } from "../../../colors";
 
 const formatTps = (value?: number) =>
   value?.toLocaleString(undefined, {
@@ -17,38 +11,28 @@ const formatTps = (value?: number) =>
   }) ?? "-";
 
 export default function TransactionStats() {
-  const isAlpenglow = useAtomValue(isAlpenglowAtom);
   const tps = useAtomValue(estimatedTpsAtom);
   return (
     <Flex direction="column" gap="2" minWidth="100px">
       <CardStat
         label="Total TPS"
-        value={formatTps(tps?.total)}
+        value={formatTps(tps && tps.success + tps.failed)}
         valueColor={headerColor}
         valueSize="medium"
       />
       <Flex gap="4" wrap="wrap">
         <CardStat
-          label={isAlpenglow ? "Success" : "Non-vote TPS Success"}
+          label="Success"
           value={formatTps(tps?.success)}
-          valueColor={nonVoteColor}
+          valueColor={successColor}
           valueSize="small"
         />
         <CardStat
-          label={isAlpenglow ? "Fail" : "Non-vote TPS Fail"}
+          label="Fail"
           value={formatTps(tps?.failed)}
           valueColor={failureColor}
           valueSize="small"
         />
-        {!isAlpenglow && (
-          <CardStat
-            label="Vote TPS"
-            value={formatTps(tps?.vote)}
-            valueColor={votesColor}
-            valueSize="small"
-            className={styles.voteTps}
-          />
-        )}
       </Flex>
     </Flex>
   );

@@ -27,8 +27,8 @@ export function createTpsBuffer(): TpsBuffer {
       if (!deltaOnly) points = [];
 
       for (const h of history) {
-        const [total, vote, success, failed] = h.values;
-        points.push({ ts: h.ts, tps: { total, vote, success, failed } });
+        const [success, failed] = h.values;
+        points.push({ ts: h.ts, tps: { success, failed } });
       }
 
       const newest = points[points.length - 1];
@@ -42,7 +42,10 @@ export function createTpsBuffer(): TpsBuffer {
       while (points.length > 1 && points[1].ts < windowStart) points.shift();
 
       maxTotalY = points.reduce(
-        (max, p) => (p.ts >= windowStart ? Math.max(max, p.tps.total) : max),
+        (max, p) =>
+          p.ts >= windowStart
+            ? Math.max(max, p.tps.success + p.tps.failed)
+            : max,
         0,
       );
     },

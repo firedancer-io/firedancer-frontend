@@ -536,14 +536,6 @@ export function formatTimeNanos(
   return { inMillis, inNanos };
 }
 
-export function hasLateVote(publish: SlotPublish) {
-  if (publish.level !== "rooted") return false;
-  if (publish.is_voter === false) return false;
-  if (publish.vote_latency_exact === undefined) return false;
-  if (publish.skipped) return false;
-  return publish.vote_latency_exact === null || publish.vote_latency_exact > 1;
-}
-
 export function hasMissedVote(publish: SlotPublish) {
   return publish.is_voter && publish.vote_rewarded === false;
 }

@@ -3,8 +3,7 @@ import { useMeasure, useRafLoop } from "react-use";
 import {
   regularTextColor,
   transactionFailedPathColor,
-  transactionNonVotePathColor,
-  transactionVotePathColor,
+  transactionSuccessPathColor,
 } from "../../../colors";
 import { tpsRenderWindowMs as WINDOW_MS } from "../../../api/worker/cache/consts";
 import { tpsBuffer } from "./tpsBuffer";
@@ -44,9 +43,8 @@ export default function Chart() {
     const yRatio = (height - TOP_PADDING) / maxTotalY;
     const points = data.map((p) => ({
       x: width * (1 - (now - p.ts) / WINDOW_MS),
-      voteY: p.tps.vote * yRatio,
-      failedY: (p.tps.failed + p.tps.vote) * yRatio,
-      successY: (p.tps.success + p.tps.failed + p.tps.vote) * yRatio,
+      failedY: p.tps.failed * yRatio,
+      successY: (p.tps.success + p.tps.failed) * yRatio,
     }));
 
     drawArea(
@@ -55,10 +53,9 @@ export default function Chart() {
       width,
       height,
       "successY",
-      transactionNonVotePathColor,
+      transactionSuccessPathColor,
     );
     drawArea(ctx, points, width, height, "failedY", transactionFailedPathColor);
-    drawArea(ctx, points, width, height, "voteY", transactionVotePathColor);
 
     drawPeakLine(ctx, width, height, maxTotalY * yRatio, maxTotalY);
   });
@@ -72,7 +69,6 @@ export default function Chart() {
 
 type Point = {
   x: number;
-  voteY: number;
   failedY: number;
   successY: number;
 };

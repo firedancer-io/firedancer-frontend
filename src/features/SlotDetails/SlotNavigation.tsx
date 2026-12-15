@@ -287,12 +287,7 @@ function SlotNavItem({
       disabled={isDisabled}
     >
       <Text>{slot}</Text>
-      <SlotStatusIcon
-        isCurrent={false}
-        slot={slot}
-        size="large"
-        isSkipped={isSkipped}
-      />
+      <SlotStatusIcon isCurrent={false} slot={slot} size="large" />
     </Link>
   );
 }

@@ -26,8 +26,7 @@ export const navButtonTextColor = "#F7F7F7";
 export const navButtonInactiveTextColor = headerLabelTextColor;
 
 export const votesColor = "#557AE0";
-export const nonVoteColor = successColor;
-export const voteLatencyColor = "#9982f0";
+export const voteRewardedColor = "#9982f0";
 
 export const progressGutterBackgroundColor = "#303134";
 export const progressBackgroundColor = "#37a4bc";
@@ -148,8 +147,7 @@ export const slotTimelineTextColor = "#b1b1b1";
 export const voteDistanceColor = "#7b837c";
 export const programCacheColor = "#eee";
 
-export const transactionNonVotePathColor = "#006851";
-export const transactionVotePathColor = "#19307C";
+export const transactionSuccessPathColor = "#006851";
 export const transactionFailedPathColor = "#743F4D";
 export const transactionAxisTextColor = "#919191";
 

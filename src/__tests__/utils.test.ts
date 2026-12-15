@@ -1,15 +1,6 @@
 import { expect, describe, it } from "vitest";
-import {
-  formatSIBytes,
-  formatTimeNanos,
-  getDurationText,
-  hasLateVote,
-} from "../utils";
+import { formatSIBytes, formatTimeNanos, getDurationText } from "../utils";
 import { Duration } from "luxon";
-import type { z } from "zod";
-import type { towerSlotPublishSchema } from "../api/entities";
-
-type TowerSlotPublish = z.infer<typeof towerSlotPublishSchema>;
 
 describe("formatSIBytes", () => {
   describe("auto unit selection", () => {
@@ -340,77 +331,5 @@ describe("formatTimeNanos", () => {
       inMillis: "Dec 4, 11:47:05.356 PM UTC",
       inNanos: "Dec 4, 11:47:05.356640223 PM UTC",
     });
-  });
-});
-
-describe("hasLateVote", () => {
-  const exactPublish = (
-    overrides: Partial<TowerSlotPublish>,
-  ): TowerSlotPublish => ({
-    slot: 1,
-    mine: false,
-    skipped: false,
-    level: "rooted",
-    success_transaction_cnt: null,
-    failed_transaction_cnt: null,
-    success_vote_transaction_cnt: null,
-    failed_vote_transaction_cnt: null,
-    priority_fee: null,
-    transaction_fee: null,
-    tips: null,
-    max_compute_units: null,
-    compute_units: null,
-    duration_nanos: null,
-    completed_time_nanos: null,
-    vote_latency_exact: null,
-    is_voter: true,
-    vote_rewarded: null,
-    vote_count: null,
-    ...overrides,
-  });
-
-  it("exact: voter with discounted latency > 1 is late", () => {
-    expect(hasLateVote(exactPublish({ vote_latency_exact: 2 }))).toBeTruthy();
-  });
-
-  it("exact: voter with discounted latency 1 is not late", () => {
-    expect(hasLateVote(exactPublish({ vote_latency_exact: 1 }))).toBeFalsy();
-  });
-
-  it("exact: voter that never voted is late", () => {
-    expect(
-      hasLateVote(exactPublish({ vote_latency_exact: null })),
-    ).toBeTruthy();
-  });
-
-  it("exact: non-voter is never late", () => {
-    expect(
-      hasLateVote(exactPublish({ is_voter: false, vote_latency_exact: null })),
-    ).toBeFalsy();
-    expect(
-      hasLateVote(
-        exactPublish({
-          is_voter: false,
-          vote_latency_exact: 3,
-        }),
-      ),
-    ).toBeFalsy();
-  });
-
-  it("exact: skipped slot is not late", () => {
-    expect(
-      hasLateVote(exactPublish({ skipped: true, vote_latency_exact: null })),
-    ).toBeFalsy();
-  });
-
-  it("exact: non-rooted is not late", () => {
-    expect(
-      hasLateVote(
-        exactPublish({
-          level: "optimistically_confirmed",
-          vote_latency_exact: 5,
-        }),
-      ),
-    ).toBeFalsy();
   });
 });

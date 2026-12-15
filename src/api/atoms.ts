@@ -5,7 +5,6 @@ import type {
   CommitHash,
   IdentityKey,
   RootSlot,
-  OptimisticallyConfirmedSlot,
   NotarizedSlot,
   CompletedSlot,
   EstimatedSlot,
@@ -18,7 +17,6 @@ import type {
   SkippedSlots,
   Tile,
   VoteState,
-  VoteDistance,
   BlockEngineUpdate,
   VoteBalance,
   ScheduleStrategy,
@@ -43,7 +41,6 @@ import type {
   Health,
   AccountsStats,
   VoteCommission,
-  IsAlpenglow,
   FinalizedSlot,
 } from "./types";
 import { rafAtom } from "../atomUtils";
@@ -81,10 +78,6 @@ export const voteCommissionAtom = atom<VoteCommission | undefined>(undefined);
 export const voteBalanceAtom = atom<VoteBalance | undefined>(undefined);
 
 export const rootSlotAtom = atom<RootSlot | undefined>(undefined);
-
-export const optimisticallyConfirmedSlotAtom = atom<
-  OptimisticallyConfirmedSlot | undefined
->(undefined);
 
 export const notarizedSlotAtom = atom<NotarizedSlot | undefined>(undefined);
 
@@ -195,8 +188,6 @@ export const gossipPeersCellUpdateAtom = atom<
 
 export const voteStateAtom = atom<VoteState | undefined>(undefined);
 
-export const voteDistanceAtom = atom<VoteDistance | undefined>(undefined);
-
 export const skippedSlotsAtom = atom<SkippedSlots | undefined>(undefined);
 
 export const blockEngineAtom = atom<BlockEngineUpdate | undefined>(undefined);
@@ -208,6 +199,5 @@ export const liveProgramCacheAtom = atom<LiveProgramCache | undefined>(
 );
 
 export const healthAtom = atom<Health | undefined>(undefined);
-export const isAlpenglowAtom = atom<IsAlpenglow | undefined>(undefined);
 
 export const accountsStatsAtom = atom<AccountsStats | undefined>(undefined);

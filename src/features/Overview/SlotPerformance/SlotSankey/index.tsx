@@ -9,7 +9,6 @@ import {
   selectedSlotAtom,
 } from "../atoms";
 import type { TxnWaterfall, TxnWaterfallOut } from "../../../../api/types";
-import { isAlpenglowAtom } from "../../../../api/atoms";
 import { Flex, Spinner, Text } from "@radix-ui/themes";
 import {
   droppedSlotNodes,
@@ -25,13 +24,12 @@ import { sum } from "lodash";
 import { useSlotQueryResponseDetailed } from "../../../../hooks/useSlotQuery";
 import {
   failureColor,
-  nonVoteColor,
+  successColor,
   sankeyBaseLabelColor,
   sankeyDroppedLinkColor,
   sankeyIncomingLinkColor,
   sankeyRetainedLinkColor,
   secondaryTextColor,
-  votesColor,
 } from "../../../../colors";
 
 function getGetValue({
@@ -131,10 +129,7 @@ function getSharedLinks(
     waterfall.in.quic + waterfall.in.udp - getNetOut(waterfall.out);
   const verificationCount = quicCount - getQuicOut(waterfall.out);
   const dedupCount =
-    waterfall.in.block_engine +
-    waterfall.in.gossip +
-    verificationCount -
-    getVerifyOut(waterfall.out);
+    waterfall.in.block_engine + verificationCount - getVerifyOut(waterfall.out);
   const resolvCount = dedupCount - getDedupOut(waterfall.out);
   const packCount =
     resolvRetainedIn +
@@ -200,11 +195,6 @@ function getSharedLinks(
       source: SlotNode.QUIC,
       target: SlotNode.Verification,
       value: getValue(verificationCount),
-    },
-    {
-      source: SlotNode.IncGossip,
-      target: SlotNode.Verification,
-      value: getValue(waterfall.in.gossip),
     },
     {
       source: SlotNode.IncBlockEngine,
@@ -388,36 +378,22 @@ function getHistoricalLinks(
   waterfall: TxnWaterfall,
   displayType: DisplayType,
   durationNanos?: number | null,
-  successfulVoteTransactions?: number | null,
-  failedVoteTransactions?: number | null,
   successfulTransactions?: number | null,
   failedTransactions?: number | null,
 ) {
   const totalIncoming = sum(Object.values(waterfall.in));
   const getValue = getGetValue({ displayType, durationNanos, totalIncoming });
 
-  const votes =
-    (successfulVoteTransactions ?? 0) + (failedVoteTransactions ?? 0);
-
   return [
     ...getSharedLinks(waterfall, getValue),
-    ...(successfulVoteTransactions != null || failedVoteTransactions != null
-      ? [
-          {
-            source: SlotNode.SlotEnd,
-            target: SlotNode.Votes,
-            value: getValue(votes),
-          },
-        ]
-      : []),
     {
       source: SlotNode.SlotEnd,
-      target: SlotNode.NonVoteFailure,
+      target: SlotNode.TxnFailure,
       value: getValue(failedTransactions ?? 0),
     },
     {
       source: SlotNode.SlotEnd,
-      target: SlotNode.NonVoteSuccess,
+      target: SlotNode.TxnSuccess,
       value: getValue(successfulTransactions ?? 0),
     },
   ];
@@ -446,9 +422,8 @@ function getLinkColor(
     retainedSlotNodes.includes(link.target.id)
   )
     return sankeyRetainedLinkColor;
-  if (successfulSlotNodes.includes(link.target.id)) return nonVoteColor;
+  if (successfulSlotNodes.includes(link.target.id)) return successColor;
   if (failedSlotNodes.includes(link.target.id)) return failureColor;
-  if (link.target.id === SlotNode.Votes) return votesColor;
   if (droppedSlotNodes.includes(link.target.id)) return sankeyDroppedLinkColor;
 
   return undefined;
@@ -460,20 +435,13 @@ function getLabelFill(label: SlotNode, value: number): [string, string] {
   if (retainedSlotNodes.includes(label))
     return [sankeyBaseLabelColor, sankeyBaseLabelColor];
   if (successfulSlotNodes.includes(label))
-    return [sankeyBaseLabelColor, nonVoteColor];
+    return [sankeyBaseLabelColor, successColor];
   if (tileNodes.includes(label))
     return [secondaryTextColor, secondaryTextColor];
   if (droppedSlotNodes.includes(label) || failedSlotNodes.includes(label))
     return [sankeyBaseLabelColor, failureColor];
-  if (label === SlotNode.Votes) return [sankeyBaseLabelColor, votesColor];
 
   return [sankeyBaseLabelColor, sankeyBaseLabelColor];
-}
-
-function getTowerLabel(node: { id: SlotNode }): string {
-  if (node.id === SlotNode.NonVoteSuccess) return "Non-vote Success";
-  if (node.id === SlotNode.NonVoteFailure) return "Non-vote Failure";
-  return node.id;
 }
 
 export default function Container() {
@@ -485,7 +453,6 @@ export default function Container() {
 function SlotSankey({ slot }: { slot?: number }) {
   const displayType = useAtomValue(sankeyDisplayTypeAtom);
   const liveWaterfall = useAtomValue(liveWaterfallAtom);
-  const isAlpenglow = useAtomValue(isAlpenglowAtom);
 
   const query = useSlotQueryResponseDetailed(slot);
 
@@ -499,8 +466,6 @@ function SlotSankey({ slot }: { slot?: number }) {
           waterfall,
           displayType,
           query.response?.publish.duration_nanos,
-          query.response?.publish.success_vote_transaction_cnt,
-          query.response?.publish.failed_vote_transaction_cnt,
           query.response?.publish.success_transaction_cnt,
           query.response?.publish.failed_transaction_cnt,
         );
@@ -516,9 +481,7 @@ function SlotSankey({ slot }: { slot?: number }) {
     liveWaterfall,
     query.response?.publish.duration_nanos,
     query.response?.publish.failed_transaction_cnt,
-    query.response?.publish.failed_vote_transaction_cnt,
     query.response?.publish.success_transaction_cnt,
-    query.response?.publish.success_vote_transaction_cnt,
     query.response?.waterfall,
   ]);
 
@@ -565,7 +528,6 @@ function SlotSankey({ slot }: { slot?: number }) {
             enableLinkGradient
             labelPosition="outside"
             labelPadding={16}
-            label={isAlpenglow ? undefined : getTowerLabel}
             getLabelFill={getLabelFill}
             getLinkColor={getLinkColor}
             displayType={displayType}

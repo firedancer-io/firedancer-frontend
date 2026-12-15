@@ -91,7 +91,7 @@ export const tileTypeSchema = z.enum([
   "repair",
   "replay",
   "execrp",
-  "tower",
+  "votor",
   "txsend",
   "sign",
   "rpc",
@@ -118,7 +118,6 @@ export const voteBalanceSchema = z.coerce.bigint();
 
 export const rootSlotSchema = z.number();
 
-export const optimisticallyConfirmedSlotSchema = z.number();
 export const notarizedSlotSchema = z.number();
 export const finalizedSlotSchema = z.number();
 
@@ -141,36 +140,10 @@ export const activeForkCountSchema = z.number();
 
 export const estimatedSlotDurationSchema = z.number();
 
-export const towerEstimatedTpsSchema = z
-  .object({
-    total: z.number(),
-    vote: z.number(),
-    nonvote_success: z.number(),
-    nonvote_failed: z.number(),
-  })
-  .transform(({ total, vote, nonvote_success, nonvote_failed }) => ({
-    total,
-    vote,
-    success: nonvote_success,
-    failed: nonvote_failed,
-  }));
-
-export const alpenglowEstimatedTpsSchema = z
-  .object({
-    success: z.number(),
-    failed: z.number(),
-  })
-  .transform(({ success, failed }) => ({
-    total: success + failed,
-    vote: 0,
-    success,
-    failed,
-  }));
-
-export const estimatedTpsSchema = z.union([
-  towerEstimatedTpsSchema,
-  alpenglowEstimatedTpsSchema,
-]);
+export const estimatedTpsSchema = z.object({
+  success: z.number(),
+  failed: z.number(),
+});
 
 export const liveNetworkMetricsSchema = z.object({
   ingress: z.array(z.number()),
@@ -233,7 +206,6 @@ export const txnWaterfallInSchema = z.object({
   resolv_retained: z.number(),
   quic: z.number(),
   udp: z.number(),
-  gossip: z.number(),
   block_engine: z.number(),
 });
 
@@ -431,7 +403,6 @@ export const slotTransactionsSchema = z.object({
   txn_tips: z.coerce.bigint().array(),
   txn_error_code: z.number().array(),
   txn_from_bundle: z.boolean().array(),
-  txn_is_simple_vote: z.boolean().array().optional(),
   txn_bank_idx: z.number().array(),
   txn_load_start_timestamps_nanos: z.coerce.bigint().array(),
   txn_check_start_timestamps_nanos: z.coerce.bigint().array(),
@@ -446,15 +417,7 @@ export const slotTransactionsSchema = z.object({
   txn_source_tpu: z.string().array(),
 });
 
-export const towerSlotLevelSchema = z.enum([
-  "incomplete",
-  "completed",
-  "optimistically_confirmed",
-  "rooted",
-  "finalized",
-]);
-
-export const alpenglowSlotLevelSchema = z.enum([
+export const slotLevelSchema = z.enum([
   "incomplete",
   "completed",
   "notarized",
@@ -463,51 +426,19 @@ export const alpenglowSlotLevelSchema = z.enum([
   "skipped",
 ]);
 
-export const slotLevelSchema = z.union([
-  towerSlotLevelSchema,
-  alpenglowSlotLevelSchema,
-]);
-
-const slotPublishBaseSchema = z.object({
-  slot: z.number(),
-  mine: z.boolean(),
-  priority_fee: z.coerce.bigint().nullable(),
-  transaction_fee: z.coerce.bigint().nullable(),
-  tips: z.coerce.bigint().nullable(),
-  max_compute_units: z.number().nullable(),
-  compute_units: z.number().nullable(),
-  duration_nanos: z.number().nullable(),
-  completed_time_nanos: z.coerce.bigint().nullable(),
-  is_voter: z.boolean().nullable().optional(),
-});
-
-export const towerSlotPublishSchema = slotPublishBaseSchema
-  .extend({
-    level: towerSlotLevelSchema,
-    skipped: z.boolean(),
-    success_nonvote_transaction_cnt: z.number().nullable(),
-    failed_nonvote_transaction_cnt: z.number().nullable(),
-    success_vote_transaction_cnt: z.number().nullable(),
-    failed_vote_transaction_cnt: z.number().nullable(),
-    vote_latency_exact: z.number().nullable().optional(),
-  })
-  .transform(
-    ({
-      success_nonvote_transaction_cnt,
-      failed_nonvote_transaction_cnt,
-      ...p
-    }) => ({
-      ...p,
-      success_transaction_cnt: success_nonvote_transaction_cnt,
-      failed_transaction_cnt: failed_nonvote_transaction_cnt,
-      vote_rewarded: null,
-      vote_count: null,
-    }),
-  );
-
-export const alpenglowSlotPublishSchema = slotPublishBaseSchema
-  .extend({
-    level: alpenglowSlotLevelSchema,
+export const slotPublishSchema = z
+  .object({
+    slot: z.number(),
+    mine: z.boolean(),
+    priority_fee: z.coerce.bigint().nullable(),
+    transaction_fee: z.coerce.bigint().nullable(),
+    tips: z.coerce.bigint().nullable(),
+    max_compute_units: z.number().nullable(),
+    compute_units: z.number().nullable(),
+    duration_nanos: z.number().nullable(),
+    completed_time_nanos: z.coerce.bigint().nullable(),
+    is_voter: z.boolean().nullable().optional(),
+    level: slotLevelSchema,
     success_transaction_cnt: z.number().nullable(),
     failed_transaction_cnt: z.number().nullable(),
     notarization_kind: z.enum(["regular", "fallback"]).nullable().optional(),
@@ -521,49 +452,16 @@ export const alpenglowSlotPublishSchema = slotPublishBaseSchema
   .transform((p) => ({
     ...p,
     skipped: p.level === "skipped" || p.level === "skip_notarized",
-    success_vote_transaction_cnt: null,
-    failed_vote_transaction_cnt: null,
-    vote_latency_exact: undefined,
-  }));
-
-export const slotPublishSchema = z.union([
-  towerSlotPublishSchema,
-  alpenglowSlotPublishSchema,
-]);
-
-export const towerTpsSampleSchema = z
-  .tuple([
-    z.number(), // total
-    z.number(), // vote
-    z.number(), // nonvote_success
-    z.number(), // nonvote_failed
-  ])
-  .transform(([total, vote, nonvote_success, nonvote_failed]) => ({
-    total,
-    vote,
-    success: nonvote_success,
-    failed: nonvote_failed,
-  }));
-
-export const alpenglowTpsSampleSchema = z
-  .tuple([
-    z.number(), // success
-    z.number(), // failed
-  ])
-  .transform(([success, failed]) => ({
-    total: success + failed,
-    vote: 0,
-    success,
-    failed,
   }));
 
 export const tpsHistorySchema = z.array(
-  z.union([towerTpsSampleSchema, alpenglowTpsSampleSchema]),
+  z.tuple([
+    z.number(), // success
+    z.number(), // failed
+  ]),
 );
 
 export const voteStateSchema = z.enum(["voting", "non-voting", "delinquent"]);
-
-export const voteDistanceSchema = z.number();
 
 export const skipRateSchema = z.object({
   epoch: z.number(),
@@ -627,8 +525,6 @@ export const healthSchema = z.object({
   builder: builderHealthSchema,
 });
 
-export const isAlpenglowSchema = z.boolean();
-
 export const summarySchema = z.discriminatedUnion("key", [
   summaryTopicSchema.extend({
     key: z.literal("ping"),
@@ -682,10 +578,6 @@ export const summarySchema = z.discriminatedUnion("key", [
   summaryTopicSchema.extend({
     key: z.literal("root_slot"),
     value: rootSlotSchema,
-  }),
-  summaryTopicSchema.extend({
-    key: z.literal("optimistically_confirmed_slot"),
-    value: optimisticallyConfirmedSlotSchema,
   }),
   summaryTopicSchema.extend({
     key: z.literal("notarized_slot"),
@@ -768,10 +660,6 @@ export const summarySchema = z.discriminatedUnion("key", [
     value: voteStateSchema,
   }),
   summaryTopicSchema.extend({
-    key: z.literal("vote_distance"),
-    value: voteDistanceSchema,
-  }),
-  summaryTopicSchema.extend({
     key: z.literal("skip_rate"),
     value: skipRateSchema,
   }),
@@ -801,7 +689,7 @@ export const summarySchema = z.discriminatedUnion("key", [
   }),
   summaryTopicSchema.extend({
     key: z.literal("is_alpenglow"),
-    value: isAlpenglowSchema,
+    value: z.boolean(),
   }),
 ]);
 
@@ -985,7 +873,6 @@ const tsTileTimersSchema = z.object({
 export const schedulerCountsSchema = z.object({
   timestamp_nanos: z.coerce.bigint(),
   regular: z.number(),
-  votes: z.number(),
   conflicting: z.number(),
   bundles: z.number(),
   next_auction: z.number().optional(),
@@ -998,12 +885,10 @@ const writeAcctCostSchema = z.object({
 
 const slotLimitsSchema = z.object({
   used_total_block_cost: z.number(),
-  used_total_vote_cost: z.number(),
   used_account_write_costs: writeAcctCostSchema.array(),
   used_total_bytes: z.number(),
   used_total_microblocks: z.number(),
   max_total_block_cost: z.number(),
-  max_total_vote_cost: z.number(),
   max_account_write_cost: z.number(),
   max_total_bytes: z.number(),
   max_total_microblocks: z.number(),
@@ -1016,8 +901,6 @@ const slotScheduleStatsSchema = z.object({
   end_slot_schedule_counts: z.number().array(),
   pending_smallest_cost: z.number().nullable(),
   pending_smallest_bytes: z.number().nullable(),
-  pending_vote_smallest_cost: z.number().nullable(),
-  pending_vote_smallest_bytes: z.number().nullable(),
 });
 
 export const slotResponseSchema = z.object({
@@ -1115,13 +998,6 @@ export const slotSchema = z.discriminatedUnion("key", [
   slotTopicSchema.extend({
     key: z.literal("live_shreds"),
     value: liveShredsSchema,
-  }),
-  slotTopicSchema.extend({
-    key: z.literal("late_votes_history"),
-    value: z.object({
-      slot: z.number().array(),
-      latency_exact: z.number().nullable().array(),
-    }),
   }),
   slotTopicSchema.extend({
     key: z.literal("missed_vote_history"),
