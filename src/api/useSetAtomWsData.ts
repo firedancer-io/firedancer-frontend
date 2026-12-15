@@ -486,7 +486,6 @@ function useUpdateAtoms() {
           removePeersBuffer.current.delete(add.identity_pubkey);
         }
       }
-      // todo: might need to fix updates overwriting with nulls
       if (value.update) {
         for (const update of value.update) {
           peersBuffer.current.set(update.identity_pubkey, update);
