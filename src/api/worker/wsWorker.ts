@@ -119,6 +119,7 @@ function connect(url: string, zstd: ZstdDecoder | undefined) {
       "WS",
       `Disconnected API WebSocket, reconnecting in ${reconnectDelayMs}ms`,
     );
+    flush();
     handler.onConnectionChange({ type: "disconnected" });
 
     clearTimeout(reconnectTimer);
