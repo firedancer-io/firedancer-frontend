@@ -1,6 +1,11 @@
 import { Grid } from "@radix-ui/themes";
 import { useAtomValue } from "jotai";
-import { computeUnitsColor, votesColor } from "../../../../colors";
+import {
+  computeUnitsColor,
+  slotDetailsAllocatedBytesColor,
+  slotDetailsDataShredsColor,
+  votesColor,
+} from "../../../../colors";
 import { useSlotQueryResponseDetailed } from "../../../../hooks/useSlotQuery";
 import { isAlpenglowAtom } from "../../../../api/atoms";
 import { selectedSlotAtom } from "../../../Overview/SlotPerformance/atoms";
@@ -49,6 +54,24 @@ export default function ProtocolLimitStats() {
           total={limits.max_total_microblocks ?? 0}
           valueColor="#9EB1FF"
         />
+        {limits.used_total_allocated_bytes != null &&
+          limits.max_total_allocated_bytes != null && (
+            <PctBarRow
+              label="Allocated bytes"
+              value={limits.used_total_allocated_bytes}
+              total={limits.max_total_allocated_bytes}
+              valueColor={slotDetailsAllocatedBytesColor}
+            />
+          )}
+        {limits.used_total_data_shreds != null &&
+          limits.max_total_data_shreds != null && (
+            <PctBarRow
+              label="Data shreds"
+              value={limits.used_total_data_shreds}
+              total={limits.max_total_data_shreds}
+              valueColor={slotDetailsDataShredsColor}
+            />
+          )}
       </Grid>
     </SlotDetailsSubSection>
   );

@@ -339,6 +339,8 @@ export const slotDetailsStatsPrimary = "var(--gray-11)";
 export const slotDetailsStatsSecondary = "var(--gray-10)";
 export const slotDetailsStatsTertiary = "var(--gray-12)";
 export const slotDetailsChartControlsTriggered = "#70B8FF";
+export const slotDetailsAllocatedBytesColor = "#1FD8A4";
+export const slotDetailsDataShredsColor = "#4CCCE6";
 
 // slots list
 export const slotsListSlotBackgroundColor = "#070A13";
