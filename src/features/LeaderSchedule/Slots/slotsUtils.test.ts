@@ -530,7 +530,6 @@ const epoch: Epoch = {
     58548855802157n,
     584n,
   ],
-  excluded_stake_lamports: 0n,
 };
 
 const currentLeaderSlot = 324453380;
