@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { socketStateAtom } from "./ws/atoms";
-import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { getDefaultStore, useAtom, useAtomValue, useSetAtom } from "jotai";
 import type {
   EmaObjectItem,
   FromWorkerMessage,
@@ -27,10 +27,9 @@ import {
   addSkippedClusterSlotsAtom,
   currentSlotAtom,
   deleteSkippedClusterSlotAtom,
-  setMissedVoteHistoryAtom,
+  addMissedVoteHistoryAtom,
   addMissedVoteSlotAtom,
   deleteMissedVoteSlotAtom,
-  deleteMissedVoteSlotsBeforeAtom,
   resetMissedVoteSlotsAtom,
   deleteSkippedClusterSlotsRangeAtom,
   deleteSlotResponseBoundsAtom,
@@ -135,6 +134,8 @@ import {
   showStartupProgressAtom,
   bootProgressPhaseAtom,
 } from "../features/StartupProgress/atoms";
+
+const store = getDefaultStore();
 
 export function useSetAtomWsData() {
   const setSocketState = useSetAtom(socketStateAtom);
@@ -375,7 +376,7 @@ function useUpdateAtoms() {
 
   const addMissedVoteSlot = useSetAtom(addMissedVoteSlotAtom);
   const deleteMissedVoteSlot = useSetAtom(deleteMissedVoteSlotAtom);
-  const setMissedVoteHistory = useSetAtom(setMissedVoteHistoryAtom);
+  const addMissedVoteHistory = useSetAtom(addMissedVoteHistoryAtom);
 
   const handleSlotUpdate = useCallback(
     (value: SlotResponse) => {
@@ -759,7 +760,7 @@ function useUpdateAtoms() {
               break;
             }
             case "missed_vote_history": {
-              setMissedVoteHistory(value);
+              addMissedVoteHistory(value);
               break;
             }
           }
@@ -871,7 +872,7 @@ function useUpdateAtoms() {
       handleSlotUpdate,
       setSlotRankings,
       addLiveShreds,
-      setMissedVoteHistory,
+      addMissedVoteHistory,
       setBlockEngine,
       setSupermajorityEpoch,
       addToSupermajorityPeersBuffers,
@@ -904,14 +905,6 @@ function useUpdateAtoms() {
     deleteSkippedClusterSlotsRange(epoch.start_slot, epoch.end_slot);
     deletePreviousEpochs(epoch.epoch);
   }, [deleteSkippedClusterSlotsRange, deletePreviousEpochs, epoch]);
-
-  const deleteMissedVoteSlotsBefore = useSetAtom(
-    deleteMissedVoteSlotsBeforeAtom,
-  );
-  useEffect(() => {
-    if (!epoch) return;
-    deleteMissedVoteSlotsBefore(epoch.start_slot);
-  }, [deleteMissedVoteSlotsBefore, epoch]);
 
   const isStartup = useAtomValue(showStartupProgressAtom);
   const isSocketDisconnected =
@@ -961,9 +954,16 @@ function useUpdateAtoms() {
   ]);
 
   const resetMissedVoteSlots = useSetAtom(resetMissedVoteSlotsAtom);
-  useEffect(() => {
-    if (isSocketDisconnected) resetMissedVoteSlots();
-  }, [isSocketDisconnected, resetMissedVoteSlots]);
+  // subscribed so the reset can't run after and wipe the new connection's history
+  useEffect(
+    () =>
+      store.sub(socketStateAtom, () => {
+        if (store.get(socketStateAtom) === SocketState.Connected) {
+          resetMissedVoteSlots();
+        }
+      }),
+    [resetMissedVoteSlots],
+  );
 
   useInterval(
     deleteSupermajorityDeltaEntries,
