@@ -14,7 +14,7 @@ import {
 } from "./tileStatesCache";
 import { MAX_COVERAGE_STATES } from "./tileStatesRects";
 import { MERGE_BIN_PX, tileStatesTileNs, trackStates } from "./consts";
-import { getRelativeSlot, NO_SLOT } from "../slotHighlight";
+import { getRelativeHighlightSlot, NO_SLOT } from "../slotHighlight";
 import {
   mergeTileStatesResponse,
   pruneLevels,
@@ -206,7 +206,9 @@ describe("tile states slots", () => {
     const expected = states
       .filter(({ tileIdx }) => testTiles[tileIdx].kind === "execrp")
       .map(({ slot }) =>
-        Number.isNaN(slot) ? NO_SLOT : getRelativeSlot(highlight, slot),
+        Number.isNaN(slot)
+          ? NO_SLOT
+          : getRelativeHighlightSlot(highlight, slot),
       )
       .sort();
     expect(drawn).toEqual(expected);

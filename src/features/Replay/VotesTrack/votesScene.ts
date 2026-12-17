@@ -35,7 +35,7 @@ import type { SlotVotes, VotesData, VotesDataTile } from "./votesData";
 import {
   NO_SLOT,
   createSlotHighlight,
-  getRelativeSlot,
+  getRelativeHighlightSlot,
   slotHighlightGlsl,
   type SlotHighlight,
 } from "../slotHighlight";
@@ -332,7 +332,9 @@ function setInstanceCount<Name extends string>(
 }
 
 function toRelativeSlot(highlight: SlotHighlight, slot: number | undefined) {
-  return slot === undefined ? NO_SLOT : getRelativeSlot(highlight, slot);
+  return slot === undefined
+    ? NO_SLOT
+    : getRelativeHighlightSlot(highlight, slot);
 }
 
 function setStrokes(

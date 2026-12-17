@@ -1,17 +1,10 @@
 import { setUpRendererResources } from "../../Shreds/WebGl/setupUtils";
 import type { ContextHelpers } from "../../WebGl/useWebGlEventHandlers";
-import { createRectMesh, createRenderer } from "../../WebGl/webglUtils";
+import { createRenderer } from "../../WebGl/webglUtils";
 import { type RendererObj } from "./const";
 import { omit } from "../../../utils";
 import { createSmoothPass } from "../../WebGl/smoothPass";
 import { setUpAggResources } from "./aggUtils";
-import {
-  setUpEdgeResources,
-  cleanUpEdgeResources,
-} from "../../Shreds/WebGl/edgeUtils";
-import { SHRED_EVENT_TYPES_COUNT } from "../../../api/entities";
-import { disposeSlotMaterials } from "../../Shreds/WebGl/drawUtils";
-import { createSlotHighlight } from "../slotHighlight";
 
 export function setUpRenderers(
   setUpContextListeners: ContextHelpers["setUpContextListeners"],
@@ -22,24 +15,12 @@ export function setUpRenderers(
 
   const { renderer, cleanUpRenderer } = rendererObj;
 
-  const baseNonAggResources = setUpRendererResources<string>(getWasContextLost);
-
-  const highlightMesh = createRectMesh(
-    baseNonAggResources.resources,
-    SHRED_EVENT_TYPES_COUNT - 1,
-  );
-  baseNonAggResources.scene.add(highlightMesh.mesh);
-
-  // Edge mark resources are replay-only
-  const edgeResourceBundle = setUpEdgeResources<string>();
+  const baseNonAggResources = setUpRendererResources(getWasContextLost);
 
   const nonAggResources = {
     ...baseNonAggResources,
-    highlightMesh,
     cameraReferenceMs: 0,
-    ...edgeResourceBundle,
-    highlight: createSlotHighlight(),
-    staleMeshKeys: new Set<string>(),
+    staleSlotKeys: new Set<string>(),
     smoothPass: createSmoothPass(),
   };
   const aggResources = setUpAggResources(getWasContextLost);
@@ -47,12 +28,9 @@ export function setUpRenderers(
   const cleanUp = () => {
     aggResources.cleanUpResources();
     if (!getWasContextLost()) {
-      highlightMesh.mesh.geometry.dispose();
-      disposeSlotMaterials(nonAggResources);
       nonAggResources.smoothPass.dispose();
     }
     nonAggResources.cleanUpResources();
-    cleanUpEdgeResources(edgeResourceBundle, getWasContextLost());
     cleanUpRenderer();
   };
 

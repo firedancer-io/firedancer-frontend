@@ -32,7 +32,7 @@ import {
   createSlotHighlight,
   getGroupLevel,
   getLiftScale,
-  getRelativeSlot,
+  getRelativeHighlightSlot,
   getSlotFocus,
   NO_SLOT,
   slotHighlightGlsl,
@@ -41,13 +41,14 @@ import {
   useSlotHighlightRender,
   useSlotHitTest,
 } from "./slotHighlight";
+import { getShredAtPosition } from "./ShredsTrack/nonAggUtils";
+import * as THREE from "three";
 import {
-  getShredAtPosition,
-  updateSlotMeshes,
-} from "./ShredsTrack/nonAggUtils";
+  createShredsMeshes,
+  drawShredsMeshes,
+} from "../Shreds/WebGl/shredsMesh";
 import { shredEventDescPriorities } from "../Shreds/const";
 import type { NonAggRendererResources } from "./ShredsTrack/const";
-import type { RectMesh } from "../WebGl/webglUtils";
 import { setStartupTimeAtom } from "./resetReplayState";
 
 vi.mock("../../nowAtoms", () => ({
@@ -227,7 +228,7 @@ describe("updateSlotHighlight", () => {
   function update(viewWidthPx = 1000, pixelRatio = 1) {
     const highlight = createSlotHighlight();
     // a mark drawn before anything is hovered sets the reference
-    getRelativeSlot(highlight, 1004);
+    getRelativeHighlightSlot(highlight, 1004);
     const domElement = document.createElement("canvas");
     domElement.width = viewWidthPx;
     updateSlotHighlight(highlight, {
@@ -688,96 +689,55 @@ describe("useDismissSelection", () => {
 });
 
 describe("getShredAtPosition", () => {
-  it("picks the shred drawn on top where slots overlap", () => {
-    const shred: number[] = [];
-    shred[shredEventDescPriorities[0]] = 0;
-    const drawSlot = (slotNumber: number) => ({
-      slotNumber,
-      slot: { shreds: [shred], minEventTsDelta: 0, completionTsDelta: 100 },
-      isFec: false,
-      skipped: false,
-    });
-    const resources = {
-      lastDrawInfo: {
-        slots: [drawSlot(1003), drawSlot(1004)],
-        incompleteRightEdges: new Map(),
-      },
-    } as unknown as NonAggRendererResources;
-
-    expect(getShredAtPosition(50, -0.5, resources)?.slot).toBe(1004);
-    store.set(hoveredShredAtom, hoveredShred(1003));
-    expect(getShredAtPosition(50, -0.5, resources)?.slot).toBe(1004);
-    store.set(selectSlotAtMsAtom, 100_100);
-    expect(getShredAtPosition(50, -0.5, resources)?.slot).toBe(1003);
+  const shred: number[] = [];
+  shred[shredEventDescPriorities[0]] = 0;
+  const drawSlot = (slotNumber: number, isFec = false) => ({
+    slotNumber,
+    slot: { shreds: [shred], minEventTsDelta: 0, completionTsDelta: 100 },
+    isFec,
+    skipped: false,
   });
-});
 
-describe("updateSlotMeshes", () => {
-  function createMesh() {
-    return {
-      mesh: { renderOrder: 0, material: { uniforms: { uSlot: { value: 0 } } } },
-    } as unknown as RectMesh;
-  }
-
-  function createResources(slots: number[]) {
-    const meshes = new Map(
-      slots.map((slot) => [`shred:${slot}`, createMesh()]),
-    );
-    const edgeMeshes = new Map(
-      slots.map((slot) => [`shred:${slot}`, createMesh()]),
-    );
+  function drawResources(
+    slots: ReturnType<typeof drawSlot>[],
+    selectedSlot?: number,
+  ) {
     const highlight = createSlotHighlight();
-    getRelativeSlot(highlight, 1000);
-    return {
-      meshes,
-      edgeMeshes,
+    getRelativeHighlightSlot(highlight, 990);
+    const shredsMeshes = createShredsMeshes(highlight.uniforms);
+    const resources = {
+      shredsMeshes,
+      scene: new THREE.Scene(),
+      camera: new THREE.OrthographicCamera(),
       highlight,
-      highlightMesh: createMesh(),
+    };
+    drawShredsMeshes(resources, {
+      visibleTsRange: [0, 100],
+      maxShreds: 1,
+      slots,
+      isSlotDirty: () => false,
+      selectedSlot,
+      // every test slot is settled
+      rootSlot: 2000,
+      getIncompleteRightEdge: () => 150,
+    });
+    return {
+      shredsMeshes,
+      lastDrawInfo: { slots, incompleteRightEdges: new Map() },
     } as unknown as NonAggRendererResources;
   }
 
-  const slotUniform = (slotMesh: RectMesh | undefined) =>
-    (
-      slotMesh?.mesh.material as unknown as {
-        uniforms: { uSlot: { value: number } };
-      }
-    ).uniforms.uSlot.value;
-
-  it("draws each mesh's slot, including a mesh reused for another slot", () => {
-    const resources = createResources([1002, 1003]);
-    updateSlotMeshes(resources);
-    expect(slotUniform(resources.meshes.get("shred:1003"))).toBe(3);
-
-    const reused = resources.meshes.get("shred:1002");
-    resources.meshes.delete("shred:1002");
-    if (reused) resources.meshes.set("shred:1005", reused);
-    updateSlotMeshes(resources);
-    expect(slotUniform(resources.meshes.get("shred:1005"))).toBe(5);
+  it("picks the shred drawn on top where slots overlap", () => {
+    const slots = [drawSlot(1003), drawSlot(1004)];
+    expect(getShredAtPosition(50, -0.5, drawResources(slots))?.slot).toBe(1004);
+    // the selected slot draws on top
+    expect(getShredAtPosition(50, -0.5, drawResources(slots, 1003))?.slot).toBe(
+      1003,
+    );
   });
 
-  it("draws the selected slot on top, then bigger slots, each edge above its shreds", () => {
-    const resources = createResources([1002, 1003, 1004, 1005]);
-    store.set(selectSlotAtMsAtom, 100_100);
-    hover(99_500);
-    updateSlotMeshes(resources);
-
-    const order = (key: string) => resources.meshes.get(key)?.mesh.renderOrder;
-    const edgeOrder = (key: string) =>
-      resources.edgeMeshes.get(key)?.mesh.renderOrder;
-    const selected = order("shred:1003") ?? 0;
-    expect(selected).toBeGreaterThan(order("shred:1005") ?? 0);
-    expect(order("shred:1005")).toBeGreaterThan(order("shred:1004") ?? 0);
-    // hovering doesn't raise a slot
-    expect(order("shred:1004")).toBeGreaterThan(order("shred:1002") ?? 0);
-    expect(edgeOrder("shred:1003")).toBe(selected + 0.5);
-  });
-
-  it("draws the hovered shred's highlight just above its slot's shreds", () => {
-    const resources = createResources([1004, 1005]);
-    store.set(hoveredShredAtom, hoveredShred(1005));
-    updateSlotMeshes(resources);
-
-    const slotOrder = resources.meshes.get("shred:1005")?.mesh.renderOrder ?? 0;
-    expect(resources.highlightMesh.mesh.renderOrder).toBe(slotOrder + 0.5);
+  it("picks the biggest slot on top when fec and shred slots mix", () => {
+    const slots = [drawSlot(995, true), drawSlot(1000), drawSlot(1010, true)];
+    expect(getShredAtPosition(50, -0.5, drawResources(slots))?.slot).toBe(1010);
   });
 });

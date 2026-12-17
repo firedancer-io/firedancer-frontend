@@ -56,7 +56,7 @@ import type { AggMeshBuild } from "./aggUtils.ts";
 import type { ModeRanges } from "../coverage.ts";
 import {
   createSlotHighlight,
-  getRelativeSlot,
+  getRelativeHighlightSlot,
   NO_SLOT,
   updateSlotHighlight,
   type SlotHighlight,
@@ -367,7 +367,9 @@ export function render(rendererObj: RendererObj) {
 
 /** A rect's relative slot for highlighting, NO_SLOT if it has none */
 export function getRectSlot(highlight: SlotHighlight, slot: number) {
-  return Number.isNaN(slot) ? NO_SLOT : getRelativeSlot(highlight, slot);
+  return Number.isNaN(slot)
+    ? NO_SLOT
+    : getRelativeHighlightSlot(highlight, slot);
 }
 
 /** Materials of the rects positioned in the view */
@@ -535,7 +537,7 @@ function getRelativeSlots(
       relativeSlots[i] = NO_SLOT;
       continue;
     }
-    offset ??= getRelativeSlot(highlight, referenceSlot);
+    offset ??= getRelativeHighlightSlot(highlight, referenceSlot);
     relativeSlots[i] = slot[i] + offset;
   }
   return relativeSlots;

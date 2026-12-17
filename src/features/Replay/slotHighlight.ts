@@ -17,7 +17,7 @@ import {
 import { getSlotGroupLeader } from "../../utils";
 import { slotsPerLeader } from "../../consts";
 import { replayTrackBackgroundColor } from "../../colors";
-import { glslFloat, type RectMesh, type TsRange } from "../WebGl/webglUtils";
+import { glslFloat, type TsRange } from "../WebGl/webglUtils";
 import { convertToWebGlColor } from "../WebGl/color";
 
 const store = getDefaultStore();
@@ -185,22 +185,6 @@ vec3 highlightTime(vec3 color, float px) {
 }
 `;
 
-// dims/lifts by the mesh's own relative slot (uSlot)
-export const slotFragmentShader = /* glsl */ `
-precision highp float;
-uniform float uOpacity;
-uniform float uSlot;
-varying vec3 vColor;
-${slotHighlightGlsl}
-void main() {
-  gl_FragColor = vec4(highlightSlot(vColor, uSlot), uOpacity);
-}
-`;
-
-export function getSlotUniforms(highlight: SlotHighlight) {
-  return { ...highlight.uniforms, uSlot: { value: NO_SLOT } };
-}
-
 export interface SlotHighlight {
   uniforms: {
     uHighlightActive: THREE.IUniform<number>;
@@ -231,19 +215,12 @@ export function createSlotHighlight(): SlotHighlight {
   };
 }
 
-// small relative slots stay exact in float32
-export function getRelativeSlot(highlight: SlotHighlight, slot: number) {
-  highlight.referenceSlot ??= getSlotGroupLeader(slot);
-  return slot - highlight.referenceSlot;
-}
-
-export function setMeshSlot(
+export function getRelativeHighlightSlot(
   highlight: SlotHighlight,
-  slotMesh: RectMesh,
   slot: number,
 ) {
-  const material = slotMesh.mesh.material as THREE.RawShaderMaterial;
-  material.uniforms.uSlot.value = getRelativeSlot(highlight, slot);
+  highlight.referenceSlot ??= getSlotGroupLeader(slot);
+  return slot - highlight.referenceSlot;
 }
 
 function setRangePx(
@@ -288,11 +265,14 @@ function applySlotHighlight(
   }
 
   uniforms.uHighlightActive.value = 1;
-  uniforms.uFocusSlot.value = getRelativeSlot(highlight, focus.focusSlot);
+  uniforms.uFocusSlot.value = getRelativeHighlightSlot(
+    highlight,
+    focus.focusSlot,
+  );
   uniforms.uHoveredOtherSlot.value =
     focus.hoveredOtherSlot === undefined
       ? NO_SLOT
-      : getRelativeSlot(highlight, focus.hoveredOtherSlot);
+      : getRelativeHighlightSlot(highlight, focus.hoveredOtherSlot);
   uniforms.uLevels.value.set(focus.levels.group, focus.levels.other);
   uniforms.uLifts.value.set(focus.lifts.group, focus.lifts.slot);
 

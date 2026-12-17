@@ -16,7 +16,7 @@ import {
 } from "../../WebGl/webglUtils.ts";
 import {
   createSlotHighlight,
-  getRelativeSlot,
+  getRelativeHighlightSlot,
   slotHighlightGlsl,
   type SlotHighlight,
 } from "../slotHighlight.ts";
@@ -429,7 +429,7 @@ function appendTxnsToMesh(
       endMs - startMs,
       txns,
       i,
-      getRelativeSlot(highlight, txns.slots[i]),
+      getRelativeHighlightSlot(highlight, txns.slots[i]),
     );
     idx++;
   }
