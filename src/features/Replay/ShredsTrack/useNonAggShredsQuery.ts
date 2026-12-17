@@ -46,7 +46,7 @@ function getTileSizeNs() {
 }
 
 export function useNonAggShredsQuery(
-  markMeshesStale: (
+  markSlotsStale: (
     granularity: ShredsGranularity,
     slotNumbers: number[],
   ) => void,
@@ -120,10 +120,10 @@ export function useNonAggShredsQuery(
           message.value,
         );
         // next draw redraws these slots with fresh data
-        markMeshesStale(granularity, touchedSlots);
+        markSlotsStale(granularity, touchedSlots);
         store.get(getNonAggAtoms(granularity).emitter).emit(drawEventType);
       },
-      [store, markQueryComplete, markMeshesStale],
+      [store, markQueryComplete, markSlotsStale],
     ),
   );
 

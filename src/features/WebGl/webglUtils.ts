@@ -2,6 +2,12 @@ import * as THREE from "three";
 import type { ContextHelpers } from "./useWebGlEventHandlers";
 import { isWebgl2SupportedAtom } from "./atoms";
 import { getDefaultStore } from "jotai";
+import {
+  RECT_ATTRIBUTE_NAME,
+  RECT_COLOR_ATTRIBUTE,
+  RECT_ITEM_SIZE,
+  type InstanceColorAttribute,
+} from "./const";
 
 export type TsRange = [startTs: number, endTs: number];
 export type NsTsRange = [startTs: bigint, endTs: bigint];
@@ -19,6 +25,13 @@ export type RectMesh = {
   referenceX: number | undefined;
 };
 
+// position: unit quad in [-0.5, 0.5]; rect: x, y (bottom left), w, h
+export const rectWorldGlsl = /* glsl */ `
+vec2 getRectWorld(vec2 position, vec4 rect) {
+  return position * rect.zw + rect.xy + rect.zw * 0.5;
+}
+`;
+
 const vertexShader = /* glsl */ `
 uniform mat4 projectionMatrix;
 uniform mat4 modelViewMatrix;
@@ -29,15 +42,16 @@ attribute vec3 instanceColor;
 
 varying vec3 vColor;
 
+${rectWorldGlsl}
+
 void main() {
-  // position is unit quad: [(-0.5,-0.5), (0.5,-0.5), (-0.5,0.5), (0.5,0.5)]
-  vec2 world = position * instanceRect.zw + instanceRect.xy + instanceRect.zw * 0.5;
+  vec2 world = getRectWorld(position, instanceRect);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(world, 0.0, 1.0);
   vColor = instanceColor;
 }
 `;
 
-export const fragmentShader = /* glsl */ `
+const fragmentShader = /* glsl */ `
 precision mediump float;
 uniform float uOpacity;
 varying vec3 vColor;
@@ -165,35 +179,51 @@ export function disposeRectResources(resources: RectResources) {
 export const DEFAULT_RECT_CAPACITY = 2 ** 10;
 
 /**
+ * Instanced mesh on the shared unit quad, with no instance attributes yet
+ */
+export function createInstancedQuadMesh(
+  unitQuad: THREE.BufferGeometry,
+  material: THREE.RawShaderMaterial,
+) {
+  const geometry = new THREE.InstancedBufferGeometry();
+  geometry.index = unitQuad.index;
+  geometry.setAttribute("position", unitQuad.getAttribute("position"));
+  geometry.instanceCount = 0;
+  geometry.boundingSphere = new THREE.Sphere();
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.frustumCulled = false;
+  return mesh;
+}
+
+/**
  * Create a mesh to draw 2D rectangles
  */
 export function createRectMesh(
   resources: RectResources,
   initialCapacity = DEFAULT_RECT_CAPACITY,
-  material: THREE.RawShaderMaterial = resources.rectMaterial,
 ): RectMesh {
-  const rectArray = new Float32Array(initialCapacity * 4);
-  const colorArray = new Float32Array(initialCapacity * 3);
-
-  const rectAttr = new THREE.InstancedBufferAttribute(rectArray, 4);
-  const colorAttr = new THREE.InstancedBufferAttribute(colorArray, 3);
-  // DynamicDrawUsage to optimize for frequent updates
-  rectAttr.setUsage(THREE.DynamicDrawUsage);
-  colorAttr.setUsage(THREE.DynamicDrawUsage);
-
-  const geometry = new THREE.InstancedBufferGeometry();
-  geometry.index = resources.unitQuad.index;
-  geometry.setAttribute(
-    "position",
-    resources.unitQuad.getAttribute("position"),
+  const rectArray = new Float32Array(initialCapacity * RECT_ITEM_SIZE);
+  const colorArray = new Float32Array(
+    initialCapacity * RECT_COLOR_ATTRIBUTE.itemSize,
   );
-  geometry.setAttribute("instanceRect", rectAttr);
-  geometry.setAttribute("instanceColor", colorAttr);
-  geometry.instanceCount = 0;
-  geometry.boundingSphere = new THREE.Sphere();
 
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.frustumCulled = false;
+  const mesh = createInstancedQuadMesh(
+    resources.unitQuad,
+    resources.rectMaterial,
+  );
+  const { geometry } = mesh;
+  const rectAttr = setDynamicInstancedAttribute(
+    geometry,
+    RECT_ATTRIBUTE_NAME,
+    rectArray,
+    RECT_ITEM_SIZE,
+  );
+  const colorAttr = setDynamicInstancedAttribute(
+    geometry,
+    RECT_COLOR_ATTRIBUTE.name,
+    colorArray,
+    RECT_COLOR_ATTRIBUTE.itemSize,
+  );
 
   return {
     mesh,
@@ -211,31 +241,108 @@ export function createRectMesh(
  * Bump up capacity for rectangles as needed
  */
 export function ensureRectCapacity(rectMesh: RectMesh, needed: number) {
-  if (needed <= rectMesh.capacity) return;
+  const grown = growRectInstances(
+    rectMesh.mesh.geometry as THREE.InstancedBufferGeometry,
+    rectMesh.rectArray,
+    rectMesh.colorArray,
+    RECT_COLOR_ATTRIBUTE,
+    needed,
+  );
+  if (!grown) return;
+  rectMesh.rectArray = grown.rectArray;
+  rectMesh.colorArray = grown.colorArray;
+  rectMesh.rectAttr = grown.rectAttr;
+  rectMesh.colorAttr = grown.colorAttr;
+  rectMesh.capacity = grown.capacity;
+}
 
-  let newCapacity = rectMesh.capacity || DEFAULT_RECT_CAPACITY;
-  while (newCapacity < needed) newCapacity *= 2;
+/**
+ * Grows arrays until they fit and rebinds them on the geometry.
+ * Returns undefined if no growth was needed.
+ */
+export function growRectInstances<C extends Float32Array | Uint8Array>(
+  geometry: THREE.InstancedBufferGeometry,
+  rectArray: Float32Array,
+  colorArray: C,
+  color: InstanceColorAttribute,
+  needed: number,
+) {
+  const prevCapacity = rectArray.length / RECT_ITEM_SIZE;
+  if (needed <= prevCapacity) return;
+  let capacity = prevCapacity || needed;
+  while (capacity < needed) capacity *= 2;
 
-  const rectArray = new Float32Array(newCapacity * 4);
-  const colorArray = new Float32Array(newCapacity * 3);
-  rectArray.set(rectMesh.rectArray);
-  colorArray.set(rectMesh.colorArray);
+  disposeInstanceBuffers(geometry);
+  const grownRectArray = growArray(rectArray, capacity * RECT_ITEM_SIZE);
+  const grownColorArray = growArray(colorArray, capacity * color.itemSize);
+  return {
+    capacity,
+    rectArray: grownRectArray,
+    colorArray: grownColorArray,
+    rectAttr: setDynamicInstancedAttribute(
+      geometry,
+      RECT_ATTRIBUTE_NAME,
+      grownRectArray,
+      RECT_ITEM_SIZE,
+    ),
+    colorAttr: setDynamicInstancedAttribute(
+      geometry,
+      color.name,
+      grownColorArray,
+      color.itemSize,
+      color.isNormalized,
+    ),
+  };
+}
 
-  rectMesh.rectArray = rectArray;
-  rectMesh.colorArray = colorArray;
-  rectMesh.rectAttr = new THREE.InstancedBufferAttribute(rectArray, 4);
-  rectMesh.colorAttr = new THREE.InstancedBufferAttribute(colorArray, 3);
-  rectMesh.rectAttr.setUsage(THREE.DynamicDrawUsage);
-  rectMesh.colorAttr.setUsage(THREE.DynamicDrawUsage);
-  rectMesh.capacity = newCapacity;
+/**
+ * Clear replaced instance buffers by disposing them.
+ * Detach the shared unit quad first so its buffers survive for the other meshes.
+ */
+export function disposeInstanceBuffers(
+  geometry: THREE.InstancedBufferGeometry,
+) {
+  const { index } = geometry;
+  const sharedAttributes = Object.entries(geometry.attributes).filter(
+    ([, attribute]) => !("isInstancedBufferAttribute" in attribute),
+  );
+  geometry.setIndex(null);
+  for (const [name] of sharedAttributes) geometry.deleteAttribute(name);
+  geometry.dispose();
+  geometry.setIndex(index);
+  for (const [name, attribute] of sharedAttributes) {
+    geometry.setAttribute(name, attribute);
+  }
+}
 
-  const geometry = rectMesh.mesh.geometry as THREE.InstancedBufferGeometry;
-  geometry.setAttribute("instanceRect", rectMesh.rectAttr);
-  geometry.setAttribute("instanceColor", rectMesh.colorAttr);
-  // clear private field _maxInstanceCount for recomputation,
-  // instead of allocating a new geometry
-  // @ts-expect-error
+function growArray<T extends Float32Array | Uint8Array>(
+  array: T,
+  length: number,
+): T {
+  const grown = new (array.constructor as new (length: number) => T)(length);
+  grown.set(array);
+  return grown;
+}
+
+function setDynamicInstancedAttribute(
+  geometry: THREE.InstancedBufferGeometry,
+  name: string,
+  array: Float32Array | Uint8Array,
+  itemSize: number,
+  isNormalized = false,
+) {
+  const attr = new THREE.InstancedBufferAttribute(
+    array,
+    itemSize,
+    isNormalized,
+  );
+  attr.setUsage(THREE.DynamicDrawUsage);
+  attr.onUpload(() => attr.clearUpdateRanges());
+  geometry.setAttribute(name, attr);
+  // recomputed for the new buffer, avoiding a new geometry
+  // @ts-expect-error private field
   geometry._maxInstanceCount = undefined;
+  return attr;
 }
 
 export function addRectangleToMesh(
@@ -288,11 +395,17 @@ export function updateMeshRange(
   if (instanceCount <= 0) return;
 
   rectMesh.rectAttr.clearUpdateRanges();
-  rectMesh.rectAttr.addUpdateRange(startIdx * 4, instanceCount * 4);
+  rectMesh.rectAttr.addUpdateRange(
+    startIdx * RECT_ITEM_SIZE,
+    instanceCount * RECT_ITEM_SIZE,
+  );
   rectMesh.rectAttr.needsUpdate = true;
 
   rectMesh.colorAttr.clearUpdateRanges();
-  rectMesh.colorAttr.addUpdateRange(startIdx * 3, instanceCount * 3);
+  rectMesh.colorAttr.addUpdateRange(
+    startIdx * RECT_COLOR_ATTRIBUTE.itemSize,
+    instanceCount * RECT_COLOR_ATTRIBUTE.itemSize,
+  );
   rectMesh.colorAttr.needsUpdate = true;
 }
 
