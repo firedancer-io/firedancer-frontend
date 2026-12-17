@@ -1,52 +1,28 @@
 import * as THREE from "three";
-import type { RectMesh } from "../../WebGl/webglUtils";
-import {
-  createRectResources,
-  createRenderer,
-  disposeRectResources,
-} from "../../WebGl/webglUtils";
+import { createRenderer } from "../../WebGl/webglUtils";
 import type { ContextHelpers } from "../../WebGl/useWebGlEventHandlers";
 import type { RendererObj } from "../types";
-import { SHREDS_OPACITY } from "./const";
-import { setUpEdgeResources, cleanUpEdgeResources } from "./edgeUtils";
-import { disposeSlotMaterials } from "./drawUtils";
 import { createSlotHighlight } from "../../Replay/slotHighlight";
+import { createShredsMeshes, disposeShredsMeshes } from "./shredsMesh";
 
-export function setUpRendererResources<MeshKey extends string | number>(
+export function setUpRendererResources(
   getWasContextLost: ContextHelpers["getWasContextLost"],
 ) {
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(0, 1, 0, 1, 0.5, 10);
   camera.position.z = 1;
 
-  const meshes = new Map<MeshKey, RectMesh>();
-  const availableMeshes: RectMesh[] = [];
-  const resources = createRectResources(SHREDS_OPACITY);
+  const highlight = createSlotHighlight();
+  const shredsMeshes = createShredsMeshes(highlight);
   const cleanUpResources = () => {
     // If context was lost at some point, its GPU objects are already gone so skip objects disposal,
     // to prevent warnings e.g. WebGL: INVALID_OPERATION: delete: object does not belong to this context
     // Three doesn't restore GPU objects for restored contexts unless there's a render.
     // Remount on restore to reset the context listeners state
-    if (!getWasContextLost()) {
-      for (const slotMesh of meshes.values()) {
-        slotMesh.mesh.geometry.dispose();
-      }
-      for (const slotMesh of availableMeshes) {
-        slotMesh.mesh.geometry.dispose();
-      }
-      // dispose this chart's own unitQuad / sharedMaterial
-      disposeRectResources(resources);
-    }
+    if (!getWasContextLost()) disposeShredsMeshes(shredsMeshes);
   };
 
-  return {
-    camera,
-    scene,
-    meshes,
-    availableMeshes,
-    resources,
-    cleanUpResources,
-  };
+  return { camera, scene, highlight, shredsMeshes, cleanUpResources };
 }
 
 export function setUpLiveRenderer(
@@ -56,51 +32,21 @@ export function setUpLiveRenderer(
   const rendererObj = createRenderer(setUpContextListeners, getWasContextLost);
   if (!rendererObj) return;
 
-  const { renderer, cleanUpRenderer: cleanUpRendererContext } = rendererObj;
-  const {
-    camera,
-    scene,
-    meshes,
-    availableMeshes,
-    resources,
-    cleanUpResources,
-  } = setUpRendererResources<number>(getWasContextLost);
-
-  const { edgeResources, edgeMeshes, availableEdgeMeshes } =
-    setUpEdgeResources<number>();
-
-  const highlight = createSlotHighlight();
+  const { renderer, cleanUpRenderer } = rendererObj;
+  const { camera, scene, highlight, shredsMeshes, cleanUpResources } =
+    setUpRendererResources(getWasContextLost);
 
   renderer.render(scene, camera);
-
-  const cleanUp = () => {
-    if (!getWasContextLost()) {
-      disposeSlotMaterials({
-        meshes,
-        availableMeshes,
-        edgeMeshes,
-        availableEdgeMeshes,
-      });
-    }
-    cleanUpResources();
-    cleanUpEdgeResources(
-      { edgeResources, edgeMeshes, availableEdgeMeshes },
-      getWasContextLost(),
-    );
-    cleanUpRendererContext();
-  };
 
   return {
     renderer,
     camera,
     scene,
-    meshes,
-    availableMeshes,
-    resources,
     highlight,
-    edgeResources,
-    edgeMeshes,
-    availableEdgeMeshes,
-    cleanUp,
+    shredsMeshes,
+    cleanUp: () => {
+      cleanUpResources();
+      cleanUpRenderer();
+    },
   };
 }

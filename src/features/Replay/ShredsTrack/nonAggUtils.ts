@@ -1,29 +1,19 @@
 import { getDefaultStore } from "jotai";
-import type { RectMesh, TsRange } from "../../WebGl/webglUtils";
-import { createRectMesh, getWholePxRange } from "../../WebGl/webglUtils";
-import {
-  updateEdgeViewWidth,
-  EDGE_RENDER_ORDER_OFFSET,
-} from "../../Shreds/WebGl/edgeUtils";
-import {
-  FEC_MESH_CAPACITY,
-  SHRED_MESH_CAPACITY,
-} from "../../Shreds/WebGl/const";
-import {
-  createSlotEdgeMaterial,
-  createSlotMaterial,
-} from "../../Shreds/WebGl/slotMaterials";
+import type { TsRange } from "../../WebGl/webglUtils";
+import { getWholePxRange } from "../../WebGl/webglUtils";
 import { getDrawInfo } from "../../Shreds/chartUtils";
 import {
-  drawSlotShreds,
   getIncompleteSlotRightEdge,
-  releaseMesh,
   updateCameraXRange,
 } from "../../Shreds/WebGl/drawUtils";
 import {
-  getShredAtPosition as sharedGetShredAtPosition,
-  drawHoveredShred as sharedDrawHoveredShred,
-} from "../../Shreds/WebGl/shredHover";
+  clearShredsMeshes,
+  drawShredsMeshes,
+  getSlotDrawOrder,
+  setHoveredShred,
+  setCanvasElWidth,
+} from "../../Shreds/WebGl/shredsMesh";
+import { getShredAtPosition as sharedGetShredAtPosition } from "../../Shreds/WebGl/shredHover";
 import type { HoveredShred } from "../../Shreds/hoveredShred";
 import type { ShredsGranularity } from "../../../api/types";
 import { ShredsGranularityEnum } from "../../../api/entities";
@@ -43,7 +33,7 @@ import {
 } from "./const";
 import type { DrawableSlot } from "../../Shreds/chartUtils";
 import { hoveredShredAtom, selectedSlotAtom } from "../atoms";
-import { setMeshSlot } from "../slotHighlight";
+import { rootSlotAtom } from "../../../api/atoms";
 
 const store = getDefaultStore();
 
@@ -99,25 +89,7 @@ export function getShredAtPosition(
     worldY,
     drawInfo,
     getDrawSlotKey,
-    createSlotDrawOrder(),
-  );
-}
-
-/**
- * Repaint the highlight mesh to cover the hovered shred's drawn segments in white,
- * or clear it when nothing is hovered.
- */
-export function drawHoveredShred(
-  resources: NonAggRendererResources,
-  hovered: HoveredShred | undefined,
-  visibleRange: TsRange,
-) {
-  sharedDrawHoveredShred(
-    resources.highlightMesh,
-    resources.cameraReferenceMs,
-    hovered,
-    visibleRange,
-    CHART_NOW_DELAY_MS,
+    (slotNumber) => getSlotDrawOrder(resources.shredsMeshes, slotNumber),
   );
 }
 
@@ -137,62 +109,22 @@ export function moveNonAggCamera(
     camera,
   );
 
-  // Move meshes to match camera reference change
-  for (const mesh of resources.meshes.values()) {
-    mesh.mesh.position.x =
-      (mesh.referenceX ?? cameraReferenceMs) - cameraReferenceMs;
-  }
-  for (const mesh of resources.edgeMeshes.values()) {
-    mesh.mesh.position.x =
-      (mesh.referenceX ?? cameraReferenceMs) - cameraReferenceMs;
-  }
-
-  resources.highlightMesh.mesh.position.x =
-    (resources.highlightMesh.referenceX ?? cameraReferenceMs) -
-    cameraReferenceMs;
-
   return changed;
 }
 
-export function getSlotMeshKey(
+export function getSlotKey(
   granularity: ShredsGranularity,
   slotNumber: number,
 ): string {
   return `${granularity}:${slotNumber}`;
 }
 
-function getMeshKeySlot(key: string) {
-  return Number(key.slice(key.indexOf(":") + 1));
-}
-
-const FRONT_RENDER_ORDER_STEP = 1e10;
-
-// higher draws on top: the selected slot, then bigger slot numbers
-function createSlotDrawOrder() {
-  const selectedSlot = store.get(selectedSlotAtom);
-  return (slot: number) =>
-    slot + (slot === selectedSlot ? FRONT_RENDER_ORDER_STEP : 0);
-}
-
-// each mesh draws its key's slot; the selected slot's shreds on top
-export function updateSlotMeshes(resources: NonAggRendererResources) {
-  const getRenderOrder = createSlotDrawOrder();
-
-  const update = (meshes: Map<string, RectMesh>, renderOrderOffset: number) => {
-    for (const [key, slotMesh] of meshes) {
-      const slot = getMeshKeySlot(key);
-      slotMesh.mesh.renderOrder = getRenderOrder(slot) + renderOrderOffset;
-      setMeshSlot(resources.highlight, slotMesh, slot);
-    }
-  };
-  update(resources.meshes, 0);
-  update(resources.edgeMeshes, EDGE_RENDER_ORDER_OFFSET);
-
-  const hoveredShred = store.get(hoveredShredAtom);
-  if (hoveredShred) {
-    resources.highlightMesh.mesh.renderOrder =
-      getRenderOrder(hoveredShred.slot) + EDGE_RENDER_ORDER_OFFSET;
-  }
+export function updateHoveredShred(resources: NonAggRendererResources) {
+  setHoveredShred(
+    resources.shredsMeshes,
+    resources.highlight,
+    store.get(hoveredShredAtom),
+  );
 }
 
 /**
@@ -252,32 +184,13 @@ export function drawNonAggShreds(
 
   const resources = rendererObj.nonAggResources;
 
-  const viewportWidthPx = rendererObj.renderer.domElement.width;
-  const drawnRange = getWholePxRange(visibleRange, viewportWidthPx);
-  if (viewportWidthPx > 0) {
-    updateEdgeViewWidth(resources.edgeResources.rectMaterial, viewportWidthPx);
-  }
-
-  const edgeOpacity =
+  const canvasElWidthPx = rendererObj.renderer.domElement.width;
+  const drawnRange = getWholePxRange(visibleRange, canvasElWidthPx);
+  setCanvasElWidth(resources.shredsMeshes, canvasElWidthPx);
+  resources.shredsMeshes.material.uniforms.uEdgeOpacity.value =
     granularity === ShredsGranularityEnum.fec
       ? getFecEdgeOpacity(visibleRange[1] - visibleRange[0])
       : SHRED_EDGE_OPACITY;
-  resources.edgeResources.rectMaterial.uniforms.uOpacity.value = edgeOpacity;
-
-  const releaseSlot = (key: string) => {
-    releaseMesh(
-      resources.scene,
-      resources.meshes,
-      resources.availableMeshes,
-      key,
-    );
-    releaseMesh(
-      resources.scene,
-      resources.edgeMeshes,
-      resources.availableEdgeMeshes,
-      key,
-    );
-  };
 
   const shredsDrawRange: TsRange = [
     calcRelativeMs(referenceNs, BigInt(firstTile) * tileSizeNs),
@@ -286,11 +199,9 @@ export function drawNonAggShreds(
 
   const slotRange = getSlotRangeForDrawRange(granularity, shredsDrawRange);
   if (!slotRange) {
-    // nothing to draw: drop the previous window's meshes
-    for (const key of resources.meshes.keys()) {
-      releaseSlot(key);
-    }
-    resources.staleMeshKeys.clear();
+    // nothing to draw
+    clearShredsMeshes(resources.shredsMeshes, resources.scene);
+    resources.staleSlotKeys.clear();
     resources.lastDrawInfo = undefined;
     return 0;
   }
@@ -313,10 +224,8 @@ export function drawNonAggShreds(
   const fallback = activeShreds ? otherData : undefined;
 
   if (!primary) {
-    for (const key of resources.meshes.keys()) {
-      releaseSlot(key);
-    }
-    resources.staleMeshKeys.clear();
+    clearShredsMeshes(resources.shredsMeshes, resources.scene);
+    resources.staleSlotKeys.clear();
     resources.lastDrawInfo = undefined;
     return 0;
   }
@@ -339,14 +248,6 @@ export function drawNonAggShreds(
     shouldHideStaleIncompleteSlot,
   );
 
-  const orderedSet = new Set(drawSlots.map(getDrawSlotKey));
-  // release meshes that are no longer drawn
-  for (const key of resources.meshes.keys()) {
-    if (!orderedSet.has(key)) {
-      releaseSlot(key);
-    }
-  }
-
   const currentIncompleteRightEdge = getIncompleteSlotRightEdge(
     shredsDrawRange[1],
     CHART_NOW_DELAY_MS,
@@ -364,13 +265,13 @@ export function drawNonAggShreds(
     const key = getDrawSlotKey(drawSlot);
 
     // slot data changed since the last draw
-    const isStale = resources.staleMeshKeys.has(key);
+    const isStale = resources.staleSlotKeys.has(key);
     if (isStale) dirtySlots.add(slotNumber);
 
     if (slot.completionTsDelta != null || skipped) continue;
 
     // incomplete unskipped slot, check if right edge needs to be extended.
-    // A stale mesh redraws against the current edge, not its old one
+    // A stale slot redraws against the current edge, not its old one
     const prevEdge = isStale ? undefined : prevIncompleteEdges.get(key);
 
     if (prevEdge == null || prevEdge < currentIncompleteRightEdge) {
@@ -381,94 +282,38 @@ export function drawNonAggShreds(
       newIncompleteRightEdges.set(key, prevEdge);
     }
   }
-  // undrawn stale keys either have no mesh or were just released, and new
-  // meshes always draw, so nothing is left to redraw
-  resources.staleMeshKeys.clear();
+  // undrawn stale slots were released, and new meshes always write, so
+  // nothing is left to redraw
+  resources.staleSlotKeys.clear();
   resources.lastDrawInfo = {
     slots: drawSlots,
     incompleteRightEdges: newIncompleteRightEdges,
   };
 
-  drawSlotShreds(
-    drawnRange,
-    shredsDrawRange,
+  drawShredsMeshes(resources.shredsMeshes, {
+    visibleTsRange: drawnRange,
     // pad bottom so the tallest column lands at MAX_HEIGHT_RATIO
-    maxShreds > 0 ? maxShreds / MAX_HEIGHT_RATIO : maxShreds,
-    drawSlots,
-    ({ slotNumber, isFec }) =>
-      getSlotMesh(
-        resources,
-        slotNumber,
-        isFec ? ShredsGranularityEnum.fec : ShredsGranularityEnum.shred,
-      ),
-    resources.camera,
-    resources.cameraReferenceMs,
-    (slotNumber) => dirtySlots.has(slotNumber),
-    ({ slotNumber, isFec }) =>
-      getEdgeMesh(
-        resources,
-        slotNumber,
-        isFec ? ShredsGranularityEnum.fec : ShredsGranularityEnum.shred,
-      ),
-    CHART_NOW_DELAY_MS,
-  );
+    maxShreds: maxShreds > 0 ? maxShreds / MAX_HEIGHT_RATIO : maxShreds,
+    slots: drawSlots,
+    scene: resources.scene,
+    highlight: resources.highlight,
+    camera: resources.camera,
+    cameraReferenceMs: resources.cameraReferenceMs,
+    isSlotDirty: (slotNumber) => dirtySlots.has(slotNumber),
+    // the edge recorded for hit-testing
+    getIncompleteRightEdge: (drawSlot) =>
+      newIncompleteRightEdges.get(getDrawSlotKey(drawSlot)) ??
+      currentIncompleteRightEdge,
+    selectedSlot: store.get(selectedSlotAtom),
+    rootSlot: store.get(rootSlotAtom),
+  });
 
   return maxShreds;
 }
 
 function getDrawSlotKey(drawSlot: DrawableSlot): string {
-  return getSlotMeshKey(
+  return getSlotKey(
     drawSlot.isFec ? ShredsGranularityEnum.fec : ShredsGranularityEnum.shred,
     drawSlot.slotNumber,
   );
-}
-
-/**
- * Get existing mesh for slot, or set up a new one
- */
-function getSlotMesh(
-  resources: NonAggRendererResources,
-  slotNumber: number,
-  granularity: ShredsGranularity,
-) {
-  const meshKey = getSlotMeshKey(granularity, slotNumber);
-  let slotMesh = resources.meshes.get(meshKey);
-  const isNewMesh = !slotMesh;
-  if (!slotMesh) {
-    slotMesh =
-      resources.availableMeshes.pop() ??
-      createRectMesh(
-        resources.resources,
-        granularity === ShredsGranularityEnum.fec
-          ? FEC_MESH_CAPACITY
-          : SHRED_MESH_CAPACITY,
-        createSlotMaterial(resources.highlight),
-      );
-    resources.meshes.set(meshKey, slotMesh);
-    resources.scene.add(slotMesh.mesh);
-  }
-  return { isNewMesh, slotMesh };
-}
-
-function getEdgeMesh(
-  resources: NonAggRendererResources,
-  slotNumber: number,
-  granularity: ShredsGranularity,
-): RectMesh {
-  const meshKey = getSlotMeshKey(granularity, slotNumber);
-  let edgeMesh = resources.edgeMeshes.get(meshKey);
-  if (!edgeMesh) {
-    edgeMesh =
-      resources.availableEdgeMeshes.pop() ??
-      createRectMesh(
-        resources.edgeResources,
-        granularity === ShredsGranularityEnum.fec
-          ? FEC_MESH_CAPACITY
-          : SHRED_MESH_CAPACITY,
-        createSlotEdgeMaterial(resources.highlight, resources.edgeResources),
-      );
-    resources.edgeMeshes.set(meshKey, edgeMesh);
-    resources.scene.add(edgeMesh.mesh);
-  }
-  return edgeMesh;
 }

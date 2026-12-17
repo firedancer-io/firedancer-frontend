@@ -1,8 +1,8 @@
 import type * as THREE from "three";
 import type { RectResources, RectMesh } from "../../WebGl/webglUtils";
+import type { ShredsMeshes } from "../../Shreds/WebGl/shredsMesh";
 import type { DrawableSlot } from "../../Shreds/chartUtils";
 import type { SlotHighlight } from "../slotHighlight";
-import type { EdgeResourceBundle } from "../../Shreds/WebGl/edgeUtils";
 import type { createSmoothPass } from "../../WebGl/smoothPass";
 import { AggShredEventType } from "../../../api/entities";
 import {
@@ -32,14 +32,10 @@ export type RendererObj = {
   cleanUp: () => void;
 };
 
-export interface NonAggRendererResources extends EdgeResourceBundle<string> {
+export interface NonAggRendererResources {
   camera: THREE.OrthographicCamera;
   scene: THREE.Scene;
-  meshes: Map<string, RectMesh>;
-  availableMeshes: RectMesh[];
-  /** mesh for hovered shred highlight */
-  highlightMesh: RectMesh;
-  resources: RectResources;
+  shredsMeshes: ShredsMeshes;
   /**
    * origin ms subtracted from both the camera bounds and
    * the rectangle geometry so the GPU works with small, float32-precise coordinates
@@ -50,10 +46,10 @@ export interface NonAggRendererResources extends EdgeResourceBundle<string> {
   highlight: SlotHighlight;
   lastDrawInfo?: NonAggDrawInfo;
   /**
-   * Mesh keys whose slot data changed since the last draw. The next draw
-   * redraws them in place, so the old geometry stays visible until then.
+   * Slots changed since the last draw. The next draw rewrites them in place,
+   * so their old geometry stays visible until then.
    */
-  staleMeshKeys: Set<string>;
+  staleSlotKeys: Set<string>;
   smoothPass: ReturnType<typeof createSmoothPass>;
 }
 
@@ -61,7 +57,7 @@ export interface NonAggDrawInfo {
   /** drawn slots, ascending by slotNumber */
   slots: DrawableSlot[];
   /**
-   * Right edge each incomplete unskipped slot's bars were drawn to, by mesh key
+   * Right edge each incomplete unskipped slot's bars were drawn to, by slot key
    */
   incompleteRightEdges: Map<string, number>;
 }
