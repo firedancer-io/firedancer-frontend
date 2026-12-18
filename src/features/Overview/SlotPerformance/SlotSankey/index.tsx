@@ -20,7 +20,7 @@ import {
   successfulSlotNodes,
   tileNodes,
 } from "./consts";
-import { sum } from "lodash";
+import { sum } from "../../../../mathUtils";
 import { useSlotQueryResponseDetailed } from "../../../../hooks/useSlotQuery";
 import {
   failureColor,

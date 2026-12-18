@@ -21,7 +21,7 @@ import type {
   SlotResponse,
   SupermajorityEpoch,
 } from "./api/types";
-import { clamp } from "lodash";
+import { clamp } from "./mathUtils";
 import {
   getDurationText,
   getLeaderSlots,

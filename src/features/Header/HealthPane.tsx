@@ -18,7 +18,7 @@ import type {
   TurbineHealth,
   VoteHealth,
 } from "../../api/types";
-import { startCase } from "lodash";
+import { startCase } from "../../utils";
 
 enum HealthStatus {
   Healthy,

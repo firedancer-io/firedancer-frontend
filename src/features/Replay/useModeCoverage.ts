@@ -1,5 +1,5 @@
 import { useCallback, useRef } from "react";
-import { isEqual } from "lodash";
+import { isEqual } from "../../utils";
 import { getDefaultStore } from "jotai";
 import type * as THREE from "three";
 import type { AggGranularity } from "../../api/types";

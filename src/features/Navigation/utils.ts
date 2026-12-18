@@ -1,7 +1,6 @@
-import { sortedIndex } from "lodash";
 import type { Epoch } from "../../api/types";
 import { slotsPerLeader } from "../../consts";
-import { getSlotGroupLeader } from "../../utils";
+import { getSlotGroupLeader, sortedIndex } from "../../utils";
 
 export interface SlotsIndexProps {
   getSlotAtIndex: (index: number) => number | undefined;

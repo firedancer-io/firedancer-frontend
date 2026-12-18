@@ -1,5 +1,5 @@
 import { getDefaultStore } from "jotai";
-import { uniqueId } from "lodash";
+import { uniqueId } from "../../../utils";
 import { isConnectedAtom, socketStateAtom } from "../../../api/ws/atoms";
 import { SocketState } from "../../../api/ws/types";
 import { smoothedNowNsAtom } from "../../../nowAtoms";

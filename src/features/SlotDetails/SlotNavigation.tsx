@@ -30,7 +30,7 @@ import { skippedSlotsAtom } from "../../api/atoms";
 import { SlotStatusIcon } from "../../components/StatusIcon";
 import { useSlotQueryPublish } from "../../hooks/useSlotQuery";
 import { getSlotGroupLeader } from "../../utils";
-import { clamp } from "lodash";
+import { clamp } from "../../mathUtils";
 
 const navigationTop = clusterIndicatorHeight + headerHeight;
 const itemGroupContainerGap = 4;

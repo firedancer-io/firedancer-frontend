@@ -11,7 +11,7 @@ import { treemap, hierarchy, treemapSquarify } from "d3-hierarchy";
 import type { HierarchyRectangularNode } from "d3-hierarchy";
 import { useAtomValue } from "jotai";
 import { peersAtom, totalActivePeersStakeAtom } from "../../atoms";
-import { shuffle, sum } from "lodash";
+import { sum } from "../../mathUtils";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { headerGap } from "./consts";
 import styles from "./trafficTreeMap.module.css";
@@ -19,6 +19,7 @@ import {
   copyToClipboard,
   formatBytesAsBits,
   getPeerIconUrl,
+  shuffle,
 } from "../../utils";
 import PeerIcon from "../../components/PeerIcon";
 import { PieChartIcon } from "@radix-ui/react-icons";

@@ -23,7 +23,7 @@ import {
 import type { ContextHelpers } from "../../WebGl/useWebGlEventHandlers.ts";
 import { calcAbsoluteNs, calcRelativeMs, getBucketIdx } from "../utils.ts";
 import { msBucketSizes, nsBucketSizes } from "../const.ts";
-import { omit } from "lodash";
+import { omit } from "../../../utils";
 import { bigIntMax } from "../../../mathUtils.ts";
 import {
   AGGREGATE_THRESHOLD_MS,

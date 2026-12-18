@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { getDefaultStore } from "jotai";
-import { isEqual } from "lodash";
+import { isEqual } from "../../../utils";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useThrottledCallback } from "use-debounce";
 import { useThrottledCallbackIfVisible } from "../../../api/useDebounceIfVisible.ts";

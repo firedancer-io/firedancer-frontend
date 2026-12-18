@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { isEqual } from "lodash";
+import { isEqual } from "../../../utils";
 import { votesThresholdLineColor } from "../../../colors";
 import { MAX_WEBGL_PX_RATIO, nsPerMs } from "../../../consts";
 import type { ContextHelpers } from "../../WebGl/useWebGlEventHandlers";

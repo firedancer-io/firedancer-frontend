@@ -1,5 +1,5 @@
 import { getDefaultStore } from "jotai";
-import { throttle, type ThrottleSettings } from "lodash";
+import { throttle, type ThrottleSettings } from "../utils";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useUnmount } from "react-use";
 import { useDebouncedCallback } from "use-debounce";

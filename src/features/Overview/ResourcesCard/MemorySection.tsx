@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { sortBy, sumBy } from "lodash";
+import { sumBy } from "../../../mathUtils";
 import { Flex } from "@radix-ui/themes";
 import { useAtomValue } from "jotai";
 import { liveSystemResourcesAtom, tilesAtom } from "../../../api/atoms";
 import type { SystemLive } from "../../../api/types";
-import { formatSIBytesStr } from "../../../utils";
+import { formatSIBytesStr, sortBy } from "../../../utils";
 import { SectionHeading } from "./Headings";
 import { LegendItem, LegendSubHeading, SegmentedBar } from "./Legend";
 import { TooltipBody, TooltipRow } from "./ResourceTooltip";

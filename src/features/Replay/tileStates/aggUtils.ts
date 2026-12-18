@@ -1,4 +1,4 @@
-import { isEqual } from "lodash";
+import { isEqual } from "../../../utils";
 import type { TsRange } from "../../WebGl/webglUtils";
 import type { AggGranularity } from "../../../api/types";
 import { usPerMs } from "../../../consts";
