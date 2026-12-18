@@ -1,7 +1,6 @@
 import type { z } from "zod";
 import type {
   identityBalanceSchema,
-  blockEngineStatusSchema,
   blockEngineUpdateSchema,
   clusterSchema,
   completedSlotSchema,
@@ -25,9 +24,7 @@ import type {
   slotSkippedHistorySchema,
   tilePrimaryMetricSchema,
   tileSchema,
-  tileTimerSchema,
   tileTypeSchema,
-  txnWaterfallInSchema,
   txnWaterfallOutSchema,
   txnWaterfallSchema,
   startupTimeNanosSchema,
@@ -40,7 +37,6 @@ import type {
   bootPhaseSchema,
   bootProgressSchema,
   gossipNetworkStatsSchema,
-  catchUpHistorySchema,
   repairSlotSchema,
   turbineSlotSchema,
   liveShredsSchema,
@@ -123,8 +119,6 @@ export type FinalizedSlot = z.infer<typeof finalizedSlotSchema>;
 
 export type CompletedSlot = z.infer<typeof completedSlotSchema>;
 
-export type CatchUpHistory = z.infer<typeof catchUpHistorySchema>;
-
 export type ServerTimeNanos = z.infer<typeof serverTimeNanosSchema>;
 
 export type EstimatedSlot = z.infer<typeof estimatedSlotSchema>;
@@ -151,13 +145,10 @@ export type TilePrimaryMetric = z.infer<typeof tilePrimaryMetricSchema>;
 export type TileMetrics = z.infer<typeof tileMetricsSchema>;
 export type Priority = z.infer<typeof prioritySchema>;
 
-export type TxnWaterfallIn = z.infer<typeof txnWaterfallInSchema>;
 export type TxnWaterfallOut = z.infer<typeof txnWaterfallOutSchema>;
 export type TxnWaterfall = z.infer<typeof txnWaterfallSchema>;
 
 export type TileType = z.infer<typeof tileTypeSchema>;
-
-export type TileTimer = z.infer<typeof tileTimerSchema>;
 
 export type BootProgress = z.infer<typeof bootProgressSchema>;
 
@@ -207,8 +198,6 @@ export type RepairSlot = z.infer<typeof repairSlotSchema>;
 export type TurbineSlot = z.infer<typeof turbineSlotSchema>;
 
 export type BlockEngineUpdate = z.infer<typeof blockEngineUpdateSchema>;
-
-export type BlockEngineStatus = z.infer<typeof blockEngineStatusSchema>;
 
 export type SlotRankings = z.infer<typeof slotRankingsSchema>;
 export type LiveShreds = z.infer<typeof liveShredsSchema>;

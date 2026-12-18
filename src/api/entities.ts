@@ -53,7 +53,7 @@ export const clusterSchema = z.enum([
 export const commitHashSchema = z.string();
 
 export const identityKeySchema = z.string();
-export const voteKeySchema = z.string();
+const voteKeySchema = z.string();
 
 export const startupTimeNanosSchema = z.coerce.bigint();
 
@@ -124,7 +124,7 @@ export const finalizedSlotSchema = z.number();
 export const completedSlotSchema = z.number();
 export const turbineSlotSchema = z.number().nullable();
 export const repairSlotSchema = z.number().nullable();
-export const catchUpHistorySchema = z.object({
+const catchUpHistorySchema = z.object({
   repair: z.number().array(),
   turbine: z.number().array(),
 });
@@ -136,7 +136,7 @@ export const resetSlotSchema = z.number().nullable();
 export const storageSlotSchema = z.number().nullable();
 export const voteSlotSchema = z.number().nullable();
 export const slotCaughtUpSchema = z.number().nullable();
-export const activeForkCountSchema = z.number();
+const activeForkCountSchema = z.number();
 
 export const estimatedSlotDurationSchema = z.number();
 
@@ -146,8 +146,6 @@ export const estimatedTpsSchema = z.object({
 });
 
 export const liveNetworkMetricsSchema = z.object({
-  ingress: z.array(z.number()),
-  egress: z.array(z.number()),
   ingress_ema: z.array(z.number()),
   egress_ema: z.array(z.number()),
   ingress_max_5m: z.number(),
@@ -176,8 +174,6 @@ const systemLiveMemoryNodeSchema = z.object({
 });
 
 const systemLiveMemorySchema = z.object({
-  available_bytes: z.number(),
-  free_bytes: z.number(),
   nodes: systemLiveMemoryNodeSchema.array(),
 });
 
@@ -200,7 +196,7 @@ export const systemLiveSchema = z.object({
   disk: systemDiskMountSchema.array(),
 });
 
-export const txnWaterfallInSchema = z.object({
+const txnWaterfallInSchema = z.object({
   pack_cranked: z.number(),
   pack_retained: z.number(),
   resolv_retained: z.number(),
@@ -247,7 +243,6 @@ export const txnWaterfallSchema = z.object({
 });
 
 export const liveTxnWaterfallSchema = z.object({
-  next_leader_slot: z.number().nullable(),
   waterfall: txnWaterfallSchema,
 });
 
@@ -267,7 +262,6 @@ export const tilePrimaryMetricSchema = z.object({
 });
 
 export const liveTilePrimaryMetricSchema = z.object({
-  next_leader_slot: z.number().nullable(),
   tile_primary_metric: tilePrimaryMetricSchema,
 });
 
@@ -296,12 +290,6 @@ export const tileMetricsSchema = z.object({
   priority: z.array(prioritySchema),
 });
 
-export const tileTimerSchema = z.object({
-  tile: z.string(),
-  kind_id: z.number(),
-  idle: z.number(),
-});
-
 export const bootPhaseSchema = z.enum([
   "joining_gossip",
   "loading_full_snapshot",
@@ -315,9 +303,6 @@ export const BootPhaseEnum = bootPhaseSchema.enum;
 
 export const bootProgressSchema = z.object({
   phase: bootPhaseSchema,
-  joining_gossip_elapsed_seconds: z.number().nullable().optional(),
-  loading_full_snapshot_elapsed_seconds: z.number().nullable().optional(),
-  loading_full_snapshot_reset_count: z.number().nullable().optional(),
   loading_full_snapshot_slot: z.number().nullable().optional(),
   loading_full_snapshot_total_bytes_compressed: z.coerce
     .number()
@@ -342,11 +327,6 @@ export const bootProgressSchema = z.object({
     .optional(),
   loading_full_snapshot_insert_accounts: z.number().nullable().optional(),
 
-  loading_incremental_snapshot_elapsed_seconds: z
-    .number()
-    .nullable()
-    .optional(),
-  loading_incremental_snapshot_reset_count: z.number().nullable().optional(),
   loading_incremental_snapshot_slot: z.number().nullable().optional(),
   loading_incremental_snapshot_total_bytes_compressed: z.coerce
     .number()
@@ -384,10 +364,7 @@ export const bootProgressSchema = z.object({
     .bigint()
     .nullable()
     .optional(),
-  wait_for_supermajority_total_peers: z.number().nullable().optional(),
-  wait_for_supermajority_connected_peers: z.number().nullable().optional(),
 
-  catching_up_elapsed_seconds: z.number().nullable().optional(),
   catching_up_first_replay_slot: z.number().nullable().optional(),
 });
 
@@ -441,11 +418,6 @@ export const slotPublishSchema = z
     level: slotLevelSchema,
     success_transaction_cnt: z.number().nullable(),
     failed_transaction_cnt: z.number().nullable(),
-    notarization_kind: z.enum(["regular", "fallback"]).nullable().optional(),
-    finalization_kind: z
-      .enum(["fast", "slow", "implicit"])
-      .nullable()
-      .optional(),
     vote_rewarded: z.boolean().nullable().optional(),
     vote_count: z.number().nullable().optional(),
   })
@@ -454,7 +426,7 @@ export const slotPublishSchema = z
     skipped: p.level === "skipped" || p.level === "skip_notarized",
   }));
 
-export const tpsHistorySchema = z.array(
+const tpsHistorySchema = z.array(
   z.tuple([
     z.number(), // success
     z.number(), // failed
@@ -732,8 +704,6 @@ export const gossipNetworkHealthSchema = z.object({
   num_pull_response_entries_rx_failure: z.number(),
   num_pull_response_entries_rx_duplicate: z.number(),
 
-  total_peers: z.number(),
-  total_stake: z.coerce.bigint(),
   connected_stake: z.coerce.bigint(),
   connected_staked_peers: z.number(),
   connected_unstaked_peers: z.number(),
@@ -741,7 +711,6 @@ export const gossipNetworkHealthSchema = z.object({
 
 export const gossipNetworkTrafficSchema = z.object({
   total_throughput: z.number(),
-  peer_names: z.string().array(),
   peer_identities: z.string().array(),
   peer_throughput: z.number().array(),
 });
@@ -813,10 +782,7 @@ export const gossipSchema = z.discriminatedUnion("key", [
 
 const peerUpdateGossipSchema = z.object({
   client_id: z.number().nullable().optional(),
-  wallclock: z.number(),
-  shred_version: z.number(),
   version: z.string().nullable(),
-  feature_set: z.number().nullable(),
   sockets: z.record(z.string(), z.string()),
   country_code: z.string().nullable(),
   city_name: z.string().nullable(),
@@ -825,17 +791,11 @@ const peerUpdateGossipSchema = z.object({
 const peerUpdateVoteAccountSchema = z.object({
   vote_account: z.string(),
   activated_stake: z.coerce.bigint(),
-  last_vote: z.nullable(z.number()),
-  root_slot: z.nullable(z.number()),
-  epoch_credits: z.number(),
-  commission: z.number(),
   delinquent: z.boolean(),
 });
 
 export const peerUpdateInfoSchema = z.object({
   name: z.nullable(z.string()),
-  details: z.nullable(z.string()),
-  website: z.nullable(z.string()),
   icon_url: z.nullable(z.string()),
   keybase_username: z.nullable(z.string()),
 });
@@ -914,33 +874,16 @@ export const slotResponseSchema = z.object({
 });
 
 export const slotSkippedHistorySchema = z.number().array();
-export const slotSkippedHistoryClusterSchema = z.number().array();
+const slotSkippedHistoryClusterSchema = z.number().array();
 
 export const slotRankingsSchema = z.object({
   slots_largest_tips: z.number().array(),
   vals_largest_tips: z.coerce.bigint().array(),
-  slots_smallest_tips: z.number().array(),
-  vals_smallest_tips: z.coerce.bigint().array(),
   slots_largest_fees: z.number().array(),
   vals_largest_fees: z.coerce.bigint().array(),
-  slots_smallest_fees: z.number().array(),
-  vals_smallest_fees: z.coerce.bigint().array(),
   slots_largest_rewards: z.number().array(),
   vals_largest_rewards: z.coerce.bigint().array(),
-  slots_smallest_rewards: z.number().array(),
-  vals_smallest_rewards: z.coerce.bigint().array(),
-  slots_largest_duration: z.number().array(),
-  vals_largest_duration: z.coerce.bigint().array(),
-  slots_smallest_duration: z.number().array(),
-  vals_smallest_duration: z.coerce.bigint().array(),
-  slots_largest_compute_units: z.number().array(),
-  vals_largest_compute_units: z.coerce.bigint().array(),
-  slots_smallest_compute_units: z.number().array(),
-  vals_smallest_compute_units: z.coerce.bigint().array(),
   slots_largest_skipped: z.number().array(),
-  vals_largest_skipped: z.coerce.bigint().array(),
-  slots_smallest_skipped: z.number().array(),
-  vals_smallest_skipped: z.coerce.bigint().array(),
 });
 
 export enum ShredEvent {
@@ -1006,18 +949,10 @@ export const slotSchema = z.discriminatedUnion("key", [
   }),
 ]);
 
-export const blockEngineStatusSchema = z.enum([
-  "disconnected",
-  "connecting",
-  "connected",
-  "sleeping",
-]);
-
 export const blockEngineUpdateSchema = z.object({
   name: z.string(),
   url: z.string(),
   ip: z.string().optional(),
-  status: blockEngineStatusSchema,
 });
 
 export const blockEngineSchema = z.discriminatedUnion("key", [
@@ -1060,9 +995,6 @@ const accountsDiskSchema = z.object({
 
 const accountsCompactionSchema = z.object({
   in_compaction: z.number(),
-  compactions_requested: z.number(),
-  compactions_completed: z.number(),
-  accounts_relocated_bytes: z.number(),
   relocated_bytes_per_sec: z.number(),
   next_compaction_remaining_seconds: z.number().nullable(),
   next_compaction_partition_idx: z.number().nullable(),
@@ -1075,11 +1007,6 @@ const accountsCacheClassSchema = z.object({
   reserved_slots: z.number(),
   target_used_slots: z.number(),
   low_water_used_slots: z.number(),
-  not_found: z.number(),
-  evicted: z.number(),
-  preevicted: z.number(),
-  committed_new: z.number(),
-  committed_overwrite: z.number(),
   not_found_per_sec: z.number(),
   evicted_per_sec: z.number(),
   preevicted_per_sec: z.number(),
@@ -1097,14 +1024,6 @@ const accountsCacheSchema = z.object({
 });
 
 const accountsIoSchema = z.object({
-  acquired: z.number(),
-  acquired_writable: z.number(),
-  bytes_read: z.number(),
-  bytes_copied: z.number(),
-  bytes_written: z.number(),
-  bytes_written_accdb: z.number(),
-  read_ops: z.number(),
-  write_ops: z.number(),
   acquired_per_sec: z.number(),
   acquired_writable_per_sec: z.number(),
   bytes_read_per_sec: z.number(),
@@ -1112,14 +1031,12 @@ const accountsIoSchema = z.object({
   bytes_written_per_sec: z.number(),
   read_ops_per_sec: z.number(),
   write_ops_per_sec: z.number(),
-  prewrite_ratio: z.number(),
 });
 
 const accountsTileSchema = z.object({
   name: z.string(),
   kind_id: z.number(),
   joiner_type: z.string(),
-  status: z.number(),
   acquired: z.number(),
   bytes_read: z.number(),
   bytes_written: z.number(),
@@ -1127,10 +1044,8 @@ const accountsTileSchema = z.object({
   acquired_per_sec: z.number(),
   acquired_writable_per_sec: z.number(),
   bytes_read_per_sec: z.number(),
-  bytes_copied_per_sec: z.number(),
   bytes_written_per_sec: z.number(),
   read_ops_per_sec: z.number(),
-  write_ops_per_sec: z.number(),
   not_found_per_sec: z.number(),
   evicted_per_sec: z.number(),
   committed_per_sec: z.number(),
@@ -1158,18 +1073,10 @@ export const accountsPartitionSchema = z.object({
   partition_idx: z.number(),
   file_offset: z.number(),
   tier: partitionTierSchema,
-  write_offset: z.number(),
-  bytes_freed: z.number(),
-  read_ops: z.number(),
-  bytes_read: z.number(),
-  write_ops: z.number(),
-  bytes_written: z.number(),
   read_ops_per_sec: z.number(),
   bytes_read_per_sec: z.number(),
   write_ops_per_sec: z.number(),
   bytes_written_per_sec: z.number(),
-  utilization: z.number(),
-  fragmentation: z.number(),
   used_frac: z.number(),
   fragmented_frac: z.number(),
   compaction_trigger_frac: z.number(),
@@ -1181,7 +1088,6 @@ export const accountsPartitionSchema = z.object({
 });
 
 export const accountsStatsSchema = z.object({
-  sample_time_nanos: z.number(),
   disk: accountsDiskSchema,
   compaction: accountsCompactionSchema,
   cache: accountsCacheSchema,
@@ -1246,8 +1152,6 @@ export enum RevenueType {
   PrioFees = "prio_fees",
   Tips = "tips",
 }
-
-export const revenueTypeSchema = z.enum(["txn_fees", "prio_fees", "tips"]);
 
 export const aggRevenueSchema = aggSchema.extend({
   [RevenueType.TxnFees]: z.array(z.coerce.bigint().nullable()),
@@ -1457,8 +1361,7 @@ const timelineIdentityEventTypes = [
   TimelineEventType.IdentityHandoff,
 ] as const;
 
-export type TimelineIdentityEventType =
-  (typeof timelineIdentityEventTypes)[number];
+type TimelineIdentityEventType = (typeof timelineIdentityEventTypes)[number];
 
 const timelineIdentityEvents = new Set<TimelineIdentityEventType>(
   timelineIdentityEventTypes,
