@@ -2,16 +2,16 @@ import type { MutableRefObject } from "react";
 import type { RendererObj } from "../../../Shreds/types";
 import type { LabelsState } from "../utils";
 import { skippedClusterSlotsAtom } from "../../../../atoms";
+import { rootSlotAtom } from "../../../../api/atoms";
+import { delayMs } from "../../../Shreds/const";
+import { getIncompleteSlotRightEdge } from "../../../Shreds/WebGl/drawUtils";
 import { getDrawInfo } from "../../../Shreds/chartUtils";
-import { SHRED_MESH_CAPACITY } from "../../../Shreds/WebGl/const";
-import {
-  createSlotEdgeMaterial,
-  createSlotMaterial,
-} from "../../../Shreds/WebGl/slotMaterials";
-import { createRectMesh } from "../../../WebGl/webglUtils";
 import { getLeaderSlotsRange, overviewHoveredSlotAtom } from "../atoms";
 import { updateLabels } from "../shredsProgressionPlugin";
-import { drawSlotShreds, releaseMesh } from "../../../Shreds/WebGl/drawUtils";
+import {
+  drawShredsMeshes,
+  setCanvasElWidth,
+} from "../../../Shreds/WebGl/shredsMesh";
 import { minDirtySlotByChartAtom } from "../../../Shreds/atoms";
 import {
   getShredsState,
@@ -19,14 +19,7 @@ import {
   isShredsPausedAtom,
 } from "../pauseAtoms";
 import { getDefaultStore } from "jotai";
-import {
-  updateEdgeViewWidth,
-  EDGE_RENDER_ORDER_OFFSET,
-} from "../../../Shreds/WebGl/edgeUtils";
-import {
-  setMeshSlot,
-  updateSlotHighlightForSlots,
-} from "../../../Replay/slotHighlight";
+import { updateSlotHighlightForSlots } from "../../../Replay/slotHighlight";
 
 const store = getDefaultStore();
 
@@ -76,49 +69,32 @@ export function drawLive(
   };
 
   // keep the edge mark 1px wide as the canvas resizes
-  const viewportWidthPx = rendererObj.renderer.domElement.width;
-  if (viewportWidthPx > 0) {
-    updateEdgeViewWidth(
-      rendererObj.edgeResources.rectMaterial,
-      viewportWidthPx,
-    );
-  }
-
-  // release unused meshes
-  const orderedSet = new Set(drawSlots.map((d) => d.slotNumber));
-  for (const slotNumber of rendererObj.meshes.keys()) {
-    if (!orderedSet.has(slotNumber)) {
-      releaseMesh(
-        rendererObj.scene,
-        rendererObj.meshes,
-        rendererObj.availableMeshes,
-        slotNumber,
-      );
-      releaseMesh(
-        rendererObj.scene,
-        rendererObj.edgeMeshes,
-        rendererObj.availableEdgeMeshes,
-        slotNumber,
-      );
-    }
-  }
+  setCanvasElWidth(
+    rendererObj.shredsMeshes,
+    rendererObj.renderer.domElement.width,
+  );
 
   // a paused draw redraws every slot from the snapshot
   const minDirtySlot = isPaused
     ? undefined
     : store.get(minDirtySlotByChartAtom).get(chartId);
-  const needsRender = drawSlotShreds(
-    visibleTsRange,
-    // Overview draws exactly the visible range (no overscan padding)
+  // incomplete slots end at the live edge; hit-testing treats them as open-ended
+  const incompleteRightEdge = getIncompleteSlotRightEdge(
+    visibleTsRange[1],
+    delayMs,
+  );
+  const needsRender = drawShredsMeshes(rendererObj.shredsMeshes, {
     visibleTsRange,
     maxShreds,
-    drawSlots,
-    ({ slotNumber }) => getLiveSlotMesh(rendererObj, slotNumber),
-    rendererObj.camera,
-    undefined,
-    (slotNumber) => minDirtySlot == null || slotNumber >= minDirtySlot,
-    ({ slotNumber }) => getEdgeMesh(rendererObj, slotNumber),
-  );
+    slots: drawSlots,
+    scene: rendererObj.scene,
+    highlight: rendererObj.highlight,
+    camera: rendererObj.camera,
+    isSlotDirty: (slotNumber) =>
+      minDirtySlot == null || slotNumber >= minDirtySlot,
+    getIncompleteRightEdge: () => incompleteRightEdge,
+    rootSlot: store.get(rootSlotAtom),
+  });
 
   if (needsRender || forceDraw) {
     rendererObj.renderer.render(rendererObj.scene, rendererObj.camera);
@@ -148,50 +124,6 @@ export function drawLive(
   };
   prevLabels.groups.clear();
   prevLabels.slots.clear();
-}
-
-function getLiveSlotMesh(rendererObj: RendererObj, slotNumber: number) {
-  let slotMesh = rendererObj.meshes.get(slotNumber);
-  const isNewMesh = !slotMesh;
-  if (!slotMesh) {
-    const lastMesh = rendererObj.availableMeshes.pop();
-    slotMesh =
-      lastMesh ??
-      createRectMesh(
-        rendererObj.resources,
-        SHRED_MESH_CAPACITY,
-        createSlotMaterial(rendererObj.highlight),
-      );
-    rendererObj.meshes.set(slotNumber, slotMesh);
-    rendererObj.scene.add(slotMesh.mesh);
-    // paint bigger slot numbers on top of smaller numbers
-    slotMesh.mesh.renderOrder = slotNumber;
-    setMeshSlot(rendererObj.highlight, slotMesh, slotNumber);
-  }
-
-  return { isNewMesh, slotMesh };
-}
-
-function getEdgeMesh(rendererObj: RendererObj, slotNumber: number) {
-  const { edgeResources, edgeMeshes, availableEdgeMeshes } = rendererObj;
-
-  let edgeMesh = edgeMeshes.get(slotNumber);
-  if (!edgeMesh) {
-    const lastMesh = availableEdgeMeshes.pop();
-    edgeMesh =
-      lastMesh ??
-      createRectMesh(
-        edgeResources,
-        SHRED_MESH_CAPACITY,
-        createSlotEdgeMaterial(rendererObj.highlight, edgeResources),
-      );
-    edgeMeshes.set(slotNumber, edgeMesh);
-    rendererObj.scene.add(edgeMesh.mesh);
-    edgeMesh.mesh.renderOrder = slotNumber + EDGE_RENDER_ORDER_OFFSET;
-    setMeshSlot(rendererObj.highlight, edgeMesh, slotNumber);
-  }
-
-  return edgeMesh;
 }
 
 // like Replay's shreds track, hover doesn't redraw slot geometry

@@ -1,18 +1,11 @@
-import type { RectMesh, TsRange } from "../../WebGl/webglUtils";
-import { updateRectMeshCounts } from "../../WebGl/webglUtils";
-import { convertToWebGlColor } from "../../WebGl/color";
-import { shredHoverHighlightColor } from "../../../colors";
 import {
-  SHREDS_PER_FEC_SET,
   SKIPPED_SLOT_DOT_DURATION_MS,
   shredEventDescPriorities,
 } from "../const";
 import type { ShredEventTsDeltas } from "../types";
 import type { DrawableSlot } from "../chartUtils";
-import { addEventsForRow, tempEventPositions } from "./drawUtils";
+import { getShredRowHeight } from "./drawUtils";
 import type { HoveredShred } from "../hoveredShred";
-
-const HIGHLIGHT_COLOR = convertToWebGlColor(shredHoverHighlightColor);
 
 export interface DrawInfo {
   slots: DrawableSlot[];
@@ -76,7 +69,7 @@ export function getShredAtPosition(
     // rows are drawn at y = -(idx + 1) * rowHeight, so a point at worldY falls
     // in the row floor(-worldY / rowHeight). idx is a shred index, or a FEC-set
     // index when isFec.
-    const rowHeight = isFec ? SHREDS_PER_FEC_SET : 1;
+    const rowHeight = getShredRowHeight(isFec);
     const idx = Math.floor(-worldY / rowHeight);
     const shred = slot.shreds[idx];
     if (!shred) continue;
@@ -96,43 +89,4 @@ export function getShredAtPosition(
   }
 
   return top;
-}
-
-/**
- * Cover the hovered shred's segments in white, or clear when none.
- * delayMs must match the renderer's so the incomplete right edge lines up.
- */
-export function drawHoveredShred(
-  highlightMesh: RectMesh,
-  cameraReferenceMs: number,
-  hovered: HoveredShred | undefined,
-  visibleRange: TsRange,
-  delayMs: number,
-) {
-  if (!hovered) {
-    updateRectMeshCounts(highlightMesh, 0);
-    return;
-  }
-
-  const rowHeight = hovered.isFec ? SHREDS_PER_FEC_SET : 1;
-
-  tempEventPositions.clear();
-  const rectanglesAdded = addEventsForRow({
-    tempEventPositions,
-    slotMesh: highlightMesh,
-    startRectangleIdx: 0,
-    eventTsDeltas: hovered.shred,
-    slotCompletionTsDelta: hovered.completeTs,
-    isSlotSkipped: hovered.skipped,
-    y: -(hovered.idx + 1) * rowHeight,
-    rowHeight,
-    visibleTsRange: visibleRange,
-    cameraReferenceMs,
-    delayMs,
-    colorOverride: HIGHLIGHT_COLOR,
-  });
-
-  updateRectMeshCounts(highlightMesh, rectanglesAdded);
-  highlightMesh.referenceX = cameraReferenceMs;
-  highlightMesh.mesh.position.x = 0;
 }

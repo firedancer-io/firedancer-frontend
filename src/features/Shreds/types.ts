@@ -1,21 +1,17 @@
 import type * as THREE from "three";
-import type { RectMesh, RectResources } from "../WebGl/webglUtils";
-import type { EdgeResourceBundle } from "./WebGl/edgeUtils";
 import type { DrawInfo } from "./WebGl/shredHover";
 import type { SlotHighlight } from "../Replay/slotHighlight";
+import type { ShredsMeshes } from "./WebGl/shredsMesh";
 
-export type RendererObj<MeshKey extends string | number = number> = {
+export type RendererObj = {
   renderer: THREE.WebGLRenderer;
   camera: THREE.OrthographicCamera;
   scene: THREE.Scene;
-  meshes: Map<MeshKey, RectMesh>;
-  availableMeshes: RectMesh[];
-  // resources shared by this renderer's slot meshes
-  resources: RectResources;
   highlight: SlotHighlight;
+  shredsMeshes: ShredsMeshes;
   lastDrawInfo?: DrawInfo;
   cleanUp: () => void;
-} & EdgeResourceBundle<MeshKey>;
+};
 
 export type ShredEventTsDeltaMs = number | undefined;
 /**

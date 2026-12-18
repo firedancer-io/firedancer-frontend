@@ -1,12 +1,5 @@
 import { getDefaultStore } from "jotai";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { WebGlRemountProps } from "../../WebGl/withWebGlRemount.tsx";
 import { useWebGlRenderer } from "../../WebGl/useWebGlRenderer.ts";
 import { useFrameRender } from "../../WebGl/useFrameRender.ts";
@@ -19,14 +12,18 @@ import {
   resampleEventCounts,
 } from "./aggUtils.ts";
 import {
-  drawHoveredShred,
   drawNonAggShreds,
   getNonAggGranularity,
-  getSlotMeshKey,
+  getSlotKey,
   moveNonAggCamera,
   getShredAtPosition,
-  updateSlotMeshes,
+  updateHoveredShred,
 } from "./nonAggUtils.ts";
+import {
+  hasSettleableSlot,
+  hasShredsMesh,
+  isSelectionRedrawNeeded,
+} from "../../Shreds/WebGl/shredsMesh.ts";
 import {
   updateSlotHighlight,
   useSlotHighlightRender,
@@ -45,6 +42,7 @@ import { useAggShredsQuery, getAggGranularity } from "./useAggShredsQuery.ts";
 import { useNonAggShredsQuery } from "./useNonAggShredsQuery.ts";
 import type { AggGranularity, ShredsGranularity } from "../../../api/types.ts";
 import { ShredsGranularityEnum } from "../../../api/entities.ts";
+import { rootSlotAtom } from "../../../api/atoms.ts";
 import type { TsRange } from "../../WebGl/webglUtils.ts";
 import {
   aggShredsAtom,
@@ -153,24 +151,27 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
     pauseStaleRefreshes: pauseStaleAggRefreshes,
   } = useAggShredsQuery(AGG_SHREDS_CHART_ID);
 
-  // Mark meshes for slots whose data was just refetched, so the next draw
-  // redraws them in place. Freeing them here instead would leave a gap: a
-  // render already queued for this frame would draw the scene without them.
-  // Returns whether any drawn mesh is now stale.
-  const markMeshesStale = useCallback(
+  /**
+   * mark previously drawn slots (i.e. in a mesh) as stale
+   * undrawn slots are not stale
+   * return whether any input slots are stale
+   */
+  const markSlotsStale = useCallback(
     (granularity: ShredsGranularity, slotNumbers: number[]) => {
       if (!rendererRef.current) return false;
+
       // keep recorded edges so hit-testing matches the drawn bars until the redraw
-      const { meshes, staleMeshKeys } = rendererRef.current.nonAggResources;
-      let hasStaleMesh = false;
+      const { shredsMeshes, staleSlotKeys } =
+        rendererRef.current.nonAggResources;
+      const isFec = granularity === ShredsGranularityEnum.fec;
+
+      let hasStaleSlot = false;
       for (const slotNumber of slotNumbers) {
-        const key = getSlotMeshKey(granularity, slotNumber);
-        // slots without a mesh draw fresh anyway
-        if (!meshes.has(key)) continue;
-        staleMeshKeys.add(key);
-        hasStaleMesh = true;
+        if (!hasShredsMesh(shredsMeshes, slotNumber, isFec)) continue;
+        staleSlotKeys.add(getSlotKey(granularity, slotNumber));
+        hasStaleSlot = true;
       }
-      return hasStaleMesh;
+      return hasStaleSlot;
     },
     [rendererRef],
   );
@@ -179,7 +180,7 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
     query: nonAggQuery,
     granularityLevels: nonAggLevels,
     pauseStaleRefreshes: pauseStaleNonAggRefreshes,
-  } = useNonAggShredsQuery(markMeshesStale);
+  } = useNonAggShredsQuery(markSlotsStale);
   const { query: querySlots } = useNonAggSlotsQuery();
 
   const granularityLevels = useMemo<DataLevel[]>(
@@ -363,15 +364,13 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
     if (!modeRangesRef.current.nonAgg.length) {
       // renderer will replace scene, so clear last draw info
       nonAggResources.lastDrawInfo = undefined;
-      // clear highlight so it won't reappear when non agg is drawn again
-      drawHoveredShred(nonAggResources, undefined, visibleRange);
       clearHoveredShred();
       renderer.render(aggResources.scene, aggResources.camera);
       return;
     }
 
     updateSlotHighlight(nonAggResources.highlight, renderer);
-    updateSlotMeshes(nonAggResources);
+    updateHoveredShred(nonAggResources);
     nonAggResources.smoothPass.renderToTarget(
       renderer,
       nonAggResources.scene,
@@ -400,9 +399,6 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
     return getShredAtPoint(renderer, clientX, clientY, rect)?.slot;
   });
 
-  // the selected slot draws on top, so the shred under a still cursor can change
-  useEffect(() => store.sub(selectedSlotAtom, notifyHover), [notifyHover]);
-
   const moveCameraAndDrawNonAgg = useCallback(
     (visibleRange: TsRange) => {
       if (!rendererRef.current) return;
@@ -426,12 +422,6 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
         referenceNs,
         visibleRange,
         worldRange,
-      );
-
-      drawHoveredShred(
-        rendererRef.current.nonAggResources,
-        store.get(hoveredShredAtom),
-        visibleRange,
       );
 
       nonAggMaxRef.current = max;
@@ -548,17 +538,35 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
   useLayoutEffect(() => {
     const unsubscribeRange = store.sub(visibleRangeAtom, onRangeChange);
 
-    const unsubscribeHover = store.sub(hoveredShredAtom, () => {
-      if (!rendererRef.current) return;
-      const visibleRange = store.get(visibleRangeAtom);
-      if (!visibleRange) return;
+    const unsubscribeHover = store.sub(hoveredShredAtom, requestRender);
 
-      drawHoveredShred(
-        rendererRef.current.nonAggResources,
-        store.get(hoveredShredAtom),
-        visibleRange,
-      );
-      requestRender();
+    const unsubscribeSelected = store.sub(selectedSlotAtom, () => {
+      const visibleRange = store.get(visibleRangeAtom);
+      const shredsMeshes = rendererRef.current?.nonAggResources.shredsMeshes;
+      if (
+        visibleRange &&
+        modeRangesRef.current.nonAgg.length &&
+        shredsMeshes &&
+        isSelectionRedrawNeeded(shredsMeshes, store.get(selectedSlotAtom))
+      ) {
+        moveCameraAndDrawNonAgg(visibleRange);
+      } else {
+        notifyHover();
+      }
+    });
+
+    const unsubscribeRootSlot = store.sub(rootSlotAtom, () => {
+      const rootSlot = store.get(rootSlotAtom);
+      const resources = rendererRef.current?.nonAggResources;
+      // aggregate-only mode keeps stale meshes; zooming back in redraws anyway
+      if (
+        rootSlot !== undefined &&
+        resources?.lastDrawInfo &&
+        hasSettleableSlot(resources.shredsMeshes, rootSlot)
+      ) {
+        // batch newly rooted slots
+        throttledDrawNonAgg();
+      }
     });
 
     // listen for agg shreds draw events
@@ -574,18 +582,18 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
     // redraw only the slots that changed skipped state
     const slotsEmitter = store.get(timelineSlotsEmitterAtom);
     const onSkippedChange = (slotNumbers: number[]) => {
-      const hasStaleShredMesh = markMeshesStale(
+      const hasStaleShredSlot = markSlotsStale(
         ShredsGranularityEnum.shred,
         slotNumbers,
       );
-      const hasStaleFecMesh = markMeshesStale(
+      const hasStaleFecSlot = markSlotsStale(
         ShredsGranularityEnum.fec,
         slotNumbers,
       );
-      // stale meshes redraw once non-agg is shown again
+      // stale slots redraw once non-agg is shown again
       if (
-        (hasStaleShredMesh || hasStaleFecMesh) &&
-        resolveModeRanges().nonAgg.length
+        (hasStaleShredSlot || hasStaleFecSlot) &&
+        modeRangesRef.current.nonAgg.length
       ) {
         throttledDrawNonAgg();
       }
@@ -610,11 +618,13 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
       throttledDrawNonAgg.cancel();
       unsubscribeRange();
       unsubscribeHover();
+      unsubscribeSelected();
+      unsubscribeRootSlot();
     };
   }, [
     onRangeChange,
-    markMeshesStale,
-    resolveModeRanges,
+    markSlotsStale,
+    modeRangesRef,
     throttledDrawAgg,
     throttledDrawNonAgg,
     throttledRelativeTsQuery,
@@ -623,6 +633,8 @@ function ShredsTrackBody({ remount, height }: ShredsTrackBodyProps) {
     rendererRef,
     containerRef,
     requestRender,
+    notifyHover,
+    moveCameraAndDrawNonAgg,
   ]);
 
   return (
