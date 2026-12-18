@@ -876,64 +876,71 @@ export const [
   ];
 })();
 
-const [
+export const [
   missedVoteSlotsAtom,
-  setMissedVoteHistoryAtom,
-  clearMissedVoteSlotsAtom,
+  addMissedVoteHistoryAtom,
   addMissedVoteSlotAtom,
   deleteMissedVoteSlotAtom,
+  resetMissedVoteSlotsAtom,
 ] = (function getMissedVoteSlotsAtom() {
-  const _missedVoteSlotsAtom = atomWithImmer(new Set<number>());
+  const _missedVoteSlotsAtom = atom(new Set<number>());
+
+  function evictPreviousEpochs(slots: Set<number>, epoch?: Epoch) {
+    if (!epoch) return slots;
+    for (const slot of slots) {
+      if (slot < epoch.start_slot) {
+        return new Set([...slots].filter((slot) => slot >= epoch.start_slot));
+      }
+    }
+    return slots;
+  }
 
   return [
-    atom((get) => get(_missedVoteSlotsAtom)),
+    atom((get) => {
+      const slots = get(_missedVoteSlotsAtom);
+      const epoch = get(epochAtom);
+      if (!epoch) return slots;
 
-    atom(null, (_get, set, value: { slot: number[] }) => {
-      const newMissedVoteSlots = new Set<number>();
+      const isInEpoch = (slot: number) =>
+        slot >= epoch.start_slot && slot <= epoch.end_slot;
+      for (const slot of slots) {
+        if (!isInEpoch(slot)) return new Set([...slots].filter(isInEpoch));
+      }
+      return slots;
+    }),
+
+    atom(null, (get, set, value: { slot: number[] }) => {
+      const slots = new Set(get(_missedVoteSlotsAtom));
       for (let i = 0; i < value.slot.length; i += 2) {
         for (let slot = value.slot[i]; slot <= value.slot[i + 1]; slot++) {
-          newMissedVoteSlots.add(slot);
+          slots.add(slot);
         }
       }
-      set(_missedVoteSlotsAtom, newMissedVoteSlots);
+      set(_missedVoteSlotsAtom, evictPreviousEpochs(slots, get(epochAtom)));
     }),
 
-    atom(null, (_get, set, keep?: { startSlot: number; endSlot: number }) => {
-      set(_missedVoteSlotsAtom, (draft) => {
-        if (!keep) {
-          draft.clear();
-          return;
-        }
-
-        for (const slot of draft) {
-          if (slot < keep.startSlot || keep.endSlot < slot) {
-            draft.delete(slot);
-          }
-        }
-      });
+    atom(null, (get, set, slot: number) => {
+      const prevSlots = get(_missedVoteSlotsAtom);
+      if (prevSlots.has(slot)) return;
+      set(
+        _missedVoteSlotsAtom,
+        evictPreviousEpochs(new Set(prevSlots).add(slot), get(epochAtom)),
+      );
     }),
 
-    atom(null, (_get, set, slot: number) => {
-      set(_missedVoteSlotsAtom, (draft) => {
-        draft.add(slot);
-      });
+    atom(null, (get, set, slot: number) => {
+      const prevSlots = get(_missedVoteSlotsAtom);
+      if (!prevSlots.has(slot)) return;
+      const slots = new Set(prevSlots);
+      slots.delete(slot);
+      set(_missedVoteSlotsAtom, evictPreviousEpochs(slots, get(epochAtom)));
     }),
 
-    atom(null, (_get, set, slot: number) => {
-      set(_missedVoteSlotsAtom, (draft) => {
-        draft.delete(slot);
-      });
+    atom(null, (_get, set) => {
+      set(_missedVoteSlotsAtom, new Set<number>());
     }),
   ] as const;
 })();
-
-export {
-  missedVoteSlotsAtom,
-  setMissedVoteHistoryAtom,
-  clearMissedVoteSlotsAtom,
-  addMissedVoteSlotAtom,
-  deleteMissedVoteSlotAtom,
-};
 
 export const quickSearchSlotsAtom = atom((get) => {
   const leaderSlots = get(leaderSlotsAtom);
