@@ -27,7 +27,7 @@ import { solDecimals, txnErrorCodeMap } from "../../../../consts";
 import { peersListAtom } from "../../../../atoms";
 import { getTxnStateDurations } from "../../../../transactionUtils";
 import { useSlotTransactionsContext } from "../../../SlotDetails/SlotTransactionsContext";
-import { sum, values } from "lodash";
+import { sum } from "../../../../mathUtils";
 import CopyButton from "../../../../components/CopyButton";
 
 export default function ChartTooltip() {
@@ -277,7 +277,7 @@ function StateDurationDisplay({
   const durationRatios = useMemo(() => {
     if (!durations) return;
 
-    const total = sum(values(durations).map((n) => Number(n)));
+    const total = sum(Object.values(durations).map((n) => Number(n)));
     const preLoading = Math.max(
       0,
       (Number(durations.preLoading) / total) * 100,
@@ -299,7 +299,7 @@ function StateDurationDisplay({
   const durationUnits = useMemo(() => {
     if (!durations) return;
 
-    const _total = sum(values(durations).map((n) => Number(n)));
+    const _total = sum(Object.values(durations).map((n) => Number(n)));
 
     const preLoading = getDurationWithUnits(durations.preLoading);
     const validating = getDurationWithUnits(durations.validating);

@@ -8,7 +8,7 @@ import { getDefaultStore, useSetAtom } from "jotai";
 import { containerElAtom, isDocumentVisibleAtom } from "./atoms";
 import { useCallback, useLayoutEffect } from "react";
 import * as colors from "./colors";
-import { kebabCase } from "lodash";
+import { kebabCase } from "./utils";
 import { enableMapSet } from "immer";
 import { useMount } from "react-use";
 

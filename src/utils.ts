@@ -577,3 +577,201 @@ export function formatSIBytesRate(value: number) {
   if (value === 0) return "-";
   return `${formatSIBytesStr(value)}/s`;
 }
+
+export interface ThrottleSettings {
+  leading?: boolean;
+  trailing?: boolean;
+}
+
+export interface Throttled<T extends (...args: never[]) => unknown> {
+  (...args: Parameters<T>): void;
+  cancel: () => void;
+}
+
+/** Calls at most once per `wait` ms */
+export function throttle<T extends (...args: never[]) => unknown>(
+  func: T,
+  wait: number,
+  { leading = true, trailing = true }: ThrottleSettings = {},
+): Throttled<T> {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  let pendingArgs: Parameters<T> | undefined;
+
+  const endWindow = () => {
+    timeoutId = undefined;
+    const args = pendingArgs;
+    pendingArgs = undefined;
+    if (trailing && args) {
+      timeoutId = setTimeout(endWindow, wait);
+      func(...args);
+    }
+  };
+
+  const throttled = (...args: Parameters<T>) => {
+    if (timeoutId === undefined) {
+      timeoutId = setTimeout(endWindow, wait);
+      if (leading) {
+        func(...args);
+        return;
+      }
+    }
+    pendingArgs = args;
+  };
+
+  throttled.cancel = () => {
+    clearTimeout(timeoutId);
+    timeoutId = undefined;
+    pendingArgs = undefined;
+  };
+
+  return throttled;
+}
+
+/** Deep equality for primitives, arrays, typed arrays, Maps, Sets, Dates and plain objects */
+export function isEqual(a: unknown, b: unknown): boolean {
+  if (a === b || (Number.isNaN(a) && Number.isNaN(b))) return true;
+  if (
+    typeof a !== "object" ||
+    typeof b !== "object" ||
+    a === null ||
+    b === null ||
+    Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)
+  ) {
+    return false;
+  }
+
+  if (Array.isArray(a) || ArrayBuffer.isView(a)) {
+    const arrA = a as ArrayLike<unknown>;
+    const arrB = b as ArrayLike<unknown>;
+    if (arrA.length !== arrB.length) return false;
+    for (let i = 0; i < arrA.length; i++) {
+      if (!isEqual(arrA[i], arrB[i])) return false;
+    }
+    return true;
+  }
+
+  if (a instanceof Date) return a.getTime() === (b as Date).getTime();
+
+  if (a instanceof Set || a instanceof Map) {
+    const collectionB = b as Set<unknown> | Map<unknown, unknown>;
+    if (a.size !== collectionB.size) return false;
+    // Map entries are [key, value] arrays, so keys and values are compared deeply
+    const unmatchedB: unknown[] = [...collectionB];
+    for (const itemA of a) {
+      const matchIdx = unmatchedB.findIndex((itemB) => isEqual(itemA, itemB));
+      if (matchIdx === -1) return false;
+      unmatchedB.splice(matchIdx, 1);
+    }
+    return true;
+  }
+
+  const keysA = Object.keys(a);
+  if (keysA.length !== Object.keys(b).length) return false;
+  for (const key of keysA) {
+    if (
+      !Object.hasOwn(b, key) ||
+      !isEqual(
+        (a as Record<string, unknown>)[key],
+        (b as Record<string, unknown>)[key],
+      )
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function groupBy<T>(
+  items: readonly T[],
+  getKey: (item: T) => PropertyKey = String,
+): Record<string, T[]> {
+  const groups = Object.create(null) as Record<PropertyKey, T[]>;
+  for (const item of items) {
+    const key = getKey(item);
+    (groups[key] ??= []).push(item);
+  }
+  return groups;
+}
+
+export function countBy<T>(
+  items: readonly T[] | undefined,
+  getKey: (item: T) => PropertyKey,
+): Record<string, number> {
+  const counts = Object.create(null) as Record<PropertyKey, number>;
+  if (!items) return counts;
+  for (const item of items) {
+    const key = getKey(item);
+    counts[key] = (counts[key] ?? 0) + 1;
+  }
+  return counts;
+}
+
+export function sortBy<T>(
+  items: readonly T[],
+  getKey: (item: T) => number | string,
+): T[] {
+  return [...items].sort((a, b) => {
+    const keyA = getKey(a);
+    const keyB = getKey(b);
+    return keyA < keyB ? -1 : keyA > keyB ? 1 : 0;
+  });
+}
+
+export function partition<T>(
+  items: readonly T[],
+  predicate: (item: T) => boolean,
+): [T[], T[]] {
+  const pass: T[] = [];
+  const fail: T[] = [];
+  for (const item of items) (predicate(item) ? pass : fail).push(item);
+  return [pass, fail];
+}
+
+/** Fisher-Yates */
+export function shuffle<T>(items: readonly T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+/** Lowest index at which `value` can be inserted into sorted `items` to keep it sorted */
+export function sortedIndex(items: readonly number[], value: number) {
+  let low = 0;
+  let high = items.length;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (items[mid] < value) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
+
+export function omit<T extends object, K extends keyof T>(
+  obj: T,
+  ...keys: K[]
+): Omit<T, K> {
+  const result = { ...obj };
+  for (const key of keys) delete result[key];
+  return result;
+}
+
+export function startCase(snakeCase = "") {
+  return snakeCase
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+export function kebabCase(camelCase: string) {
+  return (camelCase.match(/[A-Z]?[a-z]+|[A-Z]+(?![a-z])|[0-9]+/g) ?? [])
+    .join("-")
+    .toLowerCase();
+}
+
+export const uniqueId = (() => {
+  let lastId = 0;
+  return (prefix = "") => `${prefix}${++lastId}`;
+})();

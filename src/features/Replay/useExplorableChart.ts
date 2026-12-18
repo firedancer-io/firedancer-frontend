@@ -10,7 +10,7 @@ import {
   worldRangeAtom,
   zoomVisibleRangeAtom,
 } from "./atoms";
-import { clamp as minMaxClamp } from "lodash";
+import { clamp } from "../../mathUtils";
 import styles from "./chart.module.css";
 import { clampToWorld, clientXToMs } from "./utils";
 import { getDrawnSlotAt } from "./slotHighlight";
@@ -787,7 +787,7 @@ export function useExplorableChart() {
         const visibleRange = store.get(visibleRangeAtom);
         if (!edge || !rect || !worldRange || !visibleRange) return;
 
-        const cursorTs = minMaxClamp(
+        const cursorTs = clamp(
           clientXToMs(clientX, rect, worldRange),
           worldRange[0],
           worldRange[1],

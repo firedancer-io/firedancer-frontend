@@ -3,7 +3,7 @@ import type { PropsWithChildren, ReactNode } from "react";
 import styles from "./tileSparkLineExpandedContainer.module.css";
 import TileSparkLine from "./TileSparkLine";
 import TileBusy from "./TileBusy";
-import { mean } from "lodash";
+import { mean } from "../../../mathUtils";
 import { isDefined } from "../../../utils";
 import { useLastDefinedValue } from "./useTileSparkline";
 

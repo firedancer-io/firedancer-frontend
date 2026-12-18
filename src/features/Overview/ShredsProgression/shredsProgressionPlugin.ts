@@ -23,7 +23,7 @@ import {
 } from "../../../colors";
 import { skippedClusterSlotsAtom } from "../../../atoms";
 import { smoothedNowNsAtom } from "../../../nowAtoms";
-import { clamp } from "lodash";
+import { clamp } from "../../../mathUtils";
 import { ShredEvent } from "../../../api/entities";
 import {
   createLabelsState,

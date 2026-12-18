@@ -2,7 +2,6 @@ import uPlot from "uplot";
 import type { SlotTransactions } from "../../../../api/types";
 import type { RefObject } from "react";
 import { computeUnitsScaleKey, banksXScaleKey } from "./consts";
-import { round } from "lodash";
 import { getDefaultStore } from "jotai";
 import { showChartProjectionsAtom } from "./atoms";
 
@@ -278,7 +277,7 @@ function getBankCount({
 let font = "bold 12px Inter Tight";
 
 function recalcDppxVars() {
-  font = `bold ${round(12 * uPlot.pxRatio)}px Inter Tight`;
+  font = `bold ${Math.round(12 * uPlot.pxRatio)}px Inter Tight`;
 }
 
 export function cuRefAreaPlugin({

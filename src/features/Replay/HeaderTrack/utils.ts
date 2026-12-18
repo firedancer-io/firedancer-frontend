@@ -13,7 +13,7 @@ import {
 } from "../../WebGl/webglUtils";
 import { convertToWebGlColor } from "../../WebGl/color";
 import { type AggRendererResources, type RendererObj } from "./const";
-import { omit } from "lodash";
+import { omit } from "../../../utils";
 import {
   getSlotCount,
   type SlotBucketsByGranularity,

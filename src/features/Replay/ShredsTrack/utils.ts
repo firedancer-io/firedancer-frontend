@@ -2,7 +2,7 @@ import { setUpRendererResources } from "../../Shreds/WebGl/setupUtils";
 import type { ContextHelpers } from "../../WebGl/useWebGlEventHandlers";
 import { createRectMesh, createRenderer } from "../../WebGl/webglUtils";
 import { type RendererObj } from "./const";
-import { omit } from "lodash";
+import { omit } from "../../../utils";
 import { createSmoothPass } from "../../WebGl/smoothPass";
 import { setUpAggResources } from "./aggUtils";
 import {

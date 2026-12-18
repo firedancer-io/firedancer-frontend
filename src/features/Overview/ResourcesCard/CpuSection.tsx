@@ -1,6 +1,7 @@
 import { type CSSProperties, memo, useLayoutEffect, useRef } from "react";
 import clsx from "clsx";
-import { clamp, isEqual, sortBy, sumBy } from "lodash";
+import { isEqual, sortBy } from "../../../utils";
+import { clamp, sumBy } from "../../../mathUtils";
 import { Flex, Grid, Text } from "@radix-ui/themes";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 import { getDefaultStore, useAtomValue } from "jotai";

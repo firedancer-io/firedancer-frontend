@@ -8,7 +8,7 @@ import {
   type GetTxnBundleStats,
   type SlotTransactionsContextValue,
 } from "./SlotTransactionsContext";
-import { sum, values } from "lodash";
+import { sum } from "../../mathUtils";
 import { defaultIncomeMaxValue, type Durations, type FeeStats } from "./const";
 import { getPaidTxnFees, getPaidTxnTips } from "../../utils";
 
@@ -89,7 +89,7 @@ export default function SlotTransactionsProvider({
       );
 
       // txn / bundle state durations
-      const totalDuration = sum(values(duration).map((n) => Number(n)));
+      const totalDuration = sum(Object.values(duration).map((n) => Number(n)));
 
       txn.total += totalDuration;
       txn.count++;

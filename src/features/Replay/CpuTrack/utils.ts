@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { uniq } from "lodash";
 import type { Tile } from "../../../api/types.ts";
 import type { ContextHelpers } from "../../WebGl/useWebGlEventHandlers.ts";
 import {
@@ -244,5 +243,7 @@ export function resampleTilesUtilization(
 }
 
 export function getTileKinds(tiles: Tile[]) {
-  return uniq(tiles.map(({ kind }) => kind)).sort((a, b) => a.localeCompare(b));
+  return [...new Set(tiles.map(({ kind }) => kind))].sort((a, b) =>
+    a.localeCompare(b),
+  );
 }

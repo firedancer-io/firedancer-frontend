@@ -1,7 +1,6 @@
 import type { AlignedData, RectH } from "uplot";
 import { distr, SPACE_BETWEEN } from "./distr";
 import uPlot from "uplot";
-import { ceil, round } from "lodash";
 import { pointWithin, Quadtree } from "./quadTree";
 import type { MutableRefObject } from "react";
 import type { SlotTransactions } from "../../../../api/types";
@@ -438,8 +437,8 @@ export function txnBarsPlugin(
     if (isMicroblockSeries(sidx)) return;
 
     qt.add({
-      x: round(lft - xOff),
-      y: round(top - yOff),
+      x: Math.round(lft - xOff),
+      y: Math.round(top - yOff),
       w: wid,
       h: hgt,
       sidx: iy + (iy > 1 ? 2 : 1),
@@ -469,7 +468,7 @@ export function txnBarsPlugin(
         lineTo,
         rect,
       ) => {
-        const strokeWidth = round((series.width || 0) * uPlot.pxRatio);
+        const strokeWidth = Math.round((series.width || 0) * uPlot.pxRatio);
 
         u.ctx.save();
         rect(u.ctx, u.bbox.left, u.bbox.top, u.bbox.width, u.bbox.height);
@@ -491,7 +490,9 @@ export function txnBarsPlugin(
             if (mode === 1) {
               for (let ix = 0; ix < dataY.length; ix++) {
                 if (dataY[ix] != null) {
-                  const lft = round(valToPosX(dataX[ix], scaleX, xDim, xOff));
+                  const lft = Math.round(
+                    valToPosX(dataX[ix], scaleX, xDim, xOff),
+                  );
                   let nextIx = ix;
                   while (
                     dataY[++nextIx] === undefined &&
@@ -502,7 +503,9 @@ export function txnBarsPlugin(
                   const rgt =
                     nextIx === dataY.length
                       ? xOff + xDim + strokeWidth
-                      : round(valToPosX(dataX[nextIx], scaleX, xDim, xOff));
+                      : Math.round(
+                          valToPosX(dataX[nextIx], scaleX, xDim, xOff),
+                        );
 
                   // To avoid excess drawing when zoomed, avoid drawing boxes past bbox
                   if (rgt >= u.bbox.left && lft <= u.bbox.left + u.bbox.width) {
@@ -522,12 +525,12 @@ export function txnBarsPlugin(
                       yOff,
                       lft,
                       // add some y axis buffer to the bar to the axis lines
-                      round(yOff + y0) + 10,
+                      Math.round(yOff + y0) + 10,
                       // Limits the additional series bar widths vs letting them be the full width of the transaction
                       isAdditionalSeries(sidx)
                         ? Math.max(3, Math.min(rgt - lft, scaleDiff ?? 1))
                         : rgt - lft,
-                      round(hgt) - 20,
+                      Math.round(hgt) - 20,
                       strokeWidth,
                       iy,
                       ix,
@@ -545,7 +548,7 @@ export function txnBarsPlugin(
                 valToPosX(dataX[1], scaleX, xDim, xOff) -
                 valToPosX(dataX[0], scaleX, xDim, xOff);
               const gapWid = colWid * gapFactor;
-              const barWid = round(
+              const barWid = Math.round(
                 Math.min(maxWidth, colWid - gapWid) - strokeWidth,
               );
               const xShift =
@@ -562,10 +565,10 @@ export function txnBarsPlugin(
                     rect,
                     xOff,
                     yOff,
-                    round(lft - xShift),
-                    round(yOff + y0),
+                    Math.round(lft - xShift),
+                    Math.round(yOff + y0),
                     barWid,
-                    round(hgt),
+                    Math.round(hgt),
                     strokeWidth,
                     iy,
                     ix,
@@ -680,7 +683,7 @@ export function txnBarsPlugin(
             // Don't hover for microblock series
             if (isMicroblockSeries(seriesIdx)) return closestIdx;
 
-            const cx = round(u.cursor.left * uPlot.pxRatio);
+            const cx = Math.round(u.cursor.left * uPlot.pxRatio);
 
             if (cx >= 0) {
               const cy = yMids[seriesIdx - 1];
@@ -701,14 +704,14 @@ export function txnBarsPlugin(
               const hRect = hovered[seriesIdx - 1];
 
               const res = {
-                left: hRect ? round(hRect.x / devicePixelRatio) : -10,
-                top: hRect ? round(hRect.y / devicePixelRatio) : -10,
-                width: hRect ? round(hRect.w / devicePixelRatio) : 0,
-                height: hRect ? round(hRect.h / devicePixelRatio) : 0,
+                left: hRect ? Math.round(hRect.x / devicePixelRatio) : -10,
+                top: hRect ? Math.round(hRect.y / devicePixelRatio) : -10,
+                width: hRect ? Math.round(hRect.w / devicePixelRatio) : 0,
+                height: hRect ? Math.round(hRect.h / devicePixelRatio) : 0,
               };
 
               const maxWidth =
-                round((u.bbox.left + u.bbox.width) / devicePixelRatio) -
+                Math.round((u.bbox.left + u.bbox.width) / devicePixelRatio) -
                 res.left -
                 10;
 
@@ -760,7 +763,7 @@ export function txnBarsPlugin(
                   const splits = [];
 
                   const dataIncr = u.data[0][1] - u.data[0][0];
-                  const skipFactor = ceil(foundIncr / dataIncr);
+                  const skipFactor = Math.ceil(foundIncr / dataIncr);
 
                   for (let i = 0; i < u.data[0].length; i += skipFactor) {
                     const v = u.data[0][i];
@@ -785,7 +788,7 @@ export function txnBarsPlugin(
               u.bbox.height,
               (iy: number, y0: number, hgt: number) => {
                 // vertical midpoints of each series' timeline (stored relative to .u-over)
-                yMids[iy] = round(y0 + hgt / 2);
+                yMids[iy] = Math.round(y0 + hgt / 2);
                 ySplits[iy] = u.posToVal(yMids[iy] / uPlot.pxRatio, "y");
               },
             );

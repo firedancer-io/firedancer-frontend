@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { Flex, Text } from "@radix-ui/themes";
 import { CaretDownIcon } from "@radix-ui/react-icons";
 import { Checkbox, RadioGroup } from "radix-ui";
-import { partition } from "lodash";
+import { partition } from "../../utils";
 import PopoverDropdown from "../../components/PopoverDropdown.tsx";
 import chartStyles from "./chart.module.css";
 import styles from "./trackControls.module.css";

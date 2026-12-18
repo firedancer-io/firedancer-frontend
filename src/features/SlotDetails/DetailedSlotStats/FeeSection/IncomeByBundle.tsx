@@ -1,8 +1,8 @@
 import type { SlotTransactions } from "../../../../api/types";
 import DistributionBar from "./DistributionBars";
 import { useCallback, useContext, useMemo } from "react";
-import { getTxnIncome } from "../../../../utils";
-import { groupBy, sum } from "lodash";
+import { getTxnIncome, groupBy } from "../../../../utils";
+import { sum } from "../../../../mathUtils";
 import { SlotDetailsSubSection } from "../SlotDetailsSubSection";
 import {
   BUNDLE_CONTROL_KEY,

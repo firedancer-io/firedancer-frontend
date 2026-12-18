@@ -1,5 +1,5 @@
 import { getDefaultStore, useAtomValue } from "jotai";
-import { isEqual } from "lodash";
+import { isEqual } from "../../../utils";
 import { useCallback, useLayoutEffect, useMemo, useState } from "react";
 import { useWebGlRenderer } from "../../WebGl/useWebGlRenderer.ts";
 import { useFrameRender } from "../../WebGl/useFrameRender.ts";

@@ -1,4 +1,4 @@
-import { mean } from "lodash";
+import { mean } from "../../../mathUtils";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useInterval } from "react-use";
 import { createClock, epochNow } from "../../../clockUtils";

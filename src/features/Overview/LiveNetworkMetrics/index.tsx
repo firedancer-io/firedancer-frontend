@@ -15,7 +15,7 @@ import TileSparkLine from "../SlotPerformance/TileSparkLine";
 import { headerGap } from "../../Gossip/consts";
 import { useMemo, useRef, type CSSProperties } from "react";
 import styles from "./liveNetworkMetrics.module.css";
-import { sum } from "lodash";
+import { sum } from "../../../mathUtils";
 import { tileChartDarkBackground } from "../../../colors";
 import type { HistoryEntry } from "../../../api/worker/types";
 import clsx from "clsx";
