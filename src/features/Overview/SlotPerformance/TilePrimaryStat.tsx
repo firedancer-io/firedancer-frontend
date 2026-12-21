@@ -54,11 +54,10 @@ function getFormatted(type: keyof TilePrimaryMetric, value?: number) {
     const bsRes = byteSize(value * 8, {
       precision: bytes > 1_000_000_000 ? 2 : 0,
     });
-    const bits = Number(bsRes.value);
     if (!value) return "0";
 
     const unit = bsRes.unit.replace("B", "b");
-    return `${bits} ${unit}/s`;
+    return `${bsRes.value} ${unit}/s`;
   }
 
   if (
