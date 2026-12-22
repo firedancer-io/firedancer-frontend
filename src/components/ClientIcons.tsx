@@ -11,6 +11,10 @@ import FrankendancerLogo from "../assets/frankendancer_circle_logo.svg";
 import FrankendancerHarmonicLogo from "../assets/frankendancer_harmonic_circle_logo.svg";
 import FiredancerBamLogo from "../assets/firedancer_bam_circle_logo.svg";
 import FrankendancerBamLogo from "../assets/frankendancer_bam_circle_logo.svg";
+import FiredancerYucaLogo from "../assets/firedancer_yuca_circle_logo.svg";
+import AnzaYucaLogo from "../assets/anza_yuca_circle_logo.svg";
+import MithrilLogo from "../assets/mithril_circle_logo.svg";
+import MithrilHarmonicLogo from "../assets/mithril_harmonic_circle_logo.svg";
 import EmptyClientsLogo from "../assets/empty_clients_logo.svg";
 import { memo } from "react";
 import styles from "./clientIcons.module.css";
@@ -70,6 +74,22 @@ const ClientImgs: Record<ClientName, { src: string; alt: string } | null> = {
   [ClientName.AgaveRaiku]: {
     src: AnzaRaikuLogo,
     alt: "Anza Raiku Logo",
+  },
+  [ClientName.Mithril]: {
+    src: MithrilLogo,
+    alt: "Mithril Logo",
+  },
+  [ClientName.MithrilHarmonic]: {
+    src: MithrilHarmonicLogo,
+    alt: "Mithril Harmonic Logo",
+  },
+  [ClientName.FiredancerYuca]: {
+    src: FiredancerYucaLogo,
+    alt: "Firedancer Yuca Logo",
+  },
+  [ClientName.AgaveYuca]: {
+    src: AnzaYucaLogo,
+    alt: "Anza Yuca Logo",
   },
 };
 

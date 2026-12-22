@@ -289,6 +289,8 @@ export const summaryRakuraiTextColor =
   "linear-gradient(83.85deg, #024eff 0.22%, #3ce844 102.21%)";
 export const summaryHarmonicTextColor = "#F5F2EC";
 export const summaryRaikuTextColor = "#C0FF38";
+export const summaryMithrilTextColor = "#00C087";
+export const summaryYucaTextColor = "#EBF5F0";
 
 export const searchIconColor = "#AFB2C2";
 export const searchDisabledBorderColor = "rgba(178, 178, 178, 0.12)";
