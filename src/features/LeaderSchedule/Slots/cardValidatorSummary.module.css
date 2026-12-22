@@ -94,6 +94,14 @@
   color: var(--summary-raiku-text-color);
 }
 
+.mithril {
+  color: var(--summary-mithril-text-color);
+}
+
+.yuca {
+  color: var(--summary-yuca-text-color);
+}
+
 .major-minor-version-text {
   flex-shrink: 0;
 }

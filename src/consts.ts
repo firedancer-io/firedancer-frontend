@@ -106,6 +106,10 @@ export enum ClientName {
   FiredancerBam = "Firedancer BAM",
   AgaveRaiku = "Agave Raiku",
   FrankendancerBam = "Frankendancer BAM",
+  Mithril = "Mithril",
+  MithrilHarmonic = "Mithril Harmonic",
+  FiredancerYuca = "Firedancer Yuca",
+  AgaveYuca = "Agave Yuca",
 }
 
 export const clientIdToClientName: Record<number, ClientName> = {
@@ -123,6 +127,10 @@ export const clientIdToClientName: Record<number, ClientName> = {
   12: ClientName.FiredancerBam,
   13: ClientName.AgaveRaiku,
   14: ClientName.FrankendancerBam,
+  15: ClientName.Mithril,
+  16: ClientName.MithrilHarmonic,
+  17: ClientName.FiredancerYuca,
+  18: ClientName.AgaveYuca,
 };
 
 function checkNeedsTouchScreenSupport() {
