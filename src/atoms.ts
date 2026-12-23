@@ -22,12 +22,7 @@ import type {
   SupermajorityEpoch,
 } from "./api/types";
 import { clamp } from "./mathUtils";
-import {
-  getDurationText,
-  getLeaderSlots,
-  getSlotGroupLeader,
-  getStake,
-} from "./utils";
+import { getDurationText, getLeaderSlots, getSlotGroupLeader } from "./utils";
 import { searchLeaderSlotsAtom } from "./features/LeaderSchedule/atoms";
 import { selectedSlotAtom } from "./features/Overview/SlotPerformance/atoms";
 import { hoveredSlotAtom } from "./features/Replay/atoms";
@@ -506,69 +501,98 @@ export const removePeersAtom = atom(null, (_, set, peers?: PeerRemove[]) => {
   }, removePeerDelay);
 });
 
-export const peerStatsAtom = atom((get) => {
-  const peers = get(peersAtom);
-  if (!peers) return;
+const stakesByEpochAtom = atom((get) => {
+  const stakesByEpoch = new Map<
+    number,
+    { stakeByIdentity: Map<string, bigint>; totalStake: bigint }
+  >();
+  for (const epoch of get(_epochsAtom)) {
+    // staked_pubkeys/staked_lamports are per vote account, so an identity can repeat
+    const stakeByIdentity = new Map<string, bigint>();
+    let totalStake = 0n;
+    for (let i = 0; i < epoch.staked_pubkeys.length; i++) {
+      const identity = epoch.staked_pubkeys[i];
+      const stake = epoch.staked_lamports[i];
+      stakeByIdentity.set(
+        identity,
+        (stakeByIdentity.get(identity) ?? 0n) + stake,
+      );
+      totalStake += stake;
+    }
+    stakesByEpoch.set(epoch.epoch, { stakeByIdentity, totalStake });
+  }
+  return stakesByEpoch;
+});
 
-  const activePeers = Object.values(peers).filter((p) => !p.removed);
-  const rpc = activePeers.filter(
-    (p) => p.vote.every((v) => !v.activated_stake) && !!p.gossip,
-  );
-  const validators = activePeers.filter((p) =>
-    p.vote.some((v) => v.activated_stake),
-  );
-  const activeStake = activePeers.reduce(
-    (stake, p) =>
-      p.vote.reduce(
-        (acc, v) => (v.delinquent ? acc : acc + v.activated_stake),
-        0n,
-      ) + stake,
-    0n,
-  );
-  const delinquentStake = activePeers.reduce(
-    (stake, p) =>
-      p.vote.reduce(
-        (acc, v) => (v.delinquent ? acc + v.activated_stake : acc),
-        0n,
-      ) + stake,
-    0n,
-  );
+const currentEpochStakesAtom = atom((get) => {
+  const epoch = get(epochAtom);
+  if (!epoch) return;
+  return get(stakesByEpochAtom).get(epoch.epoch);
+});
+
+export const getEpochStakeForIdentityAtom = atom((get) => {
+  const stakesByEpoch = get(stakesByEpochAtom);
+  return (epoch: number, identity: string) => {
+    const epochStakes = stakesByEpoch.get(epoch);
+    if (!epochStakes) return;
+    return epochStakes.stakeByIdentity.get(identity) ?? 0n;
+  };
+});
+
+export const currentEpochTotalStakeAtom = atom(
+  (get) => get(currentEpochStakesAtom)?.totalStake,
+);
+
+export const peerStatsAtom = atom((get) => {
+  const epochStakes = get(currentEpochStakesAtom);
+  if (!epochStakes) return;
+
+  const validatorCount = epochStakes.stakeByIdentity.size;
+  const peersList = get(peersListAtom);
+  if (!peersList.length) return { validatorCount };
+
+  // RPC nodes approximated as gossip peers not eligible to vote this epoch (no epoch stake)
+  let rpcCount = 0;
+  let activeStake = 0n;
+  let delinquentStake = 0n;
+  for (const peer of peersList) {
+    if (peer.removed) continue;
+
+    const stake = epochStakes.stakeByIdentity.get(peer.identity_pubkey);
+    if (stake === undefined) {
+      if (peer.gossip) rpcCount++;
+    } else if (peer.vote.length) {
+      if (peer.vote.some((v) => !v.delinquent)) {
+        activeStake += stake;
+      } else {
+        delinquentStake += stake;
+      }
+    }
+  }
 
   return {
-    rpcCount: rpc.length,
-    validatorCount: validators.length,
+    rpcCount,
+    validatorCount,
     activeStake,
     delinquentStake,
   };
 });
 
-export const totalActivePeersStakeAtom = atom((get) => {
-  const peerStats = get(peerStatsAtom);
-  if (!peerStats) return;
-  if (!(peerStats.activeStake + peerStats.delinquentStake)) return;
-  return peerStats.activeStake + peerStats.delinquentStake;
-});
-
 export const myStakeAmountAtom = atom((get) => {
-  const peers = get(peersAtom);
-  const idKey = get(identityKeyAtom);
-  const peerStats = get(peerStatsAtom);
+  const epoch = get(epochAtom);
+  const identity = get(identityKeyAtom);
+  if (!epoch || identity === undefined) return;
 
-  if (!peers || !idKey || !peerStats) return;
-
-  const myPeer = peers[idKey];
-  if (!myPeer) return;
-
-  return getStake(myPeer);
+  return get(getEpochStakeForIdentityAtom)(epoch.epoch, identity);
 });
 
 export const myStakePctAtom = atom((get) => {
-  const totalActivePeersStake = get(totalActivePeersStakeAtom);
+  const totalStake = get(currentEpochTotalStakeAtom);
   const stake = get(myStakeAmountAtom);
 
-  if (stake === undefined || !totalActivePeersStake) return;
+  if (stake === undefined || !totalStake) return;
 
-  return (Number(stake) / Number(totalActivePeersStake)) * 100;
+  return (Number(stake) / Number(totalStake)) * 100;
 });
 
 export const leaderScheduleSearchDependenciesAtom = atom((get) => {
