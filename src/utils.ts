@@ -3,7 +3,6 @@ import { DateTime } from "luxon";
 import type {
   Cluster,
   Epoch,
-  Peer,
   PeerUpdateInfo,
   SlotPublish,
   SlotTransactions,
@@ -165,13 +164,6 @@ export function isDefined<T>(item: T | undefined): item is T {
 
 export const fixValue = (val: number) =>
   val >= 18446744073709552000 ? 0 : val;
-
-export function getStake(peer: Peer) {
-  return peer.vote.reduce(
-    (total, { activated_stake }) => total + activated_stake,
-    0n,
-  );
-}
 
 export function getSolString(
   lamportAmount?: bigint,

@@ -12,7 +12,6 @@ const v = (delinquent: boolean) => ({
   epoch_credits: 0,
   commission: 0,
   delinquent,
-  activated_stake: 1n,
 });
 
 beforeEach(() => vi.useFakeTimers());
