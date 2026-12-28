@@ -19,6 +19,7 @@ import type {
   VoteState,
   BlockEngineUpdate,
   VoteBalance,
+  VoteKey,
   ScheduleStrategy,
   SlotRankings,
   BootProgress,
@@ -55,6 +56,8 @@ export const clusterAtom = atom<Cluster | undefined>(undefined);
 export const commitHashAtom = atom<CommitHash | undefined>(undefined);
 
 export const identityKeyAtom = atom<IdentityKey | undefined>(undefined);
+
+export const voteKeyAtom = atom<VoteKey | undefined>(undefined);
 
 export const startupTimeBaseAtom = atom<
   { startupTimeNanos: StartupTimeNanos } | undefined

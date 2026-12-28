@@ -53,7 +53,7 @@ export const clusterSchema = z.enum([
 export const commitHashSchema = z.string();
 
 export const identityKeySchema = z.string();
-const voteKeySchema = z.string();
+export const voteKeySchema = z.string().nullable();
 
 export const startupTimeNanosSchema = z.coerce.bigint();
 

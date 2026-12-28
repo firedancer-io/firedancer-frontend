@@ -59,6 +59,7 @@ import {
   tilesAtom,
   identityBalanceAtom,
   voteBalanceAtom,
+  voteKeyAtom,
   scheduleStrategyAtom,
   startupTimeAtom,
   estimatedSlotDurationAtom,
@@ -237,6 +238,7 @@ function useUpdateAtoms() {
   const setCluster = useSetAtom(clusterAtom);
   const setCommitHash = useSetAtom(commitHashAtom);
   const setIdentityKey = useSetAtom(identityKeyAtom);
+  const setVoteKey = useSetAtom(voteKeyAtom);
 
   const setTiles = useSetAtom(tilesAtom);
 
@@ -568,6 +570,10 @@ function useUpdateAtoms() {
               setIdentityKey(value);
               break;
             }
+            case "vote_key": {
+              setVoteKey(value);
+              break;
+            }
             case "vote_commission": {
               setVoteCommission(value);
               break;
@@ -693,7 +699,6 @@ function useUpdateAtoms() {
             case "tps_history":
             case "estimated_slot":
             case "ping":
-            case "vote_key":
             case "active_fork_count":
             case "is_alpenglow":
               break;
@@ -831,6 +836,7 @@ function useUpdateAtoms() {
       setCluster,
       setCommitHash,
       setIdentityKey,
+      setVoteKey,
       setVoteCommission,
       setVoteBalance,
       setStartupTime,
