@@ -15,7 +15,8 @@
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,css,md}": "prettier --write",
-    "*.{ts,tsx}": "eslint --max-warnings 0"
+    "*.{ts,tsx}": "eslint --max-warnings 0",
+    "*.svg": "svgo"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.7.4",
@@ -78,6 +79,7 @@
     "lint-staged": "^15.5.0",
     "prettier": "^3.5.3",
     "rollup-plugin-license": "^3.7.1",
+    "svgo": "^4.1.0",
     "typed-emitter": "^2.1.0",
     "typescript": "^5.8.2",
     "typescript-eslint": "^8.26.1",
@@ -87,7 +89,12 @@
     "vite-plugin-svgr": "^4.5.0",
     "vitest": "^3.2.6"
   },
+  "//": "overrides.svgo: pin to avoid vulnerable versions",
   "overrides": {
-    "rollup": "^4.60.0"
+    "rollup": "^4.60.0",
+    "svgo": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0"
+    }
   }
 }
