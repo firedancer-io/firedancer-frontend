@@ -3,6 +3,7 @@ import {
   identityBalanceAtom,
   voteBalanceAtom,
   voteCommissionAtom,
+  voteKeyAtom,
 } from "../../api/atoms";
 import { Text, Flex } from "@radix-ui/themes";
 import styles from "./identityKey.module.css";
@@ -121,9 +122,9 @@ function ValidatorName({ shouldShrink }: { shouldShrink?: boolean }) {
 }
 
 function VotePubkey() {
-  const { peer } = useIdentityPeer();
+  const voteKey = useAtomValue(voteKeyAtom);
 
-  return <Label label="Vote Pubkey">{peer?.vote[0]?.vote_account}</Label>;
+  return <Label label="Vote Pubkey">{voteKey}</Label>;
 }
 
 function VoteBalance() {
