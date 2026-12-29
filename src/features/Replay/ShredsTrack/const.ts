@@ -48,7 +48,7 @@ export interface NonAggRendererResources extends ShredsRenderResources {
   smoothPass: ReturnType<typeof createSmoothPass>;
 }
 
-export interface NonAggDrawInfo {
+interface NonAggDrawInfo {
   /** drawn slots, ascending by slotNumber */
   slots: DrawableSlot[];
   /**

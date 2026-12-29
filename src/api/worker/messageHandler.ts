@@ -25,7 +25,6 @@ import {
 import type { Tile } from "../types";
 import { epochNow } from "../../clockUtils";
 import {
-  defaultValidatorState,
   type FromWorkerMessage,
   type HistoryArrayKey,
   type WsEntity,
@@ -75,33 +74,16 @@ export function createMessageHandler(post: (msg: FromWorkerMessage) => void) {
     post({ type: "historyArray", items }),
   );
 
-  let validatorState = { ...defaultValidatorState };
   let tiles: Tile[] | undefined;
 
   return {
     onConnectionChange(msg: {
       type: "connected" | "connecting" | "disconnected";
     }): void {
-      if (msg.type !== "connected") {
-        validatorState = { ...defaultValidatorState };
-      }
       post(msg);
     },
     onMessage(item: WsEntity): void {
       const nowMs = epochNow();
-
-      if (isEntry(item, "summary", "server_time_nanos")) {
-        validatorState = {
-          ...validatorState,
-          serverTimeNanos: item.value,
-        };
-      }
-      if (isEntry(item, "summary", "boot_progress")) {
-        validatorState = {
-          ...validatorState,
-          isStartup: item.value.phase !== "running",
-        };
-      }
 
       if (isEntry(item, "summary", "tiles")) tiles = item.value;
 

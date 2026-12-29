@@ -9,7 +9,7 @@ function floorLog2(value: number) {
   return Math.floor(Math.log2(value));
 }
 
-export function epochForSlot(slot: number, schedule: EpochScheduleConfig) {
+function epochForSlot(slot: number, schedule: EpochScheduleConfig) {
   const { slots_per_epoch, first_normal_epoch, first_normal_slot, warmup } =
     schedule;
 

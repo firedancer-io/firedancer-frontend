@@ -42,10 +42,6 @@
   animation-name: slideRightAndFade;
 }
 
-.popover-arrow {
-  fill: var(--popover-background-color);
-}
-
 @keyframes slideUpAndFade {
   from {
     opacity: 0;

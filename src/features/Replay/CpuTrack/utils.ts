@@ -28,7 +28,7 @@ import { createSlotHighlight, type SlotHighlight } from "../slotHighlight.ts";
 
 const tmpSize = new THREE.Vector2();
 
-export interface RendererObj {
+interface RendererObj {
   renderer: THREE.WebGLRenderer;
   scene: THREE.Scene;
   camera: THREE.OrthographicCamera;

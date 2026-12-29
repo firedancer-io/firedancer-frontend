@@ -7,7 +7,6 @@ import type {
   epochNewSchema,
   epochScheduleConfigSchema,
   estimatedSlotDurationSchema,
-  estimatedSlotSchema,
   estimatedTpsSchema,
   commitHashSchema,
   identityKeySchema,
@@ -53,7 +52,6 @@ import type {
   liveNetworkMetricsSchema,
   systemLiveSchema,
   tileMetricsSchema,
-  resetSlotSchema,
   storageSlotSchema,
   voteSlotSchema,
   supermajorityEpochSchema,
@@ -69,8 +67,6 @@ import type {
   healthSchema,
   accountsStatsSchema,
   accountsPartitionSchema,
-  partitionTierSchema,
-  compactionStateSchema,
   voteCommissionSchema,
   finalizedSlotSchema,
   aggGranularitySchema,
@@ -121,8 +117,6 @@ export type CompletedSlot = z.infer<typeof completedSlotSchema>;
 
 export type ServerTimeNanos = z.infer<typeof serverTimeNanosSchema>;
 
-export type EstimatedSlot = z.infer<typeof estimatedSlotSchema>;
-export type ResetSlot = z.infer<typeof resetSlotSchema>;
 export type StorageSlot = z.infer<typeof storageSlotSchema>;
 export type VoteSlot = z.infer<typeof voteSlotSchema>;
 
@@ -213,8 +207,6 @@ export type BuilderHealth = z.infer<typeof builderHealthSchema>;
 
 export type AccountsStats = z.infer<typeof accountsStatsSchema>;
 export type AccountsPartition = z.infer<typeof accountsPartitionSchema>;
-export type PartitionTier = z.infer<typeof partitionTierSchema>;
-export type CompactionState = z.infer<typeof compactionStateSchema>;
 
 export type AggGranularity = z.infer<typeof aggGranularitySchema>;
 export type AggSlots = z.infer<typeof aggSlotsSchema>;

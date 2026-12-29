@@ -86,7 +86,6 @@ import {
   serverTimeNanosAtom,
   turbineSlotAtom,
   repairSlotAtom,
-  resetSlotAtom,
   storageSlotAtom,
   voteSlotAtom,
   rootSlotAtom,
@@ -449,7 +448,6 @@ function useUpdateAtoms() {
     [addRepairSlots, setRepairSlot],
   );
 
-  const setResetSlot = useSetAtom(resetSlotAtom);
   const setStorageSlot = useSetAtom(storageSlotAtom);
   const setVoteSlot = useSetAtom(voteSlotAtom);
   const setRootSlot = useSetAtom(rootSlotAtom);
@@ -637,10 +635,6 @@ function useUpdateAtoms() {
               addRepairSlot(value);
               break;
             }
-            case "reset_slot": {
-              setResetSlot(value);
-              break;
-            }
             case "storage_slot": {
               setStorageSlot(value);
               break;
@@ -692,6 +686,7 @@ function useUpdateAtoms() {
               break;
             case "tps_history":
             case "estimated_slot":
+            case "reset_slot":
             case "ping":
             case "vote_key":
             case "active_fork_count":
@@ -849,7 +844,6 @@ function useUpdateAtoms() {
       setCurrentSlot,
       addTurbineSlot,
       addRepairSlot,
-      setResetSlot,
       setStorageSlot,
       setVoteSlot,
       setRootSlot,

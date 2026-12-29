@@ -9,12 +9,12 @@ import type { TimelineEvents } from "../../../api/types";
 import { referenceNsAtom } from "../atoms";
 import { calcRelativeMs, insertSorted } from "../utils";
 
-export interface EventTs {
+interface EventTs {
   slot: number;
   ts: number;
 }
 
-export interface EventIdentityFields {
+interface EventIdentityFields {
   identity_result: string;
   identity_from: string;
   identity_to: string;
@@ -27,7 +27,7 @@ export type EventInfo = EventTs & Partial<EventIdentityFields>;
  * Order events by ascending ts, then ascending slot on ties. Returns 0 only for
  * the same (ts, slot), which counts as a duplicate
  */
-export function compareSlotTs(a: EventTs, b: EventTs): number {
+function compareSlotTs(a: EventTs, b: EventTs): number {
   if (a.ts !== b.ts) return a.ts - b.ts;
   return a.slot - b.slot;
 }

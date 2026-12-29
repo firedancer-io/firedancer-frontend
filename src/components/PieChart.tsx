@@ -4,7 +4,7 @@ import type { ComputedDatum, PieLayer } from "@nivo/pie";
 import { Pie } from "@nivo/pie";
 import styles from "./pieChart.module.css";
 
-export type PieData = {
+type PieData = {
   id: string;
   value: number;
   color: string;
@@ -25,8 +25,6 @@ interface PieChartProps<D extends PieData> {
   innerRadius?: number;
   enableArcLabels?: boolean;
   arcLabelsSkipAngle?: number;
-  enableArcLinkLabels?: boolean;
-  arcLinkLabelsSkipAngle?: number;
   arcLabelsTextColor?: string;
   arcLabel?: string | ((datum: ComputedDatum<D>) => string);
 }
@@ -38,7 +36,6 @@ export default function PieChart<D extends PieData>({
   innerRadius = 0.7,
   enableArcLabels = false,
   arcLabelsSkipAngle,
-  arcLinkLabelsSkipAngle,
   arcLabelsTextColor,
   arcLabel,
 }: PieChartProps<D>) {
@@ -79,7 +76,6 @@ export default function PieChart<D extends PieData>({
             colors={(d) => d.data.color}
             enableArcLabels={enableArcLabels}
             arcLabelsSkipAngle={arcLabelsSkipAngle}
-            arcLinkLabelsSkipAngle={arcLinkLabelsSkipAngle}
             arcLabelsTextColor={arcLabelsTextColor}
             arcLabel={arcLabel}
             layers={layers}
@@ -93,7 +89,7 @@ export default function PieChart<D extends PieData>({
   );
 }
 
-export function PieTooltip({ children }: { children: React.ReactNode }) {
+function PieTooltip({ children }: { children: React.ReactNode }) {
   return <div className={styles.tooltip}>{children}</div>;
 }
 

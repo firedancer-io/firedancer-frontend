@@ -20,10 +20,7 @@ import { d3Sankey } from "../d3Sankey";
 
 const getId = <N extends DefaultNode>(node: N) => node.id;
 
-export const computeNodeAndLinks = <
-  N extends DefaultNode,
-  L extends DefaultLink,
->({
+const computeNodeAndLinks = <N extends DefaultNode, L extends DefaultLink>({
   data: _data,
   formatValue,
   displayType,

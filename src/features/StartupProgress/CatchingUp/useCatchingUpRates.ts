@@ -6,7 +6,6 @@ import { catchingUpStartSlotAtom, latestTurbineSlotAtom } from "./atoms";
 import { useEmaValue } from "../../../hooks/useEma";
 
 export interface CatchingUpRates {
-  targetTotalSlotsEstimate?: number;
   totalSlotsEstimate?: number;
   replaySlotsPerSecond?: number;
   turbineSlotsPerSecond?: number;

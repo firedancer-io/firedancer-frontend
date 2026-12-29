@@ -35,7 +35,7 @@ const store = getDefaultStore();
  * The tile ns size increases as a bucket size increases.
  */
 export const BUCKETS_PER_TILE = 250;
-export const OVERSCAN_TILES_COUNT = 2;
+const OVERSCAN_TILES_COUNT = 2;
 export const OVERSCAN_BUCKETS = BUCKETS_PER_TILE * OVERSCAN_TILES_COUNT;
 const TILE_EVICTION_HIGH_WATERMARK = 24;
 const TILE_EVICTION_LOW_WATERMARK = 16;

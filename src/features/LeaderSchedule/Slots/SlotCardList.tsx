@@ -130,7 +130,6 @@ export default function SlotCardList() {
                 <CurrentSlotCard slot={slot} key={slot} />
               </CheckVisibilityCard>
             );
-            // }
           })}
         </SlotCardSection>
       )}

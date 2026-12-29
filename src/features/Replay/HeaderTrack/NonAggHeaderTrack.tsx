@@ -143,7 +143,7 @@ function applyTierClasses(
   }
 }
 
-export interface NonAggHeaderTrackProps {
+interface NonAggHeaderTrackProps {
   className: string;
   width: number;
   nonAggQuery: ReturnType<typeof useNonAggSlotsQuery>;

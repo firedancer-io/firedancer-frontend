@@ -30,7 +30,7 @@ export interface TrackPoint {
   widthPx: number;
 }
 
-export interface DataTileInRange {
+interface DataTileInRange {
   data: TileStatesData;
   startMs: number;
   granularity: TileStatesGranularity;
@@ -358,7 +358,7 @@ interface SegmentFragments extends Omit<TxnSegment, "stateMs"> {
   intervals: StateInterval[];
 }
 
-export function mergeTxnSegments(
+function mergeTxnSegments(
   dataTiles: DataTileInRange[],
   slot: number,
   txnIdx: number,

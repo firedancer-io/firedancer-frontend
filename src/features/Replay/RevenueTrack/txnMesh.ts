@@ -39,7 +39,7 @@ export interface TxnResources {
   unitQuad: THREE.BufferGeometry;
 }
 
-export const SCALE_UNIFORM = {
+const SCALE_UNIFORM = {
   linear: 1,
   power: 2,
   log: 3,

@@ -18,7 +18,7 @@ export const bootProgressPhaseDetailsAtom = atom((get) => {
   return phases.find(({ phase }) => phase === currentPhase);
 });
 
-export const bootProgressHasSupermajorityPhaseAtom = atom((get) => {
+const bootProgressHasSupermajorityPhaseAtom = atom((get) => {
   const bootProgress = get(bootProgressAtom);
   return (
     !!bootProgress?.wait_for_supermajority_bank_hash &&

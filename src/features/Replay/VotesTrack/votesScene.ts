@@ -591,9 +591,9 @@ export function createVotesScene(
   return votesScene;
 }
 
-export type VotesScene = ReturnType<typeof createVotesScene>;
+type VotesScene = ReturnType<typeof createVotesScene>;
 
-export interface RendererObj extends VotesScene {
+interface RendererObj extends VotesScene {
   renderer: THREE.WebGLRenderer;
   cleanUp: () => void;
 }

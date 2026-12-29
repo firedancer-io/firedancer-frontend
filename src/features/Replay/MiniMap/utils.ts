@@ -60,7 +60,7 @@ interface MeshReferences {
   bucketReferenceNs: bigint;
 }
 
-export type RendererObj = {
+type RendererObj = {
   renderer: THREE.WebGLRenderer;
   camera: THREE.OrthographicCamera;
   scene: THREE.Scene;

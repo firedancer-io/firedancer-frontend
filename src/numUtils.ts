@@ -1,22 +1,6 @@
 import memoize from "micro-memoize";
 import { nsPerMs } from "./consts";
 
-export function getNumOfDecimals(a: number) {
-  if (!isFinite(a) || a < 1e-32) return 0;
-  let p = 0;
-  while (a < 1) {
-    a *= 10;
-    p++;
-  }
-  return p;
-}
-
-export interface NumberFormatOptions {
-  decimals?: number;
-  significantDigits?: number;
-  trailingZeroes?: boolean;
-}
-
 const nfMemo = memoize(
   (decimals?: number, significantDigits?: number, trailingZeroes?: boolean) => {
     return new Intl.NumberFormat(undefined, {
@@ -80,7 +64,7 @@ export function formatNumber(value: number, opts: FormatNumberOptions): string {
 
 /** Returns a tuple consisting of the reduced value and a suffix (K, M, B, T) appropriate
  * for the order of magnitude of `value`. */
-export function numberSuffix(value: number): [number, string] {
+function numberSuffix(value: number): [number, string] {
   if (isFinite(value)) {
     const absVal = Math.abs(value);
     if (absVal >= 1e12) return [value / 1e12, "T"];
@@ -90,16 +74,6 @@ export function numberSuffix(value: number): [number, string] {
   }
 
   return [value, ""];
-}
-
-export function getNumOfCommonLeadingDigits(a: number, b: number): number {
-  const aStr = a.toString();
-  const bStr = b.toString();
-  for (let i = 0; i < aStr.length; i++) {
-    if (aStr[i] !== bStr[i]) return i;
-  }
-
-  return aStr.length;
 }
 
 export const compactZeroDecimalFormatter = Intl.NumberFormat(undefined, {

@@ -1,6 +1,5 @@
 .container {
   --collapse-duration: 0.3s;
-  --collapse-location-time: 0.2s;
 
   --transform-origin: top right;
 

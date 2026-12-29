@@ -17,7 +17,7 @@ export function getSlotGroupNameId(slot: number) {
 // prevent x axis tick labels from being cut off
 export const chartXPadding = 15;
 
-export const minXIncrRange = {
+const minXIncrRange = {
   min: 200,
   max: 1_600,
 };

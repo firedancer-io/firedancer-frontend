@@ -21,10 +21,6 @@ interface UplotReactProps {
   setSizeDebounceMs?: number;
 }
 
-export interface UplotChartRef {
-  getChart: () => uPlot | null;
-}
-
 export default function UplotReact({
   id,
   options,

@@ -176,7 +176,7 @@ export function disposeRectResources(resources: RectResources) {
   resources.rectMaterial.dispose();
 }
 
-export const DEFAULT_RECT_CAPACITY = 2 ** 10;
+const DEFAULT_RECT_CAPACITY = 2 ** 10;
 
 /**
  * Instanced mesh on the shared unit quad, with no instance attributes yet

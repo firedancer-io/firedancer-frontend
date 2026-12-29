@@ -78,7 +78,7 @@ export interface RendererObj {
   cleanUp: () => void;
 }
 
-export interface AggResources {
+interface AggResources {
   camera: THREE.OrthographicCamera;
   scene: THREE.Scene;
   resources: RectResources;
@@ -92,7 +92,7 @@ export interface AggResources {
   cameraReferenceMs: number;
 }
 
-export interface NonAggResources {
+interface NonAggResources {
   camera: THREE.OrthographicCamera;
   scene: THREE.Scene;
   resources: TxnResources;
@@ -156,7 +156,7 @@ void main() {
 }
 `;
 
-export function setUpAggResources(
+function setUpAggResources(
   getWasContextLost: ContextHelpers["getWasContextLost"],
   highlight: SlotHighlight,
 ): AggResources & { cleanUpResources: () => void } {
@@ -336,7 +336,7 @@ export function moveAggCamera(
   }
 }
 
-export function setUpNonAggResources(
+function setUpNonAggResources(
   getWasContextLost: ContextHelpers["getWasContextLost"],
   highlight: SlotHighlight,
 ): NonAggResources & { cleanUpResources: () => void } {

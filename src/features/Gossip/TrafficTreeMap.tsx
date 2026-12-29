@@ -59,7 +59,10 @@ interface TrafficTreeMapProps {
   label: string;
 }
 
-export function TrafficTreeMap({ networkTraffic, label }: TrafficTreeMapProps) {
+export default function TrafficTreeMap({
+  networkTraffic,
+  label,
+}: TrafficTreeMapProps) {
   const peers = useAtomValue(peersAtom);
 
   const data = useMemo(() => {
@@ -165,7 +168,7 @@ type TreemapTwoLevelProps = {
   totalActivePeersStake: bigint | undefined;
 };
 
-export default function TreemapTwoLevel({
+function TreemapTwoLevel({
   sortedData,
   width,
   height,

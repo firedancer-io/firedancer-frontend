@@ -1,6 +1,5 @@
 export const failureColor = "#E5484D"; // radix red.9
 export const successColor = "#67B873";
-export const nextColor = "#C567EA";
 export const mySlotsColor = "#2A7EDF";
 export const appTeal = "#1CE7C2";
 
@@ -15,7 +14,6 @@ export const headerLabelTextColor = "#949494";
 
 export const containerBorderColor = "rgba(250, 250, 250, 0.12)";
 export const containerBackgroundColor = "rgba(250, 250, 250, 0.05)";
-export const dropdownBackgroundColor = "#24262B";
 export const dropdownButtonTextColor = "#F7F8F8";
 export const popoverBackgroundColor = "var(--gray-1, #111)";
 export const popoverPrimaryColor = "var(--gray-12, #eee)";
@@ -85,7 +83,6 @@ export const progressBarInProgressSupermajorityBackground = `linear-gradient(270
 export const progressBarInProgressSupermajorityBorder = "#F29D83";
 export const progressBarCompleteSupermajorityColor = "#250C04";
 
-export const snapshotAreaChartDark = "rgba(16, 129, 108, 0.53)";
 export const snapshotAreaChartGridLineColor = "#ffffff1a";
 
 export const supermajorityTableBorderColor = "rgba(250, 250, 250, 0.12)";
@@ -105,8 +102,6 @@ export const replayedMissingSlotColor = "#871616";
 export const needsReplaySlotColor = "#163454";
 export const repairedNeedsReplaySlotColor = "#89603E";
 
-export const repairedSlotsTextColor = "#EF5F00";
-export const repairedSlotsBoldTextColor = "#F76B15";
 export const replayedSlotsTextColor = "#0D9B8A";
 export const replayedSlotsBoldTextColor = "#53B9AB";
 export const turbineSlotsTextColor = "#0588F0";
@@ -143,7 +138,6 @@ export const overviewTextColor = "#B4B4B4";
 export const nonDelinquentColor = "#6F77C0";
 export const nonDelinquentChartColor = "#363A63";
 export const totalValidatorsColor = "#20788C";
-export const slotTimelineTextColor = "#b1b1b1";
 export const voteDistanceColor = "#7b837c";
 export const programCacheColor = "#eee";
 
@@ -183,8 +177,6 @@ export const shredPublishedColor = "#82738C";
 export const shredHoverHighlightColor = "#FFFFFF";
 
 // epoch bar
-export const epochTextColor = "#FAFAFA";
-export const epochNotLiveColor = "#3CB4FF";
 export const epochSliderProgressColor = "#142D53";
 export const epochSkippedSlotColor = "#FF5353";
 export const epochSliderTrackColor = "#24262B";
@@ -198,11 +190,7 @@ export const headerSlotGroupColor0 = "#0090FF";
 export const headerSlotGroupColor1 = "#205D9E";
 export const headerSlotGroupColor2 = "#004074";
 export const headerSlotGroupColor3 = "#0D2847";
-export const headerSlotBorderColor = "#3C4652";
 export const headerSkippedSlotBorderColor = "#CA4245";
-export const headerSkippedSlotFontColor = epochSkippedSlotColor;
-export const headerSkippedGroupBackground = "#201314";
-export const headerSkippedGroupBorderColor = "#DF2A2A";
 export const headerMineGroupBorderColor = "#5199EF";
 export const headerGroupBorderColor = "rgba(255, 255, 255, 0.07)";
 export const headerGroupLabelBackgroundColor = "rgba(255, 255, 255, 0.04)";
@@ -233,9 +221,6 @@ export const sankeyRetainedLinkColor = "#452909";
 export const sankeyBaseLabelColor = "#C6C6C6";
 export const sankeyLinkGradientEndColor = "#183A5A";
 export const sankeyLinkGradientMiddleColor = "#10273D";
-export const sankeySuccessRateColor = "#7CE198";
-export const slotSelectorTextColor = "#A4A3A3";
-export const slotSelectorItemBackgroundColor = "#1B659933";
 
 // CU Chart
 export const chartAxisColor = "#777b84";
@@ -277,7 +262,6 @@ export const transactionSuccessOutlineColor = "#13AD4F";
 // leader schedule
 export const summaryPrimaryTextColor = "var(--gray-11)";
 export const summarySecondaryTextColor = "var(--gray-10)";
-export const summaryMySlotsColor = "#41B9D3";
 export const summaryFrankendancerTextColor = "#C46BF0";
 export const summaryFiredancerTextColor = "#6BEFD7";
 export const summaryAgaveTextColor = "#C6F06A";
@@ -347,7 +331,6 @@ export const slotsListMySlotsBorderColor = "rgba(42, 126, 223, 0.5)";
 export const slotsListNotProcessedMySlotsBorderColor =
   "rgba(125, 125, 125, 0.50)";
 export const slotsListMySlotsSelectedBorderColor = mySlotsColor;
-export const slotsListBackgroundColor = "#070a13";
 export const slotsListFutureSlotBackgroundColor = "#0D0D0D";
 export const slotsListSkippedBackgroundColor = "#250f0f";
 export const slotsListSelectedBackgroundColor = "#002163";

@@ -131,8 +131,8 @@ const catchUpHistorySchema = z.object({
 
 export const serverTimeNanosSchema = z.coerce.bigint();
 
-export const estimatedSlotSchema = z.number();
-export const resetSlotSchema = z.number().nullable();
+const estimatedSlotSchema = z.number();
+const resetSlotSchema = z.number().nullable();
 export const storageSlotSchema = z.number().nullable();
 export const voteSlotSchema = z.number().nullable();
 export const slotCaughtUpSchema = z.number().nullable();
@@ -438,8 +438,6 @@ export const voteStateSchema = z.enum(["voting", "non-voting", "delinquent"]);
 export const skipRateSchema = z.object({
   epoch: z.number(),
   skip_rate: z.number(),
-  // slots_processed: z.number(),
-  // slots_skipped: z.number(),
 });
 
 export const liveProgramCacheSchema = z.object({
@@ -1054,7 +1052,7 @@ const accountsTileSchema = z.object({
   acquired_writable_history: z.array(z.number()),
 });
 
-export const partitionTierSchema = z.union([
+const partitionTierSchema = z.union([
   z.literal(0),
   z.literal(1),
   z.literal(2),
@@ -1062,7 +1060,7 @@ export const partitionTierSchema = z.union([
 ]);
 export const PartitionTier = { Hot: 0, Warm: 1, Cold: 2, Off: 255 } as const;
 
-export const compactionStateSchema = z.union([
+const compactionStateSchema = z.union([
   z.literal(0),
   z.literal(1),
   z.literal(2),

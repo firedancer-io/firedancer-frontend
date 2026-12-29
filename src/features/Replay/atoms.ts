@@ -41,19 +41,17 @@ export type TimelineAggQueryKey = Extract<
 >;
 
 /** query key -> next id to assign for that key */
-export const [nextQueryIdByKeyAtom, reserveNextQueryIdAtom] = (function () {
-  const _nextQueryIdByKeyAtom = atom(new Map<TimelineQueryKey, number>());
-  return [
-    atom((get) => get(_nextQueryIdByKeyAtom)),
-    atom(null, (get, set, key: TimelineQueryKey) => {
-      const map = get(_nextQueryIdByKeyAtom);
-      const id = map.get(key) ?? 1;
-      // new Map so jotai sees a changed reference
-      set(_nextQueryIdByKeyAtom, new Map(map).set(key, id + 1));
-      return id;
-    }),
-  ];
-})();
+const _nextQueryIdByKeyAtom = atom(new Map<TimelineQueryKey, number>());
+export const reserveNextQueryIdAtom = atom(
+  null,
+  (get, set, key: TimelineQueryKey) => {
+    const map = get(_nextQueryIdByKeyAtom);
+    const id = map.get(key) ?? 1;
+    // new Map so jotai sees a changed reference
+    set(_nextQueryIdByKeyAtom, new Map(map).set(key, id + 1));
+    return id;
+  },
+);
 
 const _selectedSlotAtom = atom<number | undefined>(undefined);
 
@@ -331,7 +329,7 @@ function getPlayingRange(
 }
 
 /** cursor position in px, in viewport coords */
-export interface ClientPos {
+interface ClientPos {
   x: number;
   y: number;
 }
@@ -340,7 +338,7 @@ type Store = ReturnType<typeof createStore>;
 
 const HOVERED_SLOT_CLEAR_DELAY_MS = 150;
 
-export interface HoverInfo {
+interface HoverInfo {
   owner: string;
   cursorMs: number;
   /** cursor position in px, in viewport coords */

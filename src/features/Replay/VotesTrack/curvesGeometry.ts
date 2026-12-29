@@ -53,7 +53,7 @@ export const certIconOrder = [
   "finalized",
   "skipNotarized",
 ] as const;
-export type CertIcon = (typeof certIconOrder)[number];
+type CertIcon = (typeof certIconOrder)[number];
 
 export interface Stroke {
   color: string;

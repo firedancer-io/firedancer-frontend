@@ -75,11 +75,11 @@ export const StatusIcon = memo(function StatusIcon({
   );
 });
 
-export function PlaceholderIcon({ size }: { size: IconSize }) {
+function PlaceholderIcon({ size }: { size: IconSize }) {
   return <div className={styles[`${size}Icon`]} />;
 }
 
-export function LoadingIcon({ size }: { size: IconSize }) {
+function LoadingIcon({ size }: { size: IconSize }) {
   const startRef = useRef(performance.now());
   const slotDuration = useAtomValue(slotDurationAtom);
   const [progress, setProgress] = useState(0);

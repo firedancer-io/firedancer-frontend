@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-export type ChartControlsCleanup = () => void;
+type ChartControlsCleanup = () => void;
 
 export const ERROR_STATE_FILTER_OPTIONS = ["All", "Success", "Errors"] as const;
 export type ErrorStateFilterOption =
@@ -60,7 +60,7 @@ export type ChartControls = {
   resetAllControls: (exclude?: ChartControlKey[]) => void;
 };
 
-export const DEFAULT_CHART_CONTROLS_CONTEXT: ChartControls = {
+const DEFAULT_CHART_CONTROLS_CONTEXT: ChartControls = {
   triggerControl: () => {},
   registerControl: () => () => {},
   resetControl: () => {},

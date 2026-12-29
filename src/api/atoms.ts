@@ -7,7 +7,6 @@ import type {
   RootSlot,
   NotarizedSlot,
   CompletedSlot,
-  EstimatedSlot,
   EstimatedTps,
   EstimatedSlotDuration,
   IdentityBalance,
@@ -34,7 +33,6 @@ import type {
   TurbineSlot,
   VoteSlot,
   StorageSlot,
-  ResetSlot,
   RepairSlot,
   LiveProgramCache,
   SlotCaughtUp,
@@ -85,10 +83,6 @@ export const finalizedSlotAtom = atom<FinalizedSlot | undefined>(undefined);
 
 export const completedSlotAtom = atom<CompletedSlot | undefined>(undefined);
 export const serverTimeNanosAtom = atom<ServerTimeNanos | undefined>(undefined);
-
-export const estimatedSlotAtom = atom<EstimatedSlot | undefined>(undefined);
-
-export const resetSlotAtom = atom<ResetSlot | undefined>(undefined);
 
 export const storageSlotAtom = atom<StorageSlot | undefined>(undefined);
 
@@ -168,7 +162,7 @@ const emptyGossipHealthEmaValue = Object.fromEntries(
   gossipHealthEmaFields.map((f) => [f, 0]),
 ) as GossipHealthEma;
 
-export type GossipHealthEmaState = {
+type GossipHealthEmaState = {
   value: GossipHealthEma;
   history: { ts: number; value: GossipHealthEma }[];
 };

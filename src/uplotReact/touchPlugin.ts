@@ -5,40 +5,27 @@ import { clamp } from "./utils";
 
 interface Position {
   x: number;
-  y: number;
   dx: number;
-  dy: number;
-  d: number;
 }
 
 function storePos(event: TouchEvent, pos: Position, rect: DOMRect) {
   const t0 = event.touches[0];
   const t0x = t0.clientX - rect.left;
-  const t0y = t0.clientY - rect.top;
 
   if (event.touches.length === 1) {
     pos.x = t0x;
-    pos.y = t0y;
-    pos.d = pos.dx = pos.dy = 1;
+    pos.dx = 1;
   } else {
     const t1 = event.touches[1];
     const t1x = t1.clientX - rect.left;
-    const t1y = t1.clientY - rect.top;
 
     const xMin = Math.min(t0x, t1x);
-    const yMin = Math.min(t0y, t1y);
     const xMax = Math.max(t0x, t1x);
-    const yMax = Math.max(t0y, t1y);
 
-    // midpts
-    pos.y = (yMin + yMax) / 2;
+    // midpoint
     pos.x = (xMin + xMax) / 2;
 
     pos.dx = xMax - xMin;
-    pos.dy = yMax - yMin;
-
-    // dist
-    pos.d = Math.sqrt(pos.dx * pos.dx + pos.dy * pos.dy);
   }
 }
 
@@ -49,8 +36,8 @@ export function touchPlugin(): uPlot.Plugin {
   let xMin: number;
   let xMax: number;
   let xVal: number;
-  const fromPos: Position = { x: 0, y: 0, dx: 0, dy: 0, d: 0 };
-  const toPos: Position = { x: 0, y: 0, dx: 0, dy: 0, d: 0 };
+  const fromPos: Position = { x: 0, dx: 0 };
+  const toPos: Position = { x: 0, dx: 0 };
   let rafPending = false;
 
   return {
@@ -62,10 +49,7 @@ export function touchPlugin(): uPlot.Plugin {
         fxRange = xMax - xMin;
 
         function zoom() {
-          // non-uniform scaling
           const xFactor = fromPos.dx / toPos.dx;
-          // uniform scaling
-          // const xFactor = fromPos.d / toPos.d;
           const leftPct = toPos.x / rect.width;
 
           const nxRange = oxRange * xFactor;

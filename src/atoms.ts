@@ -5,7 +5,6 @@ import {
   bootProgressAtom,
   estimatedSlotDurationAtom,
   identityKeyAtom,
-  skippedSlotsAtom,
   accountsStatsAtom,
   completedSlotAtom,
   finalizedSlotAtom,
@@ -41,7 +40,6 @@ export const isDocumentVisibleAtom = atom<boolean>(
 );
 
 export const containerElAtom = atom<HTMLDivElement | null>();
-export const slotsListElAtom = atom<HTMLDivElement | null>();
 
 export const _isNavCollapsedAtom = atom(false);
 
@@ -95,7 +93,7 @@ export const deletePreviousEpochsAtom = atom(
   },
 );
 
-export const nextEpochAtom = atom((get) => {
+const nextEpochAtom = atom((get) => {
   const currentEpoch = get(epochAtom);
   if (!currentEpoch) return;
 
@@ -339,7 +337,7 @@ export const firstProcessedSlotAtom = atom((get) => {
   return get(bootProgressAtom)?.catching_up_first_replay_slot ?? undefined;
 });
 
-export const firstProcessedLeaderIndexAtom = atom((get) => {
+const firstProcessedLeaderIndexAtom = atom((get) => {
   const leaderSlots = get(leaderSlotsAtom);
   const firstProcessedSlot = get(firstProcessedSlotAtom);
 
@@ -347,14 +345,6 @@ export const firstProcessedLeaderIndexAtom = atom((get) => {
 
   const leaderIndex = leaderSlots.findIndex((s) => s >= firstProcessedSlot);
   return leaderIndex !== -1 ? leaderIndex : undefined;
-});
-
-export const firstProcessedLeaderAtom = atom((get) => {
-  const leaderSlots = get(leaderSlotsAtom);
-  const firstProcessedLeaderIndex = get(firstProcessedLeaderIndexAtom);
-  return firstProcessedLeaderIndex
-    ? leaderSlots?.[firstProcessedLeaderIndex]
-    : undefined;
 });
 
 export const lastProcessedLeaderAtom = atom((get) => {
@@ -389,7 +379,7 @@ export const leaderSlotsAtom = atom((get) => {
 });
 
 /** In order array of your leader slots (only first slot in group of 4) */
-export const nextEpochLeaderSlotsAtom = atom((get) => {
+const nextEpochLeaderSlotsAtom = atom((get) => {
   const epoch = get(nextEpochAtom);
   const pubkey = get(identityKeyAtom);
 
@@ -398,7 +388,7 @@ export const nextEpochLeaderSlotsAtom = atom((get) => {
   return getLeaderSlots(epoch, pubkey);
 });
 
-export const nextLeaderSlotIndexAtom = atom<number | undefined>(undefined);
+const nextLeaderSlotIndexAtom = atom<number | undefined>(undefined);
 /** Next slot you are leader. Once a leader slot is reached, the next starting leader group of 4 is calculated before your current group of 4 finishes */
 export const nextLeaderSlotAtom = atom(
   (get) => {
@@ -730,48 +720,6 @@ export const supermajorityOfflinePeersAtom = atom((get) => {
   return offlinePeers;
 });
 
-export const getSlotStateAtom = (slot?: number) =>
-  atom((get) => {
-    const currentSlot = get(currentSlotAtom);
-
-    if (currentSlot === undefined || slot === undefined) return "unknown";
-
-    if (slot === currentSlot) return "current";
-
-    if (slot > currentSlot) return "future";
-
-    return "past";
-  });
-
-export const getIsCurrentLeaderAtom = (slot?: number) =>
-  atom((get) => {
-    if (slot === undefined) return false;
-    const currentLeaderSlot = get(currentLeaderSlotAtom);
-    if (currentLeaderSlot === undefined) return false;
-
-    return (
-      currentLeaderSlot <= slot && slot < currentLeaderSlot + slotsPerLeader
-    );
-  });
-
-export const getIsFutureLeaderAtom = (slot?: number) =>
-  atom((get) => {
-    if (slot === undefined) return false;
-    const currentLeaderSlot = get(currentLeaderSlotAtom);
-    if (currentLeaderSlot === undefined) return false;
-
-    return currentLeaderSlot + slotsPerLeader <= slot;
-  });
-
-export const getIsPastLeaderAtom = (slot?: number) =>
-  atom((get) => {
-    if (slot === undefined) return false;
-    const currentLeaderSlot = get(currentLeaderSlotAtom);
-    if (currentLeaderSlot === undefined) return false;
-
-    return slot < currentLeaderSlot;
-  });
-
 export const getIsFutureSlotAtom = memoize(
   (slot?: number) =>
     atom((get) => {
@@ -786,16 +734,6 @@ export const getIsFutureSlotAtom = memoize(
     }),
   { maxSize: 1_000 },
 );
-
-export const getIsSkippedAtom = (slot?: number) =>
-  atom((get) => {
-    if (slot === undefined) return false;
-
-    const skippedSlots = get(skippedSlotsAtom);
-    if (!skippedSlots?.length) return false;
-
-    return skippedSlots.includes(slot);
-  });
 
 export const slotDurationAtom = atom((get) => {
   const durationNanos = get(estimatedSlotDurationAtom);
@@ -823,7 +761,7 @@ export const skipRateAtom = atom(
   },
 );
 
-export type Status = "Live" | "Past" | "Current" | "Future";
+type Status = "Live" | "Past" | "Current" | "Future";
 export const statusAtom = atom<Status | null>((get) => {
   const currentSlot = get(currentSlotAtom);
   if (currentSlot === undefined) return null;

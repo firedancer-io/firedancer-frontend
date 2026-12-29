@@ -208,13 +208,6 @@ export function getFmtStake(stake?: bigint, smallValueDecimals?: number) {
 export const isArray = <T>(arg: unknown): arg is ReadonlyArray<T> =>
   Array.isArray(arg);
 
-export const hasModKey = ({
-  shiftKey,
-  ctrlKey,
-  metaKey,
-}: KeyboardEvent | React.MouseEvent | WheelEvent) =>
-  shiftKey || ctrlKey || metaKey;
-
 export function copyToClipboard(copyValue: string) {
   if (navigator.clipboard) {
     void navigator.clipboard.writeText(copyValue);
@@ -321,20 +314,20 @@ export type ValueWithUnit<U extends string = string> = {
   unit: U;
 };
 
-export type UnitInfo<U extends string = string> = {
+type UnitInfo<U extends string = string> = {
   unit: U;
   divisor: number;
   threshold: number;
 };
 
-export type UnitFormatter<U extends string = string> = (
+type UnitFormatter<U extends string = string> = (
   value: number,
   precision?: number,
   unit?: U,
   noDecimalForZero?: boolean,
 ) => ValueWithUnit<U>;
 
-export type CountUnit = "" | "k" | "M" | "B" | "T";
+type CountUnit = "" | "k" | "M" | "B" | "T";
 const countUnits: readonly UnitInfo<CountUnit>[] = [
   { unit: "", divisor: 1, threshold: 1_000 },
   { unit: "k", divisor: 1_000, threshold: 1_000_000 },
@@ -350,7 +343,7 @@ const indexCountUnits: readonly UnitInfo<CountUnit>[] = [
   { unit: "T", divisor: 1_000_000_000_000, threshold: Infinity },
 ];
 
-export type SIByteUnit = "B" | "kB" | "MB" | "GB" | "TB";
+type SIByteUnit = "B" | "kB" | "MB" | "GB" | "TB";
 const siByteUnits: readonly UnitInfo<SIByteUnit>[] = [
   { unit: "B", divisor: 1, threshold: 1_000 },
   { unit: "kB", divisor: 1_000, threshold: 1_000_000 },
@@ -359,7 +352,7 @@ const siByteUnits: readonly UnitInfo<SIByteUnit>[] = [
   { unit: "TB", divisor: 1_000_000_000_000, threshold: Infinity },
 ];
 
-export type IECByteUnit = "B" | "KiB" | "MiB" | "GiB" | "TiB";
+type IECByteUnit = "B" | "KiB" | "MiB" | "GiB" | "TiB";
 const iecByteUnits: readonly UnitInfo<IECByteUnit>[] = [
   { unit: "B", divisor: 1, threshold: 1_024 },
   { unit: "KiB", divisor: 1_024, threshold: 1_048_576 },
@@ -368,7 +361,7 @@ const iecByteUnits: readonly UnitInfo<IECByteUnit>[] = [
   { unit: "TiB", divisor: 1_099_511_627_776, threshold: Infinity },
 ];
 
-export function createUnitFormatter<U extends string>(
+function createUnitFormatter<U extends string>(
   units: readonly UnitInfo<U>[],
 ): UnitFormatter<U> {
   return (value, precision = 1, unit, noDecimalForZero = true) => {
@@ -411,8 +404,6 @@ export function formatSIBytesFraction(
     };
   return { numerator, denominator };
 }
-
-export type FormattedSIBytes = ValueWithUnit<SIByteUnit>;
 
 // If the two values naturally land on neighbouring units (e.g. MB vs GB),
 // the numerator is re-formatted using the denominator's unit.
@@ -464,11 +455,6 @@ export const getCountryFlagEmoji = memoize(
   },
   { maxSize: 100 },
 );
-
-export function roundToDPR(x: number) {
-  const dpr = window.devicePixelRatio || 1;
-  return Math.round(x * dpr) / dpr;
-}
 
 const baseFormatOptions: Intl.DateTimeFormatOptions = {
   month: "short",
@@ -583,7 +569,7 @@ export interface ThrottleSettings {
   trailing?: boolean;
 }
 
-export interface Throttled<T extends (...args: never[]) => unknown> {
+interface Throttled<T extends (...args: never[]) => unknown> {
   (...args: Parameters<T>): void;
   cancel: () => void;
 }

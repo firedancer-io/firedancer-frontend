@@ -38,7 +38,7 @@ function getTileEvictionLowWatermark(granularity: ShredsGranularity): number {
   }
 }
 
-export const tileSizeMs = 3_000;
+const tileSizeMs = 3_000;
 export const tileSizeNs = BigInt(tileSizeMs * nsPerMs);
 
 function getTileSizeNs() {

@@ -22,7 +22,7 @@ import NextSlotStatus from "../Overview/SlotPerformance/NextSlotStatus";
 import styles from "./search.module.css";
 import { skippedSlotsAtom } from "../../api/atoms";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import * as Toggle from "@radix-ui/react-toggle";
+import { Toggle } from "radix-ui";
 import { SearchTypeEnum } from "../../routes/leaderSchedule";
 import {
   useSearchTextSearchParam,
