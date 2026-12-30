@@ -24,7 +24,7 @@ const hiddenStyle = { display: "none" };
 export const EPOCH_LABEL_WIDTH_PX = 100;
 
 /** px a marker draws past its ts on each side, so it stays while partly visible */
-export interface CullMarginPx {
+interface CullMarginPx {
   left: number;
   right: number;
 }

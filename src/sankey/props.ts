@@ -7,16 +7,12 @@ import {
   sankeyRight,
 } from "../d3Sankey";
 
-export const sankeyAlignmentPropMapping = {
+const sankeyAlignmentPropMapping = {
   center: sankeyCenter,
   justify: sankeyJustify,
   start: sankeyLeft,
   end: sankeyRight,
 };
-
-export const sankeyAlignmentPropKeys = Object.keys(
-  sankeyAlignmentPropMapping,
-) as SankeyAlignType[];
 
 export const sankeyAlignmentFromProp = (prop: SankeyAlignType) =>
   sankeyAlignmentPropMapping[prop];

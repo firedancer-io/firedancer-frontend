@@ -17,7 +17,6 @@ function landedFilter(transactions: SlotTransactions, txnIdx: number) {
 export const baseChartDataAtom = atom<uPlot.AlignedData[]>([]);
 
 export const defaultChartFilters = {};
-// export const defaultChartFilters = { [landedKey]: landedFilter };
 
 export const [chartFiltersAtom, filteredTxnIdxAtom] =
   (function getChartFiltersAtom() {
@@ -92,11 +91,6 @@ function getNewDataSeries({
   for (let i = 1; i < baseChartData[0].length - 1; i++) {
     const txnIdx = baseChartData[1][i];
     if (txnIdx != null) {
-      // to not have the filter span all states of txn
-      // if (txnIdx === u.data[1][i - 1]) {
-      //   newData.push(null);
-      //   continue;
-      // }
       if (filterFunc(transactions, txnIdx, value)) {
         if (lastTxnIdx === txnIdx) {
           newData.push(undefined);

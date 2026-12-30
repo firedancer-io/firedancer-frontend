@@ -394,7 +394,7 @@ export function useSlotHitTest(hitTest: SlotHitTest) {
   }, [hitTestRef]);
 }
 
-export type ContainerSlotHitTest = (
+type ContainerSlotHitTest = (
   clientX: number,
   clientY: number,
   rect: DOMRect,

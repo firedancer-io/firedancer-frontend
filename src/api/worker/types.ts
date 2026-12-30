@@ -29,8 +29,6 @@ export const WsErrorSchema = z.discriminatedUnion("topic", [
   timelineErrorSchema,
 ]);
 
-export type WsMessage = z.infer<typeof WsMessageSchema>;
-
 export type WsError = z.infer<typeof WsErrorSchema>;
 
 type KvFrom<TSchema extends z.ZodTypeAny, TTopic extends string> =
@@ -95,7 +93,7 @@ export interface ValuesWithHistory {
 }
 
 /** Keys of emaHistoryArray cache */
-export type EmaHistoryArrayKey = never;
+type EmaHistoryArrayKey = never;
 
 /** Keys of historyArray cache */
 export type HistoryArrayKey =
@@ -122,7 +120,7 @@ export interface EmaObjectItem<
 }
 
 /** Maps each emaHistoryObject cache key to its object type */
-export type EmaHistoryObjectRegistry = {
+type EmaHistoryObjectRegistry = {
   gossipHealth: GossipHealthEma;
 };
 
@@ -133,13 +131,3 @@ export function isEmaObjectKey<K extends keyof EmaHistoryObjectRegistry>(
 ): item is EmaObjectItem<EmaHistoryObjectRegistry[K], K> {
   return item.key === key;
 }
-
-export interface ValidatorState {
-  serverTimeNanos: bigint | undefined;
-  isStartup: boolean | undefined;
-}
-
-export const defaultValidatorState: ValidatorState = {
-  serverTimeNanos: undefined,
-  isStartup: undefined,
-};

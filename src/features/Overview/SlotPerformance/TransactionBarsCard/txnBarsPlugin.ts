@@ -73,9 +73,6 @@ export const setBarCount = (count: number) => {
   getDefaultStore().set(barCountAtom, barCount);
 };
 
-let pauseDrawing = false;
-export const setPauseDrawing = (pause: boolean) => (pauseDrawing = pause);
-
 export function txnBarsPlugin(
   transactionsRef: MutableRefObject<SlotTransactions | null | undefined>,
   getTxnBundleStats: GetTxnBundleStats,
@@ -268,11 +265,9 @@ export function txnBarsPlugin(
 
   const gapFactor = 1 - size[0];
 
-  // let font = "";
   let maxWidth = 0;
 
   function recalcDppxVars() {
-    // font = round(14 * uPlot.pxRatio) + "px Arial";
     maxWidth = (size[1] ?? Infinity) * uPlot.pxRatio;
   }
 
@@ -447,8 +442,6 @@ export function txnBarsPlugin(
   }
 
   function drawPaths(u: uPlot, sidx: number, idx0: number, idx1: number) {
-    if (pauseDrawing) return;
-
     uPlot.orient(
       u,
       sidx,
@@ -667,9 +660,6 @@ export function txnBarsPlugin(
         cursor: {
           sync: {
             key: banksXScaleKey,
-            // setSeries: true,
-            // scales: [xScaleKey],
-            // match: [matchScaleKeys, matchScaleKeys, matchScaleKeys],
           },
           y: false,
 

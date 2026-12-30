@@ -4,19 +4,10 @@ function roundDec(val: number, dec: number) {
 }
 
 export const SPACE_BETWEEN = 1;
-export const SPACE_AROUND = 2;
-export const SPACE_EVENLY = 3;
+const SPACE_AROUND = 2;
+const SPACE_EVENLY = 3;
 
-const coord = (
-  i: number,
-  offs: number,
-  iwid: number,
-  scaledIwid: number,
-  gap: number,
-) => {
-  // if (i > 2) {
-  //   return roundDec(offs + (i-2) * (scaledIwid + gap) + (iwid + gap), 6);
-  // }
+const coord = (i: number, offs: number, iwid: number, gap: number) => {
   return roundDec(offs + i * (iwid + gap), 6);
 };
 
@@ -54,35 +45,13 @@ export function distr(
           ? gap
           : 0;
 
-  const iwid = sizeFactor / numItems;
-  const _iwid = roundDec(iwid, 6);
-
-  const firstItemWeight = 3; // First item is 1.5x larger than others
-  const firstItemWidth =
-    (sizeFactor / (numItems - 1 + firstItemWeight)) * firstItemWeight;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const otherItemsWidth = (sizeFactor - firstItemWidth) / (numItems - 1);
-  const _firstItemWidth = _iwid; // roundDec(firstItemWidth, 6);
-  const _otherItemsWidth = _iwid; // roundDec(otherItemsWidth, 6);
+  const iwid = roundDec(sizeFactor / numItems, 6);
 
   if (onlyIdx == null) {
     for (let i = 0; i < numItems; i++) {
-      const currentWidth = i < 2 ? _firstItemWidth : _otherItemsWidth; // Halve size for onlyIdx if it > 2
-      each(
-        i,
-        coord(i, offs, _firstItemWidth, _otherItemsWidth, gap),
-        currentWidth,
-      );
+      each(i, coord(i, offs, iwid, gap), iwid);
     }
-    // for (let i = 0; i < numItems; i++)
-    //   each(i, coord(i, offs, iwid, gap), _iwid);
   } else {
-    const currentWidth = onlyIdx < 2 ? _firstItemWidth : _otherItemsWidth; // Halve size for onlyIdx if it > 2
-
-    each(
-      onlyIdx,
-      coord(onlyIdx, offs, _firstItemWidth, _otherItemsWidth, gap),
-      currentWidth,
-    );
+    each(onlyIdx, coord(onlyIdx, offs, iwid, gap), iwid);
   }
 }

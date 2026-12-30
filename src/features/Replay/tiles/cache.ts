@@ -49,7 +49,7 @@ export type TileCacheDelta<TData, TMeta> =
   | { kind: "clearLive" }
   | { kind: "reset" };
 
-export type Unsubscribe = () => void;
+type Unsubscribe = () => void;
 
 export interface TileCache<TData, TMeta> {
   subscribe: (

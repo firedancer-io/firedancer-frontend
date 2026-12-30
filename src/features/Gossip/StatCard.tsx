@@ -15,7 +15,7 @@ export function StatCard(props: StatCardProps) {
   );
 }
 
-export function StatCardContent({ value, label, valueColor }: StatCardProps) {
+function StatCardContent({ value, label, valueColor }: StatCardProps) {
   const formattedValue =
     typeof value === "string" ? value : value.toLocaleString();
   return (

@@ -8,7 +8,7 @@ import type {
   SlotsShreds,
 } from "./types";
 
-export interface ShredEventArrays {
+interface ShredEventArrays {
   reference_slot: number | null;
   reference_ts: bigint | null;
   slot_delta: ArrayLike<number | null>;
@@ -115,7 +115,7 @@ function addEventToShred(
 /**
  * Mutate slot by marking as complete, or adding an event to the shreds array
  */
-export function addEventToSlot(
+function addEventToSlot(
   shredIdx: number | null,
   event: ShredEvent,
   eventTsDelta: number,

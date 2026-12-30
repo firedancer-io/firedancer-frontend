@@ -35,7 +35,7 @@ function getLongestBarMs(rendererObj: RendererObj): number {
   return max;
 }
 
-export interface TxnAtPoint {
+interface TxnAtPoint {
   slot: number;
   /** Matched txn's details, carried through so the tooltip never re-searches. */
   meta: TxnMetaDetails;

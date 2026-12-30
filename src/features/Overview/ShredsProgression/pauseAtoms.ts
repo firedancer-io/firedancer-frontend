@@ -14,7 +14,7 @@ import {
   getLeaderSlotsRange,
 } from "./atoms";
 
-export interface ShredsState {
+interface ShredsState {
   liveShreds: SlotsShreds;
   slotRange: SlotRange;
   minCompletedSlot: number;

@@ -95,7 +95,7 @@ const slotLanesAtom = atom((get) => {
   };
 });
 
-export function getSlotRange(lanes: SlotLaneInfo[]) {
+function getSlotRange(lanes: SlotLaneInfo[]) {
   const slots = lanes.map(({ slot }) => slot).filter((slot) => slot != null);
   if (!slots.length) return undefined;
 

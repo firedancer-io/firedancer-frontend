@@ -73,7 +73,7 @@ interface LabelValueDisplayProps {
   pct: number;
 }
 
-export function LabelValueDisplay({
+function LabelValueDisplay({
   value,
   label,
   valueColor,
@@ -100,7 +100,7 @@ interface VerticalLabelValueDisplayProps {
   size?: "lg";
 }
 
-export function VerticalLabelValueDisplay({
+function VerticalLabelValueDisplay({
   value,
   label,
   valueColor,

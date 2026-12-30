@@ -11,17 +11,10 @@ interface PeerIconProps {
   url?: string | null;
   isYou?: boolean;
   size: number;
-  hideFallback?: boolean;
   hideTooltip?: boolean;
 }
 
-function PeerIcon({
-  url,
-  size,
-  hideFallback,
-  hideTooltip = false,
-  isYou,
-}: PeerIconProps) {
+function PeerIcon({ url, size, hideTooltip = false, isYou }: PeerIconProps) {
   const [globalHasError, setGlobalHasError] = useAtom(
     getPeerIconHasErrorIcon(url),
   );
@@ -38,10 +31,6 @@ function PeerIcon({
   };
 
   if (!url || hasError) {
-    if (hideFallback) {
-      return <div style={iconStyles} />;
-    }
-
     if (isYou) {
       const img = <img src={privateYouIcon} style={iconStyles} />;
 

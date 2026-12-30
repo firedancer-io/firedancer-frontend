@@ -52,7 +52,7 @@ const SRGB_PALETTE = TILE_STATE_SRGB_PALETTE.map(
 );
 
 /** Linear light, indexed by TileState */
-export const TILE_STATE_PALETTE = TILE_STATE_SRGB_PALETTE.map(
+const TILE_STATE_PALETTE = TILE_STATE_SRGB_PALETTE.map(
   (color) => new THREE.Vector3(...toLinear(color)),
 );
 

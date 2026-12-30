@@ -7,7 +7,7 @@ interface PendingRequest<T> {
   resolve: (result: FetchResult<T>) => void;
 }
 
-export interface PendingRequests<T> {
+interface PendingRequests<T> {
   awaitResponse: (id: number) => Promise<FetchResult<T>>;
   resolve: (id: number, result: FetchResult<T>) => void;
   failAll: () => void;

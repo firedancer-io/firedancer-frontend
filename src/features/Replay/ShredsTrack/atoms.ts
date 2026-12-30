@@ -113,7 +113,7 @@ export const [
  * Store timeline shreds
  * Use replay reference ts for all ts deltas
  */
-export function createShredAtoms() {
+function createShredAtoms() {
   const _emitterAtom = atom(new EventEmitter() as DrawEmitter);
   const _slotsShredAtom = atom<SlotsShreds>();
   const _tileToSlotsAtom = atom<Map<number, Set<number>>>(new Map());

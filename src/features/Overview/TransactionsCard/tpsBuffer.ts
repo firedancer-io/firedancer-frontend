@@ -2,23 +2,23 @@ import type { HistoryEntry } from "../../../api/worker/types";
 import type { EstimatedTps } from "../../../api/types";
 import { tpsRenderWindowMs } from "../../../api/worker/cache/consts";
 
-export interface TpsDataPoint {
+interface TpsDataPoint {
   ts: number;
   tps: EstimatedTps;
 }
 
-export interface TpsSnapshot {
+interface TpsSnapshot {
   points: TpsDataPoint[];
   maxTotalY: number;
 }
 
-export interface TpsBuffer {
+interface TpsBuffer {
   /** Append the tail if `deltaOnly`. Otherwise replace the whole window. */
   update(history: HistoryEntry[], deltaOnly?: boolean): void;
   get(): TpsSnapshot;
 }
 
-export function createTpsBuffer(): TpsBuffer {
+function createTpsBuffer(): TpsBuffer {
   let points: TpsDataPoint[] = [];
   let maxTotalY = 0;
 

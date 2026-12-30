@@ -1,5 +1,5 @@
 import { createRootRoute, Outlet } from "@tanstack/react-router";
-import { lazy, useEffect } from "react";
+import { useEffect } from "react";
 import { Box, Flex } from "@radix-ui/themes";
 import clsx from "clsx";
 import StartupProgress from "../features/StartupProgress/Body";
@@ -14,21 +14,6 @@ import { getDefaultStore, useAtomValue } from "jotai";
 import { isStartupProgressVisibleAtom } from "../features/StartupProgress/atoms";
 import { baseSelectedSlotAtoms } from "../features/Overview/SlotPerformance/atoms";
 import { isFullScreenAtom } from "../features/Replay/atoms";
-
-// import { TanStackRouterDevtools } from '@tanstack/router-devtools'
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const TanStackRouterDevtools =
-  process.env.NODE_ENV === "production"
-    ? () => null // Render nothing in production
-    : lazy(() =>
-        // Lazy load in development
-        import("@tanstack/router-devtools").then((res) => ({
-          default: res.TanStackRouterDevtools,
-          // For Embedded Mode
-          // default: res.TanStackRouterDevtoolsPanel
-        })),
-      );
 
 const store = getDefaultStore();
 

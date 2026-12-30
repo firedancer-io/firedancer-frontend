@@ -87,7 +87,7 @@ export function setUpRenderers(
   };
 }
 
-export function setUpAggResources(
+function setUpAggResources(
   getWasContextLost: ContextHelpers["getWasContextLost"],
 ) {
   const scene = new THREE.Scene();

@@ -51,15 +51,7 @@ type Coordinates = [x: number, y: number, width?: number];
 type EventsByFillStyle = {
   [fillStyle: string]: Array<Coordinates>;
 };
-export type Position = [xPos: number, cssWidth: number | undefined];
-export type LabelPositions = {
-  groups: {
-    [leaderSlotNumber: number]: Position;
-  };
-  slots: {
-    [slotNumber: number]: Position;
-  };
-};
+type Position = [xPos: number, cssWidth: number | undefined];
 
 export function shredsProgressionPlugin(
   isOnStartupScreen: boolean,

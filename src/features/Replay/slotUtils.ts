@@ -10,7 +10,7 @@ export enum BucketColorState {
 /**
  * Weighted average of [color, weight] pairs
  */
-export function blendColors(
+function blendColors(
   weighted: [color: RgbColor, weight: number][],
 ): RgbColor | undefined {
   const total = weighted.reduce((sum, [, weight]) => sum + weight, 0);

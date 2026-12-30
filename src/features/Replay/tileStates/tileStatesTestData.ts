@@ -29,7 +29,7 @@ export interface TestState {
   slot: number;
 }
 
-export const TEST_REFERENCE_SLOT = 400_000_000;
+const TEST_REFERENCE_SLOT = 400_000_000;
 
 export function createRandom(seed: number) {
   let value = seed;

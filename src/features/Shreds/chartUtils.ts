@@ -7,7 +7,7 @@ import { completedSlotAtom } from "../../api/atoms";
 
 const store = getDefaultStore();
 
-export interface SlotsWithGranularity {
+interface SlotsWithGranularity {
   isFec: boolean;
   slotsShreds: SlotsShreds;
 }

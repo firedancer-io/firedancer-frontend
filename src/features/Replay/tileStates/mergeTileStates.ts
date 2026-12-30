@@ -33,7 +33,7 @@ export interface MergedLevel {
 
 export type MergedLevels = Record<TileKind, MergedLevel[]>;
 
-export interface MergedTileStates {
+interface MergedTileStates {
   levels: MergedLevels;
   // NaN without slots
   referenceSlot: number;

@@ -95,14 +95,14 @@ export const selectedSlotAtom = atom<number | undefined>((get) => {
 export const sankeyDisplayTypeAtom = atom(DisplayType.Count);
 
 //** Returns either the live tile timers, or undefined if a slot is selected */
-export const liveTileTimerAtom = atom((get) => {
+const liveTileTimerAtom = atom((get) => {
   const selectedSlot = get(selectedSlotAtom);
   if (selectedSlot) return;
 
   return get(tileTimerAtom);
 });
 
-export const groupedLiveIdlePerTileAtom = atom((get) => {
+const groupedLiveIdlePerTileAtom = atom((get) => {
   const liveTileTimers = get(liveTileTimerAtom);
   const tiles = get(tilesAtom);
 
@@ -133,7 +133,7 @@ export const liveIdlePerTileFamily = atomFamily((tileType?: TileType) =>
   ),
 );
 
-export const snapshotTimerIndicesAtom = atom(
+const snapshotTimerIndicesAtom = atom(
   (get): [TileType, number[]][] | undefined => {
     const tiles = get(tilesAtom);
     const tileTypes: TileType[] = ["snapld", "snapdc", "snapin"];

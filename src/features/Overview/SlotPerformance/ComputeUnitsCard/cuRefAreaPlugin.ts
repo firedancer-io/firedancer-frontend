@@ -371,8 +371,7 @@ export function cuRefAreaPlugin({
             const bankColor = getBankCuColor(bankCount);
 
             ctx.beginPath();
-            ctx.strokeStyle = `rgb(${bankColor.color})`; // "rgba(100, 100, 100, 1)";
-            // ctx.strokeStyle = s.stroke?.toString() || "white";
+            ctx.strokeStyle = `rgb(${bankColor.color})`;
             ctx.lineWidth = 2;
             ctx.setLineDash([5, 5]);
             ctx.moveTo(x0, y0);

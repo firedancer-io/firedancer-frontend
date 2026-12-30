@@ -210,7 +210,7 @@ function resampleDurations(
  * from the shares recorded in the last build.
  * Returns whether it changed.
  */
-export function updateAggMaxStateShare(
+function updateAggMaxStateShare(
   rendererObj: RendererObj,
   visibleRange: TsRange,
 ) {

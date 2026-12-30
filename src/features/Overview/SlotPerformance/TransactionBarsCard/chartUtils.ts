@@ -8,7 +8,7 @@ export function getUplotId(bankIdx: number) {
   return `${txnBarsUplotIdPrefix}${bankIdx}`;
 }
 
-export function getSlotStateTs(transactions: SlotTransactions, txnIdx: number) {
+function getSlotStateTs(transactions: SlotTransactions, txnIdx: number) {
   if (txnIdx < 0) return;
   if (transactions.txn_mb_start_timestamps_nanos[txnIdx] === undefined) return;
 

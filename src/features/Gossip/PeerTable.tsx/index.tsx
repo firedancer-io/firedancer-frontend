@@ -158,7 +158,7 @@ export default function PeerTable() {
                 </>
               ) : (
                 <>
-                  <Table.Cell>&nsbsp;</Table.Cell>
+                  <Table.Cell>&nbsp;</Table.Cell>
                 </>
               );
             }
@@ -176,12 +176,10 @@ export default function PeerTable() {
                   key={colId}
                   align={align}
                   onClick={() => setSelectedCell({ row: index, colId })}
-                  style={{
-                    outline: isSelected
-                      ? `1px dashed var(--gray-${selectedCellCopied ? 11 : 10})`
-                      : "none",
-                    outlineOffset: -2,
-                  }}
+                  className={clsx(styles.bodyCell, {
+                    [styles.selected]: isSelected,
+                    [styles.copied]: isSelected && selectedCellCopied,
+                  })}
                 >
                   <Text truncate as="div">
                     {format ? format(value) : value}

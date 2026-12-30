@@ -8,9 +8,6 @@ export const lamportsPerSol = 1_000_000_000;
 
 export const nsPerMs = 1_000_000;
 export const usPerMs = 1_000;
-export const msPerMinute = 60_000;
-export const msPerHour = msPerMinute * 60;
-export const msPerDay = 24 * msPerHour;
 export const MAX_WEBGL_PX_RATIO = 2;
 
 /** Max compute units is dynamic and pulled from the server,

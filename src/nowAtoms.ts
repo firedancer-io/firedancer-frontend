@@ -1,5 +1,4 @@
 import { atom, getDefaultStore } from "jotai";
-import { nsPerMs } from "./consts";
 import { createRingBuffer } from "./ringBuffer";
 import { msToNs } from "./numUtils";
 import { epochNow } from "./clockUtils";
@@ -47,9 +46,3 @@ export const smoothedNowNsAtom = (function () {
 
   return atom((get) => get(_smoothedNowNsAtom));
 })();
-
-export const smoothedNowMsAtom = atom((get) => {
-  const nowNs = get(smoothedNowNsAtom);
-  if (nowNs == null) return;
-  return Number(nowNs / BigInt(nsPerMs));
-});

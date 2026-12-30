@@ -1,5 +1,5 @@
 import styles from "./sankeyControls.module.css";
-import * as ToggleGroup from "@radix-ui/react-toggle-group";
+import { ToggleGroup } from "radix-ui";
 import { useAtom } from "jotai";
 import { sankeyDisplayTypeAtom } from "./atoms";
 import { DisplayType } from "../../../sankey";

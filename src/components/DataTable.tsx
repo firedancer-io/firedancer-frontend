@@ -4,7 +4,7 @@ import clsx from "clsx";
 import styles from "./dataTable.module.css";
 import { memo, useMemo, type ComponentType, type CSSProperties } from "react";
 
-export interface ColumnDefinition {
+interface ColumnDefinition {
   uniqueName: string;
   columnName?: string;
   description: string;
@@ -20,7 +20,7 @@ export interface ColumnGroup {
   columns: ColumnDefinition[];
 }
 
-export interface DataTableProps {
+interface DataTableProps {
   groups: ColumnGroup[];
   TableBody: ComponentType<{ isPinned?: boolean }>;
   style?: CSSProperties;

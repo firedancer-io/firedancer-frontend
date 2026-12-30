@@ -9,7 +9,7 @@ export function getSlotType(slot: number, currentLeaderSlot: number) {
   return SlotType.Now;
 }
 
-export function getSearchLeaderSlots({
+function getSearchLeaderSlots({
   currentLeaderSlot,
   searchLeaderSlots,
   slotOverride,

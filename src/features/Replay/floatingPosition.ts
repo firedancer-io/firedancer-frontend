@@ -3,7 +3,7 @@ import { computePosition, offset, flip, shift } from "@floating-ui/dom";
 // 8px minimum from the viewport edge, shared by the replay tooltips
 const EDGE_MARGIN_PX = 8;
 
-export interface Point {
+interface Point {
   x: number;
   y: number;
 }

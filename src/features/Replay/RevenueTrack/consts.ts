@@ -25,7 +25,6 @@ export const nonAggMinAlpha = 0.05;
 export const nonAggMaxAlpha = 0.9;
 
 export type RevenueScale = "linear" | "power" | "log";
-export const DEFAULT_REVENUE_SCALE: RevenueScale = "log";
 export const revenueScaleOptions: { value: RevenueScale; label: string }[] = [
   { value: "linear", label: "Linear" },
   { value: "power", label: "Power" },
@@ -70,7 +69,7 @@ export interface RevenueViewOpts {
 
 export const DEFAULT_REVENUE_VIEW_OPTS: RevenueViewOpts = {
   type: RevenueSeries.Income,
-  scale: DEFAULT_REVENUE_SCALE,
+  scale: "log",
   splitByRow: false,
 };
 

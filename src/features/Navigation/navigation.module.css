@@ -40,16 +40,6 @@
   }
 }
 
-.toggle-button-size {
-  height: 15px;
-  width: 15px;
-
-  &.lg {
-    height: 18px;
-    width: 18px;
-  }
-}
-
 .toggle-button {
   border-radius: 5px;
   background-color: var(--epoch-slider-progress-color);

@@ -12,7 +12,7 @@ export type FetchResult<TData> =
 
 const RESULT_LIMIT_EXCEEDED = "result_limit_exceeded"; // server error code
 
-export interface SplitFetchOpts<TData> {
+interface SplitFetchOpts<TData> {
   minWindowInterval: bigint;
   empty: () => TData;
   merge: (acc: TData, add: TData) => void;
@@ -24,7 +24,7 @@ export interface SplitFetchOpts<TData> {
   signal?: AbortSignal;
 }
 
-export interface SplitFetchResult<TData> {
+interface SplitFetchResult<TData> {
   data: TData;
   canRetry: boolean;
   fetchedEndNs: bigint;

@@ -2,9 +2,9 @@ import type { MutableRefObject } from "react";
 import type { SlotTransactions } from "../../../../api/types";
 import { getTxnIncome } from "../../../../utils";
 
-export const timeSidx = 0;
+const timeSidx = 0;
 export const txnIdxSidx = 1;
-export const microblockSidx = 2;
+const microblockSidx = 2;
 
 export function isTimeSeries(sidx: number) {
   return sidx === timeSidx;
@@ -45,18 +45,7 @@ function getMax<T extends bigint | number>(
 
     const searchArr = getSearchArr(transactionsRef.current);
 
-    // const filterFunctions = Object.values(store.get(chartFiltersAtom));
-
-    return searchArr.reduce((total, val, txnIdx) => {
-      // if (
-      //   filterFunctions.some(
-      //     (func) =>
-      //       transactionsRef.current && !func(transactionsRef.current, txnIdx),
-      //   )
-      // ) {
-      //   return total;
-      // }
-
+    return searchArr.reduce((total, val) => {
       if (val > total) return val;
       return total;
     }, initValue);
@@ -94,9 +83,6 @@ export function getCuIncomeRankings(transactions: SlotTransactions) {
     Record<string, number[]>
   >((incomeToTxnIds, _, txnIdx) => {
     if (!transactions) return incomeToTxnIds;
-
-    // if (filters.some((func) => !func(transactions, txnIdx)))
-    //   return incomeToTxnIds;
 
     const income = calcTxnIncome(transactions, txnIdx);
 

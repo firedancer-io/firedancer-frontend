@@ -22,7 +22,7 @@
   }
 
   &:hover,
-  &.focus {
+  &:focus-visible {
     filter: brightness(1.2);
   }
 

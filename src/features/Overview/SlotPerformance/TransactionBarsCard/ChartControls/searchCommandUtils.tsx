@@ -5,7 +5,7 @@ import StyledTextRow from "./StyledTextRow";
 /** How many characters to show at the start and end of the txn signature, collapsing the text inbetween to ellipsis */
 export const signatureStartEndChars = 8;
 /** Minimum characters between an ellipsis and nearby visible text before we collapse the gap */
-export const signatureEllipsisChars = 2;
+const signatureEllipsisChars = 2;
 /** How many context characters to include on both sides of the highlighted match */
 export const signatureHighlightContextChars = 2;
 
