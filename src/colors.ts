@@ -190,8 +190,12 @@ export const epochSkippedSlotColor = "#FF5353";
 export const epochSliderTrackColor = "#24262B";
 export const epochLineColor = "#C8CDD799";
 export const epochLineTextColor = "#C8CDD7";
-export const epochPinColor = "rgba(200, 205, 215, 0.70)";
+export const epochStartEventColor = "#C8CDD7";
 export const bootColor = "#f5a524";
+export const catchUpEventColor = "#1DB247";
+export const identityEventColor = "#BAA7FF";
+export const identityHandoffColor = "#7D66D9";
+export const identityFailedColor = "#8E909D";
 
 // replay headers
 export const headerSlotGroupColor0 = "#0090FF";

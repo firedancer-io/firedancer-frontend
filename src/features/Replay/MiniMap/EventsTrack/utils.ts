@@ -7,7 +7,10 @@ import { getDateTimeFromNanos } from "../../../../utils.ts";
 import { calcAbsoluteNs } from "../../utils.ts";
 import { epochLabel } from "../../../../epochUtils.ts";
 
-export const pinGroupPxThreshold = 4;
+export const pinGroupPxThreshold = 16;
+
+// Event icon + gap + track are 8px taller than the minimap.
+export const eventIconOverhangPx = 8;
 
 export interface EventGroup {
   ts: number;
@@ -58,6 +61,54 @@ export function getMultiPinHeader(
     case TimelineEventType.CatchUp:
       return `Validator began catching up ${count} times`;
   }
+}
+
+function hasFailedIdentityResult(event: EventInfo) {
+  return event.identity_result !== "success";
+}
+
+export function isFailedIdentityEvent(
+  type: TimelineEventType,
+  event: EventInfo,
+) {
+  return isTimelineIdentityEvent(type) && hasFailedIdentityResult(event);
+}
+
+/**
+ * Groups events that are within groupThresholdMs of their group's first event.
+ * Separate groups for failed and successful identity events.
+ */
+export function groupNearbyEvents(
+  type: TimelineEventType,
+  events: EventInfo[],
+  groupThresholdMs: number,
+): EventGroup[] {
+  const closedGroups: EventInfo[][] = [];
+  const isIdentity = isTimelineIdentityEvent(type);
+  const openGroups: [
+    succeeded: EventInfo[] | undefined,
+    failed: EventInfo[] | undefined,
+  ] = [undefined, undefined];
+  for (const event of events) {
+    const statusIdx = Number(isIdentity && hasFailedIdentityResult(event));
+    const openGroup = openGroups[statusIdx];
+    if (openGroup && event.ts - openGroup[0].ts <= groupThresholdMs) {
+      openGroup.push(event);
+    } else {
+      if (openGroup) closedGroups.push(openGroup);
+      openGroups[statusIdx] = [event];
+    }
+  }
+  for (const openGroup of openGroups) {
+    if (openGroup) closedGroups.push(openGroup);
+  }
+
+  return closedGroups
+    .map((groupEvents) => ({
+      ts: groupEvents.reduce((sum, e) => sum + e.ts, 0) / groupEvents.length,
+      events: groupEvents,
+    }))
+    .sort((a, b) => a.ts - b.ts);
 }
 
 export interface IdentityDetailLine {
