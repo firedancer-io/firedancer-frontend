@@ -5,7 +5,7 @@ import ConditionalTooltip from "../../../components/ConditionalTooltip";
 
 interface PctBarRowProps {
   label: string;
-  value: number;
+  value: number | null;
   total: number;
   valueColor: string;
   labelWidth?: string;
@@ -22,7 +22,7 @@ export default function PctBarRow({
   numeratorColor = true,
   pctColor = false,
 }: PctBarRowProps) {
-  const pct = Math.round(total ? (value / total) * 100 : 0);
+  const pct = Math.round(total ? ((value ?? 0) / total) * 100 : 0);
 
   return (
     <>
@@ -36,7 +36,7 @@ export default function PctBarRow({
         style={{ color: numeratorColor ? valueColor : undefined }}
         align="right"
       >
-        {value.toLocaleString()}
+        {value?.toLocaleString() ?? "-"}
       </Text>
       <Text className={styles.value}>/</Text>
       <Text className={styles.value} align="right">
@@ -47,10 +47,10 @@ export default function PctBarRow({
         style={{ color: pctColor ? valueColor : undefined }}
         align="right"
       >
-        {pct}%
+        {value === null ? "-" : `${pct}%`}
       </Text>
       <PctBar
-        value={value}
+        value={value ?? 0}
         total={total}
         valueColor={valueColor}
         showBackground
