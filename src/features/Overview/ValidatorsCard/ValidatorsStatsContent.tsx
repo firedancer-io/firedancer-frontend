@@ -14,10 +14,8 @@ import styles from "./validatorsCard.module.css";
 
 export default function ValidatorsStatsContent() {
   const peerStats = useAtomValue(peerStatsAtom);
-  if (!peerStats) return null;
-
-  const activeLabel = formatNumberLamports(peerStats.activeStake);
-  const delinquentLabel = formatNumberLamports(peerStats.delinquentStake);
+  const activeStake = peerStats?.activeStake;
+  const delinquentStake = peerStats?.delinquentStake;
 
   return (
     <Flex gap="2" flexGrow="1">
@@ -25,13 +23,17 @@ export default function ValidatorsStatsContent() {
         <div className={styles.statRow}>
           <CardStat
             label="Total Validators"
-            value={peerStats.validatorCount.toString()}
+            value={peerStats?.validatorCount.toString() ?? "--"}
             valueColor={totalValidatorsColor}
             valueSize="medium"
           />
           <CardStat
             label="Non-delinquent Stake"
-            value={activeLabel}
+            value={
+              activeStake === undefined
+                ? "--"
+                : formatNumberLamports(activeStake)
+            }
             valueColor={nonDelinquentColor}
             appendValue="SOL"
             valueSize="medium"
@@ -40,13 +42,17 @@ export default function ValidatorsStatsContent() {
         <div className={styles.statRow}>
           <CardStat
             label="RPC Nodes"
-            value={peerStats.rpcCount.toString()}
+            value={peerStats?.rpcCount?.toString() ?? "--"}
             valueColor={headerColor}
             valueSize="small"
           />
           <CardStat
             label="Delinquent Stake"
-            value={delinquentLabel}
+            value={
+              delinquentStake === undefined
+                ? "--"
+                : formatNumberLamports(delinquentStake)
+            }
             valueColor={failureColor}
             appendValue="SOL"
             valueSize="small"
@@ -54,10 +60,9 @@ export default function ValidatorsStatsContent() {
         </div>
       </Flex>
       <Box style={{ minWidth: "200px" }}>
-        <Chart
-          activeStake={peerStats.activeStake}
-          delinquentStake={peerStats.delinquentStake}
-        />
+        {activeStake !== undefined && delinquentStake !== undefined && (
+          <Chart activeStake={activeStake} delinquentStake={delinquentStake} />
+        )}
       </Box>
     </Flex>
   );

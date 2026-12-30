@@ -10,8 +10,12 @@ import type { GossipNetworkTraffic } from "../../api/types";
 import { treemap, hierarchy, treemapSquarify } from "d3-hierarchy";
 import type { HierarchyRectangularNode } from "d3-hierarchy";
 import { useAtomValue } from "jotai";
-import { peersAtom, totalActivePeersStakeAtom } from "../../atoms";
-import { sum } from "../../mathUtils";
+import {
+  epochAtom,
+  getEpochStakeForIdentityAtom,
+  currentEpochTotalStakeAtom,
+  peersAtom,
+} from "../../atoms";
 import AutoSizer from "react-virtualized-auto-sizer";
 import { headerGap } from "./consts";
 import styles from "./trafficTreeMap.module.css";
@@ -44,6 +48,8 @@ const colors = [
 // Increase ratio to bias more width; decrease toward 1.0 for more square
 const squarifyTile = treemapSquarify.ratio(1.2);
 
+const remainingPeersId = "remaining-peers";
+
 interface TrafficNode {
   id: string;
   value?: number;
@@ -52,7 +58,7 @@ interface TrafficNode {
 
 type GetPeerValues = (
   id: string,
-) => { stake: number; name?: string; iconUrl?: string } | undefined;
+) => { stake?: bigint; name?: string; iconUrl?: string } | undefined;
 
 interface TrafficTreeMapProps {
   networkTraffic: GossipNetworkTraffic;
@@ -61,6 +67,8 @@ interface TrafficTreeMapProps {
 
 export function TrafficTreeMap({ networkTraffic, label }: TrafficTreeMapProps) {
   const peers = useAtomValue(peersAtom);
+  const epoch = useAtomValue(epochAtom);
+  const getEpochStakeForIdentity = useAtomValue(getEpochStakeForIdentityAtom);
 
   const data = useMemo(() => {
     const threshold = 0.7;
@@ -79,14 +87,14 @@ export function TrafficTreeMap({ networkTraffic, label }: TrafficTreeMapProps) {
       i++;
     }
 
-    let restOfThroughput = 0;
+    let remainingPeersThroughput = 0;
     for (i; i < networkTraffic.peer_throughput.length; i++) {
-      restOfThroughput += networkTraffic.peer_throughput[i];
+      remainingPeersThroughput += networkTraffic.peer_throughput[i];
     }
 
     children.push({
-      id: "rest",
-      value: restOfThroughput,
+      id: remainingPeersId,
+      value: remainingPeersThroughput,
     });
 
     return {
@@ -97,23 +105,21 @@ export function TrafficTreeMap({ networkTraffic, label }: TrafficTreeMapProps) {
 
   const getPeerValues = useCallback<GetPeerValues>(
     (id: string) => {
+      if (id === remainingPeersId) return;
+
       const peer = peers[id];
-      if (!peer) return;
+      const stake = epoch
+        ? getEpochStakeForIdentity(epoch.epoch, id)
+        : undefined;
 
-      const stake = sum(
-        peer.vote.map((v) => (v.delinquent ? 0 : Number(v.activated_stake))),
-      );
+      const iconUrl = getPeerIconUrl(peer?.info);
 
-      const iconUrl = getPeerIconUrl(peer.info);
-
-      const name = peer.info?.name ?? undefined;
+      const name = peer?.info?.name ?? undefined;
 
       return { stake, iconUrl, name };
     },
-    [peers],
+    [peers, epoch, getEpochStakeForIdentity],
   );
-
-  const totalActivePeersStake = useAtomValue(totalActivePeersStakeAtom);
 
   if (!data) return;
 
@@ -147,7 +153,6 @@ export function TrafficTreeMap({ networkTraffic, label }: TrafficTreeMapProps) {
               width={width}
               height={height}
               getPeerValues={getPeerValues}
-              totalActivePeersStake={totalActivePeersStake}
             />
           )}
         </AutoSizer>
@@ -162,14 +167,12 @@ type TreemapTwoLevelProps = {
   width: number;
   height: number;
   getPeerValues: GetPeerValues;
-  totalActivePeersStake: bigint | undefined;
 };
 
 export default function TreemapTwoLevel({
   sortedData,
   width,
   height,
-  totalActivePeersStake,
   getPeerValues,
 }: TreemapTwoLevelProps) {
   const [tooltipIdPosition, _setTooltipIdPosition] = useState<string>();
@@ -255,7 +258,6 @@ export default function TreemapTwoLevel({
             key={leaf.data.id}
             leaf={leaf}
             color={colorsByIdx[i]}
-            totalActivePeersStake={totalActivePeersStake}
             getPeerValues={getPeerValues}
             tooltipText={isTooltipOpen ? tooltipText : undefined}
             openTooltip={() => setTooltipIdPosition(idPositionKey)}
@@ -270,7 +272,6 @@ export default function TreemapTwoLevel({
 interface LeafProps {
   leaf: HierarchyRectangularNode<TrafficNode>;
   color: string;
-  totalActivePeersStake: bigint | undefined;
   getPeerValues: GetPeerValues;
   tooltipText: string | undefined;
   openTooltip: () => void;
@@ -280,7 +281,6 @@ interface LeafProps {
 function Leaf({
   leaf,
   color,
-  totalActivePeersStake,
   getPeerValues,
   tooltipText,
   openTooltip,
@@ -323,7 +323,6 @@ function Leaf({
           width={leafWidth}
           height={leafHeight}
           leaf={leaf}
-          totalActivePeersStake={totalActivePeersStake}
           getPeerValues={getPeerValues}
         />
       </Box>
@@ -335,17 +334,10 @@ interface LeafContentProps {
   width: number;
   height: number;
   leaf: HierarchyRectangularNode<TrafficNode>;
-  totalActivePeersStake: bigint | undefined;
   getPeerValues: GetPeerValues;
 }
 
-function LeafContent({
-  width,
-  height,
-  leaf,
-  totalActivePeersStake,
-  getPeerValues,
-}: LeafContentProps) {
+function LeafContent({ width, height, leaf, getPeerValues }: LeafContentProps) {
   const id = leaf.data.id;
   const peerValues = getPeerValues(id);
   const text = peerValues?.name || "Private";
@@ -400,10 +392,7 @@ function LeafContent({
         >
           <LeafThroughput value={leaf.value} />
           {includeStakePct && peerValues?.stake !== undefined && (
-            <LeafStakePct
-              stake={peerValues.stake}
-              totalActivePeersStake={totalActivePeersStake}
-            />
+            <LeafStakePct stake={peerValues.stake} />
           )}
         </Flex>
       )}
@@ -424,17 +413,17 @@ function LeafThroughput({ value }: LeafThroughputProps) {
 }
 
 interface LeafStakePctProps {
-  stake: number;
-  totalActivePeersStake: bigint | undefined;
+  stake: bigint;
 }
-function LeafStakePct({ stake, totalActivePeersStake }: LeafStakePctProps) {
+function LeafStakePct({ stake }: LeafStakePctProps) {
+  const totalStake = useAtomValue(currentEpochTotalStakeAtom);
   const stakePct = useMemo(() => {
-    if (stake === 0) return "0";
-    const pct = (100 * stake) / Number(totalActivePeersStake);
+    if (stake === 0n) return "0";
+    const pct = (100 * Number(stake)) / Number(totalStake);
     if (pct < 0.01) return "<.01";
 
     return pct.toFixed(2);
-  }, [stake, totalActivePeersStake]);
+  }, [stake, totalStake]);
 
   return (
     <Flex align="center" justify="center" gap="3px">

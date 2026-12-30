@@ -790,7 +790,6 @@ const peerUpdateGossipSchema = z.object({
 
 const peerUpdateVoteAccountSchema = z.object({
   vote_account: z.string(),
-  activated_stake: z.coerce.bigint(),
   delinquent: z.boolean(),
 });
 
