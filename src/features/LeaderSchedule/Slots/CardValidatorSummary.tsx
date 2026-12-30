@@ -1,15 +1,14 @@
 import { Box, Flex, Text, Tooltip } from "@radix-ui/themes";
-import {
-  getStake,
-  getFmtStake,
-  isDefined,
-  removePortFromIp,
-} from "../../../utils";
+import { getFmtStake, isDefined, removePortFromIp } from "../../../utils";
 import { useAtomValue } from "jotai";
 import PeerIcon from "../../../components/PeerIcon";
 import styles from "./cardValidatorSummary.module.css";
 import type { Peer } from "../../../api/types";
-import { peerStatsAtom } from "../../../atoms";
+import {
+  epochAtom,
+  getEpochStakeForIdentityAtom,
+  currentEpochTotalStakeAtom,
+} from "../../../atoms";
 import { formatNumber } from "../../../numUtils";
 import clsx from "clsx";
 import ArrowDropdown from "../../../components/ArrowDropdown";
@@ -43,7 +42,12 @@ export default function CardValidatorSummary({
 
       <Text className={styles.primaryText}>{pubkey}</Text>
 
-      <ValidatorInfoHorizontal slot={slot} peer={peer} showTime={showTime} />
+      <ValidatorInfoHorizontal
+        slot={slot}
+        pubkey={pubkey}
+        peer={peer}
+        showTime={showTime}
+      />
     </Flex>
   );
 }
@@ -65,6 +69,7 @@ export function CardValidatorSummaryTablet({
 
       <ValidatorInfoHorizontal
         slot={slot}
+        pubkey={pubkey}
         peer={peer}
         showTime={showTime}
         full
@@ -86,24 +91,32 @@ export function CardValidatorSummaryMobile({
       <ArrowDropdown align="start">
         <Flex p="1" direction="column" gap="2" className={styles.mobile}>
           <Text>{pubkey}</Text>
-          <ValidatorInfoMobile slot={slot} peer={peer} showTime={showTime} />
+          <ValidatorInfoMobile
+            slot={slot}
+            pubkey={pubkey}
+            peer={peer}
+            showTime={showTime}
+          />
         </Flex>
       </ArrowDropdown>
     </Flex>
   );
 }
 
-function useValidatorInfoData(peer?: Peer) {
-  const peerStats = useAtomValue(peerStatsAtom);
+function useValidatorInfoData(pubkey?: string, peer?: Peer) {
+  const epoch = useAtomValue(epochAtom);
+  const getEpochStakeForIdentity = useAtomValue(getEpochStakeForIdentityAtom);
+  const totalStake = useAtomValue(currentEpochTotalStakeAtom);
   const { client, clientId, version, countryCode, countryFlag, cityName } =
     usePeerInfo(peer);
 
-  const stake = peer ? getStake(peer) : undefined;
-  const totalStake = peerStats
-    ? peerStats.activeStake + peerStats.delinquentStake
-    : 0n;
-  const stakePct =
-    totalStake > 0n ? (Number(stake) / Number(totalStake)) * 100 : undefined;
+  const stake =
+    epoch && pubkey !== undefined
+      ? getEpochStakeForIdentity(epoch.epoch, pubkey)
+      : undefined;
+  const stakePct = totalStake
+    ? (Number(stake) / Number(totalStake)) * 100
+    : undefined;
   const stakeMsg =
     stake !== undefined
       ? `${getFmtStake(stake)}${
@@ -133,6 +146,7 @@ function useValidatorInfoData(peer?: Peer) {
 
 interface ValidatorInfoProps {
   slot: number;
+  pubkey?: string;
   peer?: Peer;
   showTime?: boolean;
 }
@@ -144,11 +158,12 @@ interface ValidatorInfoHorizontalProps extends ValidatorInfoProps {
 
 function ValidatorInfoHorizontal({
   slot,
+  pubkey,
   peer,
   showTime,
   full,
 }: ValidatorInfoHorizontalProps) {
-  const data = useValidatorInfoData(peer);
+  const data = useValidatorInfoData(pubkey, peer);
   if (!data) return null;
 
   const {
@@ -216,8 +231,13 @@ function ValidatorInfoHorizontal({
   );
 }
 
-function ValidatorInfoMobile({ slot, peer, showTime }: ValidatorInfoProps) {
-  const data = useValidatorInfoData(peer);
+function ValidatorInfoMobile({
+  slot,
+  pubkey,
+  peer,
+  showTime,
+}: ValidatorInfoProps) {
+  const data = useValidatorInfoData(pubkey, peer);
   if (!data) return null;
 
   const {

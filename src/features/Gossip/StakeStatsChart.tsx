@@ -24,10 +24,8 @@ import {
 export default function StakeStatsChart() {
   {
     const peerStats = useAtomValue(peerStatsAtom);
-    if (!peerStats) return null;
-
-    const activeLabel = formatNumberLamports(peerStats.activeStake);
-    const delinquentLabel = formatNumberLamports(peerStats.delinquentStake);
+    const activeStake = peerStats?.activeStake;
+    const delinquentStake = peerStats?.delinquentStake;
 
     return (
       <Flex direction="column" gap={headerGap}>
@@ -42,22 +40,30 @@ export default function StakeStatsChart() {
           >
             <StatCard
               label="Total Validators"
-              value={peerStats.validatorCount.toLocaleString()}
+              value={peerStats?.validatorCount.toLocaleString() ?? "--"}
               valueColor={totalValidatorsColor}
             />
             <StatCard
               label="Non-delinquent Stake"
-              value={activeLabel}
+              value={
+                activeStake === undefined
+                  ? "--"
+                  : formatNumberLamports(activeStake)
+              }
               valueColor={nonDelinquentColor}
             />
             <StatCard
               label="RPC Nodes"
-              value={peerStats.rpcCount.toLocaleString()}
+              value={peerStats?.rpcCount?.toLocaleString() ?? "--"}
               valueColor={headerColor}
             />
             <StatCard
               label="Delinquent Stake"
-              value={delinquentLabel}
+              value={
+                delinquentStake === undefined
+                  ? "--"
+                  : formatNumberLamports(delinquentStake)
+              }
               valueColor={failureColor}
             />
           </Grid>
@@ -68,10 +74,12 @@ export default function StakeStatsChart() {
             flexGrow="1"
             flexBasis="0"
           >
-            <ValidatorStatsChart
-              activeStake={peerStats.activeStake}
-              delinquentStake={peerStats.delinquentStake}
-            />
+            {activeStake !== undefined && delinquentStake !== undefined && (
+              <ValidatorStatsChart
+                activeStake={activeStake}
+                delinquentStake={delinquentStake}
+              />
+            )}
           </Box>
         </Flex>
       </Flex>
