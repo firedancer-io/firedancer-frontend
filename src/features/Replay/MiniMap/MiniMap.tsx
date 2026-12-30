@@ -22,8 +22,11 @@ import VisibleRangeInfo from "../VisibleRangeInfo.tsx";
 import { containerElAtom } from "../../../atoms.ts";
 import { getDefaultStore, useAtomValue } from "jotai";
 import EventsTrack from "./EventsTrack/EventsTrack.tsx";
+import { eventIconOverhangPx } from "./EventsTrack/utils.ts";
 
 const store = getDefaultStore();
+
+const popoverGapPx = 4;
 
 interface MiniMapProps extends WebGlRemountProps {
   setUpMiniMap: (
@@ -156,7 +159,12 @@ function MiniMap({ remount, setUpMiniMap, width, panToTs }: MiniMapProps) {
   }, [onRangeChange, setUpMiniMap, updateVisibleEl]);
 
   return (
-    <Box ref={containerRef} className={styles.miniMapContainer}>
+    <Box
+      ref={containerRef}
+      className={styles.miniMapContainer}
+      // prevent events overlap with controls and popover
+      style={{ marginTop: eventIconOverhangPx }}
+    >
       <div ref={chartContainerRef} className={styles.miniMapTrack} />
       <Popover.Root open>
         <Popover.Anchor asChild>
@@ -175,7 +183,7 @@ function MiniMap({ remount, setUpMiniMap, width, panToTs }: MiniMapProps) {
           <Popover.Content
             className={styles.miniMapPopover}
             side="top"
-            sideOffset={4}
+            sideOffset={popoverGapPx + eventIconOverhangPx}
             collisionBoundary={popoverBoundaryEl}
             collisionPadding={{ top: -9999, bottom: 8 }}
             sticky="always"

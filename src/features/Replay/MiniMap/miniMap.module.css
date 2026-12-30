@@ -1,4 +1,6 @@
 .mini-map-container {
+  /* referenced by event pin bars */
+  --mini-map-track-height: 10px;
   height: 16px;
   cursor: pointer;
   position: relative;
@@ -6,7 +8,7 @@
   .mini-map-track {
     position: absolute;
     /* occupy bottom portion of container */
-    height: 10px;
+    height: var(--mini-map-track-height);
     bottom: 0;
     width: 100%;
   }

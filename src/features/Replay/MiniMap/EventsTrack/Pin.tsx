@@ -1,10 +1,18 @@
-import { type ReactNode } from "react";
+import type { ComponentType, ReactNode, SVGProps } from "react";
 import { Box, Flex } from "@radix-ui/themes";
 import clsx from "clsx";
 import { TimelineEventType } from "../../../../api/entities.ts";
 import styles from "./eventsTrack.module.css";
 import chartStyles from "../../chart.module.css";
 import FlagIcon from "../../../../assets/flag.svg?react";
+import BootIcon from "../../../../assets/event_boot.svg?react";
+import EpochStartIcon from "../../../../assets/event_epoch_start.svg?react";
+import IdentityFailedIcon from "../../../../assets/event_identity_failed.svg?react";
+import IdentityHandoffIcon from "../../../../assets/event_identity_handoff.svg?react";
+import IdentityPromoteIcon from "../../../../assets/event_identity_promote.svg?react";
+import IdentitySetIcon from "../../../../assets/event_identity_set.svg?react";
+import IdentityTakeoverIcon from "../../../../assets/event_identity_takeover.svg?react";
+import LeaderSkipIcon from "../../../../assets/event_leader_skip.svg?react";
 
 interface PinFrameProps {
   count?: number;
@@ -25,7 +33,7 @@ function PinFrame({
       height="100%"
       direction="column"
       align="center"
-      justify="between"
+      justify="end"
       className={clsx(chartStyles.noChartExplore, className)}
     >
       <Flex
@@ -43,74 +51,93 @@ export const PIN_TRIANGLE_WIDTH_PX = 10;
 export const PIN_TRIANGLE_HEIGHT_PX = 7;
 export const PIN_TRIANGLE_PATH = "M1 0.5H9L5 5.5L1 0.5Z";
 
-interface BasePinProps {
-  noBar?: boolean;
-  fullHeightBar?: boolean;
-}
-
-function BasePin({ noBar, fullHeightBar }: BasePinProps) {
-  return (
-    <Flex
-      direction="column"
-      align="center"
-      className={clsx(fullHeightBar && styles.pinStretch)}
-    >
-      <svg
-        className={styles.pinTriangle}
-        xmlns="http://www.w3.org/2000/svg"
-        width={PIN_TRIANGLE_WIDTH_PX}
-        height={PIN_TRIANGLE_HEIGHT_PX}
-        viewBox={`0 0 ${PIN_TRIANGLE_WIDTH_PX} ${PIN_TRIANGLE_HEIGHT_PX}`}
-        fill="none"
-      >
-        <path d={PIN_TRIANGLE_PATH} stroke="black" />
-      </svg>
-      {!noBar && (
-        <Box
-          className={clsx(styles.pinBar, fullHeightBar && styles.pinBarFull)}
-        />
-      )}
-    </Flex>
-  );
-}
+type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
 interface PinConfig {
   className: string;
+  Icon: IconComponent;
   noBar?: boolean;
-  icon?: "flag";
 }
 
 const pinConfigByType: Record<TimelineEventType, PinConfig> = {
-  [TimelineEventType.LeaderSkip]: { className: styles.pinSkipped },
-  [TimelineEventType.IdentitySet]: { className: styles.pinIdentitySet },
-  [TimelineEventType.IdentityPromote]: { className: styles.pinIdentityPromote },
-  [TimelineEventType.IdentityTakeover]: {
-    className: styles.pinIdentityTakeover,
+  [TimelineEventType.LeaderSkip]: {
+    className: styles.pinSkipped,
+    Icon: LeaderSkipIcon,
   },
-  [TimelineEventType.IdentityHandoff]: { className: styles.pinIdentityHandoff },
-  [TimelineEventType.EpochStart]: { className: styles.pinEpochStart },
-  // triangle with no stem under it
-  [TimelineEventType.Boot]: { className: styles.pinBoot, noBar: true },
-  // flag icon instead of the triangle; keeps its own color
-  [TimelineEventType.CatchUp]: { className: styles.pinCatchUp, icon: "flag" },
+  [TimelineEventType.IdentitySet]: {
+    className: styles.pinIdentity,
+    Icon: IdentitySetIcon,
+  },
+  [TimelineEventType.IdentityPromote]: {
+    className: styles.pinIdentity,
+    Icon: IdentityPromoteIcon,
+  },
+  [TimelineEventType.IdentityTakeover]: {
+    className: styles.pinIdentity,
+    Icon: IdentityTakeoverIcon,
+  },
+  [TimelineEventType.IdentityHandoff]: {
+    className: styles.pinIdentityHandoff,
+    Icon: IdentityHandoffIcon,
+  },
+  [TimelineEventType.EpochStart]: {
+    className: styles.pinEpochStart,
+    Icon: EpochStartIcon,
+  },
+  [TimelineEventType.Boot]: {
+    className: styles.pinBoot,
+    Icon: BootIcon,
+    noBar: true,
+  },
+  [TimelineEventType.CatchUp]: {
+    className: styles.pinCatchUp,
+    Icon: FlagIcon,
+    noBar: true,
+  },
+};
+
+const failedIdentityPinConfig: PinConfig = {
+  className: styles.pinIdentityFailed,
+  Icon: IdentityFailedIcon,
 };
 
 interface PinProps {
   eventType: TimelineEventType;
   count?: number;
-  fullHeightBar?: boolean;
+  isFailedIdentity?: boolean;
 }
 
-export function Pin({ eventType, count, fullHeightBar }: PinProps) {
-  const { className, noBar, icon } = pinConfigByType[eventType];
+export function Pin({ eventType, count, isFailedIdentity }: PinProps) {
+  const { className, Icon, noBar } = isFailedIdentity
+    ? failedIdentityPinConfig
+    : pinConfigByType[eventType];
 
   return (
-    <PinFrame className={className} count={count} fullHeightBar={fullHeightBar}>
-      {icon === "flag" ? (
-        <FlagIcon className={styles.pinFlag} />
-      ) : (
-        <BasePin noBar={noBar} fullHeightBar={fullHeightBar} />
-      )}
+    <PinFrame className={className} count={count}>
+      <Flex direction="column" align="center">
+        <Icon className={styles.pinIcon} />
+        <Box className={clsx(styles.pinBar, noBar && styles.pinBarHidden)} />
+      </Flex>
+    </PinFrame>
+  );
+}
+
+export function EpochTrianglePin() {
+  return (
+    <PinFrame className={styles.pinEpochStart} fullHeightBar>
+      <Flex direction="column" align="center" className={styles.pinStretch}>
+        <svg
+          className={styles.pinTriangle}
+          xmlns="http://www.w3.org/2000/svg"
+          width={PIN_TRIANGLE_WIDTH_PX}
+          height={PIN_TRIANGLE_HEIGHT_PX}
+          viewBox={`0 0 ${PIN_TRIANGLE_WIDTH_PX} ${PIN_TRIANGLE_HEIGHT_PX}`}
+          fill="none"
+        >
+          <path d={PIN_TRIANGLE_PATH} stroke="black" />
+        </svg>
+        <Box className={clsx(styles.pinBar, styles.pinBarFull)} />
+      </Flex>
     </PinFrame>
   );
 }

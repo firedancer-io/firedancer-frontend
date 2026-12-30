@@ -16,12 +16,16 @@ import {
   getIdentityDetailLines,
   getMultiPinHeader,
   getSinglePinText,
+  isFailedIdentityEvent,
   type EventGroup,
   type IdentityDetailLine,
+  eventIconOverhangPx,
 } from "./utils.ts";
 import type { EventInfo } from "../../Events/atoms.ts";
 import { Pin } from "./Pin.tsx";
 import { useGetEpochForSlot } from "../../../../epochUtils.ts";
+
+const pinPopoverGapPx = 6;
 
 const identityLineClass: Record<IdentityDetailLine["kind"], string> = {
   keys: styles.pinPopoverIdentityKeys,
@@ -113,7 +117,10 @@ function SinglePin({ type, event, referenceNs, panToTs }: SinglePinProps) {
         }}
         aria-label={ariaLabel}
       >
-        <Pin eventType={type} />
+        <Pin
+          eventType={type}
+          isFailedIdentity={isFailedIdentityEvent(type, event)}
+        />
       </button>
     </Tooltip>
   );
@@ -138,7 +145,11 @@ function MultiPin({ events, type, panToTs }: MultiPinProps) {
     <HoverCard.Root openDelay={100} closeDelay={100}>
       <HoverCard.Trigger asChild>
         <div className={styles.pinPositioner}>
-          <Pin count={events.length} eventType={type} />
+          <Pin
+            count={events.length}
+            eventType={type}
+            isFailedIdentity={isFailedIdentityEvent(type, events[0])}
+          />
         </div>
       </HoverCard.Trigger>
 
@@ -146,7 +157,7 @@ function MultiPin({ events, type, panToTs }: MultiPinProps) {
         <HoverCard.Content
           className={styles.pinPopover}
           side="top"
-          sideOffset={6}
+          sideOffset={pinPopoverGapPx + eventIconOverhangPx}
           align="center"
           collisionPadding={8}
         >

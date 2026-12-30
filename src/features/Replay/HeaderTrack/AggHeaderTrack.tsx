@@ -36,7 +36,7 @@ import TrackEventMarkers, {
 import { TimelineEventType } from "../../../api/entities.ts";
 import { epochLabel, useGetEpochForSlot } from "../../../epochUtils.ts";
 import {
-  Pin,
+  EpochTrianglePin,
   PIN_TRIANGLE_HEIGHT_PX,
   PIN_TRIANGLE_PATH,
   PIN_TRIANGLE_WIDTH_PX,
@@ -64,7 +64,7 @@ const pinIconStyle = {
 };
 
 // The same pin as epoch starts, without a label, drawn by one element (styled by
-// skipped-pin) instead of Pin's 8. The triangle is Pin's svg.
+// skipped-pin) instead of an EpochTrianglePin. The triangle is its svg.
 const skippedPinTriangleSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${PIN_TRIANGLE_WIDTH_PX}" height="${PIN_TRIANGLE_HEIGHT_PX}" viewBox="0 0 ${PIN_TRIANGLE_WIDTH_PX} ${PIN_TRIANGLE_HEIGHT_PX}" fill="none"><path d="${PIN_TRIANGLE_PATH}" fill="${epochSkippedSlotColor}" stroke="black"/></svg>`;
 const skippedPinVars = {
   "--skipped-pin-overhang": `${aggTrackOverhang + 1}px`,
@@ -232,7 +232,7 @@ function AggHeaderTrack({
     (slot: number) => (
       <div className={trackEventPinsStyles.pinContent}>
         <div className={trackEventPinsStyles.pinIcon} style={pinIconStyle}>
-          <Pin eventType={TimelineEventType.EpochStart} fullHeightBar />
+          <EpochTrianglePin />
         </div>
         <span className={trackEventPinsStyles.pinLabel}>
           {epochLabel(getEpochForSlot?.(slot))}

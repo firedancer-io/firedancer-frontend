@@ -12,6 +12,7 @@ import {
   pinGroupPxThreshold,
   getEventGroupKey,
   getPxPerMs,
+  groupNearbyEvents,
   type EventGroup,
 } from "./utils.ts";
 import styles from "./eventsTrack.module.css";
@@ -132,30 +133,7 @@ function EventTypeTrack({ eventType, pxPerMs, panToTs }: EventTypeTrackProps) {
       const groupThresholdMs =
         pxPerMs > 0 ? pinGroupPxThreshold / pxPerMs : Infinity;
 
-      // Group events that are close together
-      const eventGroups: EventGroup["events"][] = [];
-      let currentGroup: EventGroup["events"] = [];
-      for (const event of events) {
-        if (
-          currentGroup.length &&
-          // distance from first event within group
-          event.ts - currentGroup[0].ts <= groupThresholdMs
-        ) {
-          currentGroup.push(event);
-        } else {
-          if (currentGroup.length) eventGroups.push(currentGroup);
-          currentGroup = [event];
-        }
-      }
-      if (currentGroup.length) eventGroups.push(currentGroup);
-
-      const groups = eventGroups.map((events) => {
-        return {
-          // avg ts
-          ts: events.reduce((sum, s) => sum + s.ts, 0) / events.length,
-          events,
-        };
-      });
+      const groups = groupNearbyEvents(eventType, events, groupThresholdMs);
 
       // reuse prev object refs for unchanged groups so memoized pins don't
       // re-render; keep the prev array ref too if nothing changed at all

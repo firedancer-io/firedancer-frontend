@@ -22,11 +22,6 @@
     cursor: default;
   }
 
-  .pin-positioner:has(.pin-triangle) {
-    position: relative;
-    top: -1px;
-  }
-
   /* the flag icon is anchored at its left-edge pole */
   .pin-positioner:has(.pin-catch-up) {
     transform: none;
@@ -55,8 +50,14 @@
     }
   }
 
-  .pin-flag {
+  .pin-icon {
     display: block;
+    flex-shrink: 0;
+    margin-bottom: 3px;
+    color: var(--pin-color);
+  }
+
+  .pin-catch-up .pin-icon {
     height: 10px;
     width: auto;
   }
@@ -71,9 +72,13 @@
 }
 
 .pin-bar {
-  height: 10px;
+  height: var(--mini-map-track-height);
   width: 2px;
   background-color: var(--pin-color);
+}
+
+.pin-bar-hidden {
+  visibility: hidden;
 }
 
 .pin-stretch {
@@ -101,24 +106,20 @@
   --pin-color: var(--epoch-skipped-slot-color);
 }
 
-.pin-identity-set {
-  --pin-color: var(--yellow-11);
-}
-
-.pin-identity-promote {
-  --pin-color: var(--yellow-10);
-}
-
-.pin-identity-takeover {
-  --pin-color: var(--yellow-9);
+.pin-identity {
+  --pin-color: var(--identity-event-color);
 }
 
 .pin-identity-handoff {
-  --pin-color: var(--yellow-8);
+  --pin-color: var(--identity-handoff-color);
+}
+
+.pin-identity-failed {
+  --pin-color: var(--identity-failed-color);
 }
 
 .pin-epoch-start {
-  --pin-color: var(--epoch-pin-color);
+  --pin-color: var(--epoch-start-event-color);
 }
 
 .pin-boot {
@@ -126,7 +127,7 @@
 }
 
 .pin-catch-up {
-  --pin-color: var(--epoch-skipped-slot-color);
+  --pin-color: var(--catch-up-event-color);
 }
 
 .identity-tooltip {
