@@ -78,6 +78,7 @@ function DropdownContainer({
 
 function DropdownMenu() {
   const { peer } = useIdentityPeer();
+  const gossipEndpoint = peer?.gossip?.sockets["gossip"];
 
   return (
     <Flex
@@ -91,6 +92,9 @@ function DropdownMenu() {
         <PeerIcon url={peer?.info?.icon_url} size={24} isYou />
         <ValidatorName />
       </Flex>
+      <Label label="Gossip Endpoint" copyValue={gossipEndpoint}>
+        {gossipEndpoint}
+      </Label>
       <StakeValue />
       <StakePct />
       <Commission />
